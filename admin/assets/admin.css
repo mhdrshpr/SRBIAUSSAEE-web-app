@@ -1,5 +1,5 @@
 /* ============================================
-   SSAEE Admin Panel v2 — Styles (dark/light, responsive)
+   پنل مدیریت انجمن علمی مهندسی برق علوم و تحقیقات — Styles (dark/light, responsive)
    ============================================ */
 :root {
   --bg: #0b0b0d;
@@ -14,7 +14,7 @@
   --danger: #ff5252;
   --success: #4caf50;
   --warning: #ffa726;
-  --radius: 14px;
+  --radius: 16px;
   --shadow: 0 8px 24px rgba(0,0,0,.4);
   --grid-line: #26262a;
 }
@@ -164,7 +164,7 @@ body.light .side-link.active { background: rgba(184,134,11,.13); }
 
 /* ---------- Tabs ---------- */
 .tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
-.tabs .tab-btn { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-2); color: var(--muted); font-family: inherit; font-size: .82rem; cursor: pointer; }
+.tabs .tab-btn { padding: 8px 16px; border-radius: 11px; corner-shape: squircle; border: 1px solid var(--border); background: var(--bg-2); color: var(--muted); font-family: inherit; font-size: .82rem; cursor: pointer; }
 .tabs .tab-btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
 
 /* ---------- Panel / Table ---------- */
@@ -184,7 +184,7 @@ body.light .side-link.active { background: rgba(184,134,11,.13); }
 body.light .data-table tr:hover td { background: rgba(0,0,0,.02); }
 .data-table img.thumb { width: 44px; height: 30px; object-fit: cover; border-radius: 6px; }
 
-.badge { padding: 3px 10px; border-radius: 999px; font-size: .72rem; font-weight: 600; display: inline-block; }
+.badge { padding: 3px 10px; border-radius: 11px; corner-shape: squircle; font-size: .72rem; font-weight: 600; display: inline-block; }
 .badge-green { background: rgba(76,175,80,.15); color: var(--success); }
 .badge-red { background: rgba(255,82,82,.15); color: var(--danger); }
 .badge-yellow { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
@@ -220,7 +220,7 @@ body.light .badge-yellow { background: rgba(184,134,11,.15); color: #9a6f08; }
 .fg input, .fg textarea, .fg select { background: var(--bg-3); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 10px 12px; font-family: inherit; font-size: .88rem; width: 100%; }
 .fg input:focus, .fg textarea:focus, .fg select:focus { outline: none; border-color: var(--accent); }
 .fg .roles-list { display: flex; flex-wrap: wrap; gap: 8px; }
-.fg .role-chk { display: inline-flex; align-items: center; gap: 6px; background: var(--bg-3); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; font-size: .8rem; cursor: pointer; user-select: none; }
+.fg .role-chk { display: inline-flex; align-items: center; gap: 6px; background: var(--bg-3); border: 1px solid var(--border); border-radius: 11px; corner-shape: squircle; padding: 7px 14px; font-size: .8rem; cursor: pointer; user-select: none; }
 .fg .role-chk input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
 .fg .role-chk:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .modal-actions { display: flex; gap: 10px; margin-top: 6px; }
@@ -579,11 +579,11 @@ body.side-collapsed .admin-tabbar {
 .upl-drop:hover, .upl-drop:focus { outline: none; border-color: var(--accent); }
 .upl-drop.drag { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .upl-progress { display: flex; align-items: center; gap: 10px; }
-.upl-bar { flex: 1; height: 8px; background: var(--bg-3); border-radius: 999px; overflow: hidden; }
+.upl-bar { flex: 1; height: 8px; background: var(--bg-3); border-radius: 11px; corner-shape: squircle; overflow: hidden; }
 .upl-fill {
   height: 100%; width: 0%;
   background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #fff));
-  border-radius: 999px; transition: width .2s ease;
+  border-radius: 11px; corner-shape: squircle; transition: width .2s ease;
 }
 .upl-pct { font-size: .76rem; color: var(--accent); font-weight: 700; min-width: 42px; text-align: left; }
 .upl-preview { display: none; align-items: center; gap: 10px; }
@@ -815,3 +815,105 @@ body.light .cm-box{background:rgba(200,150,0,.10)}
 .card-x{flex:none;width:24px;height:24px;border-radius:8px;border:1px solid var(--danger);background:transparent;color:var(--danger);cursor:pointer;font-size:12px;line-height:1}
 .card-x:hover{background:var(--danger);color:#fff}
 body.light .cm-x{background:#fff}
+
+/* ---------- Squircle Geometry, Bootstrap Solid Icons & 6-Card OTP ---------- */
+.panel, .stat, .chart-panel, .login-card, .login-icon, .modal, .btn, .tab-btn,
+.err-tab, .icon-btn, .admin-tabbar, .admin-tabbar .tab, .side-link, .nav-group-head,
+.badge, .alert, .tech-status-box, .otp-notice, .otp-digit, .ip-tile, .ip-btn,
+.upl-drop, .device-toast, #adminToast, .table-wrap, input, select, textarea {
+  corner-shape: squircle;
+}
+
+i.bi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: -0.125em;
+}
+.login-icon i.bi { font-size: 1.65rem; }
+.input-wrap .input-icon { font-size: 1rem; width: auto; height: auto; display: inline-flex; align-items: center; }
+.input-wrap .pw-toggle i.bi { font-size: 1rem; }
+.side-link i.bi, .nav-group-head i.bi { font-size: 1.05rem; }
+body.side-collapsed .side-link i.bi { font-size: 1.25rem; }
+.admin-tabbar .tab i.bi { font-size: 1.2rem; width: auto; height: auto; }
+.stat .num i.bi { font-size: 1.35rem; }
+
+/* 6-Card Single-Digit Squircle OTP Input */
+.otp-label {
+  text-align: center;
+  display: block;
+  margin-bottom: 10px !important;
+  font-weight: 700;
+  color: var(--text) !important;
+}
+.otp-cards {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  direction: ltr;
+  margin: 4px 0 10px;
+}
+.otp-digit {
+  width: 100%;
+  height: 54px;
+  padding: 0 !important;
+  text-align: center !important;
+  direction: ltr !important;
+  font-size: 1.35rem !important;
+  font-weight: 800;
+  background: var(--bg-3) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 15px !important;
+  corner-shape: squircle;
+  color: var(--text) !important;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .14s ease, background .18s ease;
+  caret-color: var(--accent);
+}
+.otp-digit:focus {
+  outline: none !important;
+  border-color: var(--accent) !important;
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-2)) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  transform: translateY(-2px);
+}
+.otp-digit.filled {
+  border-color: color-mix(in srgb, var(--accent) 65%, var(--border)) !important;
+  color: var(--accent) !important;
+}
+.otp-cards.shake {
+  animation: otpShake .36s ease;
+}
+@keyframes otpShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+@media (max-width: 400px) {
+  .otp-cards { gap: 6px; }
+  .otp-digit { height: 48px; font-size: 1.18rem !important; border-radius: 13px !important; }
+}
+
+/* Version Display in Login & Sidebar */
+.login-version {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+  text-align: center;
+  font-size: .72rem;
+  color: var(--muted);
+}
+.login-version span,
+.side-version {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  corner-shape: squircle;
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: .68rem;
+}
+.side-credit { opacity: .75 !important; }

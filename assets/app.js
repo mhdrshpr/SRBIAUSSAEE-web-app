@@ -1,5 +1,5 @@
 /* ============================================================
-   SSAEE Smart Panel v2 — App logic
+   پنل هوشمند انجمن علمی مهندسی برق علوم و تحقیقات — App logic (v2.4.120)
    ============================================================ */
 'use strict';
 
@@ -8,6 +8,9 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+  const APP_VERSION = '2.4.120';
+  const INITIAL_URL_HASH = location.hash || '';
+  const INITIAL_URL_SEARCH = location.search || '';
   let me = null;          // current profile payload
   let bannerTimer = null;
   let bannerIndex = 0;
@@ -28,6 +31,7 @@
     const s = String(url ?? '').trim();
     if (!s) return '#';
     if (/^(https?:|mailto:|tel:|\/|#)/i.test(s)) return s;
+    if (/^[a-zA-Z0-9_\-./]+(\?[a-zA-Z0-9_\-=&%.]+)?$/.test(s) && !s.includes(':')) return s;
     return '#';
   }
 
@@ -72,8 +76,20 @@
     else window.open(url, '_blank', 'noopener');
   }
 
+  const BI_MAP = {'1': '1-circle-fill', '2': '2-circle-fill', '3': '3-circle-fill', 'activity': 'activity', 'alert-circle': 'exclamation-circle-fill', 'alert-octagon': 'exclamation-octagon-fill', 'alert-triangle': 'exclamation-triangle-fill', 'arrow-right': 'arrow-right-circle-fill', 'at-sign': 'at', 'award': 'award-fill', 'badge-check': 'patch-check-fill', 'ban': 'slash-circle-fill', 'bar-chart-3': 'bar-chart-fill', 'bell': 'bell-fill', 'bell-off': 'bell-slash-fill', 'bell-ring': 'bell-fill', 'book-copy': 'journals', 'book-open': 'book-fill', 'bot': 'robot', 'braces': 'braces', 'briefcase': 'briefcase-fill', 'bug': 'bug-fill', 'building-2': 'buildings-fill', 'calendar': 'calendar-fill', 'calendar-check': 'calendar-check-fill', 'calendar-clock': 'calendar-event-fill', 'calendar-x': 'calendar-x-fill', 'check': 'check-lg', 'check-circle': 'check-circle-fill', 'check-circle-2': 'check-circle-fill', 'chevron-down': 'chevron-down', 'chevron-left': 'chevron-left', 'chevron-right': 'chevron-right', 'circle-help': 'question-circle-fill', 'circle-slash': 'slash-circle-fill', 'clipboard-check': 'clipboard-check-fill', 'clipboard-list': 'clipboard-data-fill', 'clock': 'clock-fill', 'coins': 'coin', 'construction': 'cone-striped', 'copy': 'copy', 'credit-card': 'credit-card-fill', 'crown': 'trophy-fill', 'database': 'database-fill', 'database-backup': 'database-fill-gear', 'database-off': 'database-fill-x', 'download': 'cloud-arrow-down-fill', 'eye': 'eye-fill', 'eye-off': 'eye-slash-fill', 'file-down': 'file-earmark-arrow-down-fill', 'file-image': 'file-earmark-image-fill', 'file-question': 'file-earmark-medical-fill', 'file-search': 'file-earmark-richtext-fill', 'file-spreadsheet': 'file-earmark-spreadsheet-fill', 'file-text': 'file-earmark-text-fill', 'file-warning': 'file-earmark-excel-fill', 'file-x': 'file-earmark-x-fill', 'flame': 'fire', 'flask-conical': 'eyedropper', 'folder-check': 'folder-check', 'folder-lock': 'folder-fill', 'gauge': 'speedometer', 'gem': 'gem', 'globe': 'globe2', 'graduation-cap': 'mortarboard-fill', 'grid-3x3': 'grid-3x3-gap-fill', 'hammer': 'hammer', 'handshake': 'people-fill', 'hard-drive': 'hdd-fill', 'hash': 'hash', 'history': 'clock-history', 'house': 'house-door-fill', 'id-card': 'person-vcard-fill', 'image': 'image-fill', 'image-off': 'file-earmark-x-fill', 'image-up': 'file-earmark-image-fill', 'info': 'info-circle-fill', 'instagram': 'instagram', 'key-round': 'key-fill', 'key-square': 'key-fill', 'layout-dashboard': 'grid-1x2-fill', 'life-buoy': 'life-preserver', 'lightbulb': 'lightbulb-fill', 'link': 'link-45deg', 'linkedin': 'linkedin', 'list': 'list-ul', 'list-filter': 'funnel-fill', 'loader-circle': 'arrow-repeat', 'lock': 'lock-fill', 'log-in': 'box-arrow-in-left', 'log-out': 'box-arrow-right', 'login': 'box-arrow-in-left', 'mail-check': 'envelope-check-fill', 'mail-warning': 'envelope-exclamation-fill', 'megaphone': 'megaphone-fill', 'megaphone-off': 'megaphone-fill', 'menu': 'list', 'message-circle': 'chat-dots-fill', 'message-square': 'chat-right-text-fill', 'monitor-off': 'display', 'monitor-smartphone': 'phone-fill', 'monitor-x': 'display', 'moon': 'moon-stars-fill', 'mouse-pointer-click': 'cursor-fill', 'panel-right-close': 'layout-sidebar-inset-reverse', 'panel-right-open': 'layout-sidebar-reverse', 'pen-tool': 'vector-pen', 'pencil': 'pencil-fill', 'person-standing': 'person-workspace', 'phone': 'telephone-fill', 'phone-call': 'telephone-outbound-fill', 'pie-chart': 'pie-chart-fill', 'plus': 'plus-circle-fill', 'power': 'power', 'presentation': 'easel2-fill', 'receipt': 'receipt', 'refresh': 'arrow-clockwise', 'refresh-cw': 'arrow-clockwise', 'refresh-rotate': 'arrow-clockwise', 'rocket': 'rocket-takeoff-fill', 'satellite-dish': 'broadcast-pin', 'save': 'floppy-fill', 'school': 'buildings-fill', 'scroll-text': 'journal-text', 'search': 'search', 'search-x': 'x-octagon-fill', 'send': 'send-fill', 'server-crash': 'hdd-network-fill', 'settings': 'gear-fill', 'share-2': 'share-fill', 'shield': 'shield-fill', 'shield-alert': 'shield-fill-exclamation', 'shield-check': 'shield-fill-check', 'shield-off': 'shield-slash-fill', 'skull': 'exclamation-octagon-fill', 'sparkles': 'stars', 'stamp': 'patch-check-fill', 'star': 'star-fill', 'sun': 'sun-fill', 'table': 'table', 'tags': 'tags-fill', 'target': 'bullseye', 'timer': 'stopwatch-fill', 'timer-off': 'stopwatch-fill', 'traffic-cone': 'cone-striped', 'trash-2': 'trash3-fill', 'trending-down': 'graph-down-arrow', 'trending-up': 'graph-up-arrow', 'trophy': 'trophy-fill', 'type': 'fonts', 'undo-2': 'arrow-counterclockwise', 'unplug': 'plug-fill', 'upload': 'cloud-arrow-up-fill', 'user': 'person-fill', 'user-check': 'person-check-fill', 'user-circle-2': 'person-circle', 'user-pen': 'person-fill-gear', 'user-plus': 'person-plus-fill', 'user-round': 'person-fill', 'user-x': 'person-x-fill', 'users': 'people-fill', 'users-round': 'people-fill', 'wallet': 'wallet-fill', 'wand-sparkles': 'magic', 'wifi-off': 'wifi-off', 'wrench': 'wrench-adjustable-circle-fill', 'x': 'x-lg', 'zap': 'lightning-charge-fill'};
+  function biName(name) {
+    const clean = String(name || 'info-circle-fill').trim().replace(/^bi-/, '');
+    return BI_MAP[clean] || clean;
+  }
   function refreshIcons() {
-    if (window.lucide) lucide.createIcons();
+    $$('i[data-lucide], i[data-bi]').forEach(el => {
+      const key = el.getAttribute('data-bi') || el.getAttribute('data-lucide') || 'info';
+      const resolved = biName(key);
+      el.removeAttribute('data-lucide');
+      el.removeAttribute('data-bi');
+      el.classList.add('bi', 'bi-' + resolved);
+      if (key === 'loader-circle') el.classList.add('bi-spin');
+    });
   }
 
   function splashError(msg, errCode = null) {
@@ -87,12 +103,18 @@
       msgEl.textContent = msg;
     }
     errBox.classList.remove('hidden');
-    $('.splash-spinner')?.classList.add('hidden');
+    $('#splashLoader')?.classList.add('hidden');
     refreshIcons();
   }
 
+  function splashProgress(pct) {
+    const bar = $('#splashProgressBar');
+    if (bar) bar.style.width = Math.max(8, Math.min(100, pct)) + '%';
+  }
+
   function splashDone() {
-    $('#splash').classList.add('done');
+    splashProgress(100);
+    setTimeout(() => $('#splash')?.classList.add('done'), 180);
   }
 
   /* ---------------- API ---------------- */
@@ -100,7 +122,7 @@
   const API = {
     token: () => {
       try {
-        return localStorage.getItem('ssaee_token') || sessionStorage.getItem('ssaee_token') || '';
+        return localStorage.getItem('panel_token') || sessionStorage.getItem('panel_token') || '';
       } catch (_) {
         return '';
       }
@@ -108,11 +130,11 @@
     setToken(t) {
       try {
         if (t) {
-          localStorage.setItem('ssaee_token', t);
-          sessionStorage.setItem('ssaee_token', t);
+          localStorage.setItem('panel_token', t);
+          sessionStorage.setItem('panel_token', t);
         } else {
-          localStorage.removeItem('ssaee_token');
-          sessionStorage.removeItem('ssaee_token');
+          localStorage.removeItem('panel_token');
+          sessionStorage.removeItem('panel_token');
         }
       } catch (_) {}
     },
@@ -121,47 +143,44 @@
       if (window.Telegram?.WebApp?.initData) {
         return window.Telegram.WebApp.initData;
       }
-      try {
-        const hash = (location.hash || '').replace(/^#/, '');
-        if (hash.includes('tgWebAppData=')) {
-          const params = new URLSearchParams(hash);
-          const raw = params.get('tgWebAppData');
-          if (raw && (raw.includes('hash=') || raw.includes('user='))) return raw;
-
-          const match = hash.match(/tgWebAppData=([^&]+(?:&(?!(?:tgWebApp[A-Za-z]+)=)[^&]+)*)/);
-          if (match && match[1]) {
-            return decodeURIComponent(match[1]);
+      const extractFrom = rawStr => {
+        if (!rawStr || !rawStr.includes('tgWebAppData=')) return '';
+        const clean = rawStr.replace(/^[#?]/, '');
+        for (const chunk of clean.split('&')) {
+          if (chunk.startsWith('tgWebAppData=')) {
+            const dec = decodeURIComponent(chunk.slice('tgWebAppData='.length));
+            if (dec && (dec.includes('hash=') || dec.includes('user='))) return dec;
           }
         }
-        if ((location.search || '').includes('tgWebAppData=')) {
-          const params = new URLSearchParams(location.search);
-          const raw = params.get('tgWebAppData');
-          if (raw && (raw.includes('hash=') || raw.includes('user='))) return raw;
-          const match = location.search.match(/tgWebAppData=([^&]+(?:&(?!(?:tgWebApp[A-Za-z]+)=)[^&]+)*)/);
-          if (match && match[1]) {
-            return decodeURIComponent(match[1]);
-          }
-        }
-      } catch (e) {}
-      return '';
+        try {
+          const params = new URLSearchParams(clean);
+          const v = params.get('tgWebAppData');
+          if (v && (v.includes('hash=') || v.includes('user='))) return v;
+        } catch (_) {}
+        return '';
+      };
+      return extractFrom(location.hash) || extractFrom(INITIAL_URL_HASH) || extractFrom(location.search) || extractFrom(INITIAL_URL_SEARCH) || '';
     },
 
     async call(path, { method = 'GET', body = null, auth = true } = {}) {
       const headers = { Accept: 'application/json' };
       let payload = body;
+      const tgInit = this.initData();
 
       if (body && !(body instanceof FormData)) {
         headers['Content-Type'] = 'application/json';
-        payload = JSON.stringify(body);
+        const obj = (typeof body === 'object' && body !== null) ? { ...body } : body;
+        if (tgInit && method === 'POST' && typeof obj === 'object' && obj.initData === undefined) {
+          obj.initData = tgInit;
+        }
+        payload = JSON.stringify(obj);
       }
       if (auth && this.token()) {
         headers['Authorization'] = 'Bearer ' + this.token();
+        headers['X-Auth-Token'] = this.token();
       }
-      // pass initData for telegram-context calls
-      if (this.initData() && method === 'POST' && body && typeof body === 'object' && body.initData === undefined) {
-        const obj = JSON.parse(payload);
-        obj.initData = this.initData();
-        payload = JSON.stringify(obj);
+      if (tgInit) {
+        headers['X-Telegram-Init-Data'] = tgInit;
       }
 
       let res;
@@ -230,12 +249,12 @@
   }
 
   function initTheme() {
-    if (localStorage.getItem('ssaee_theme') === 'light') document.body.classList.add('light');
+    if (localStorage.getItem('panel_theme') === 'light') document.body.classList.add('light');
     syncThemeIcon();
     syncLogos();
     $('#themeToggle')?.addEventListener('click', () => {
       document.body.classList.toggle('light');
-      localStorage.setItem('ssaee_theme', document.body.classList.contains('light') ? 'light' : 'dark');
+      localStorage.setItem('panel_theme', document.body.classList.contains('light') ? 'light' : 'dark');
       syncThemeIcon();
       syncLogos();
     });
@@ -243,7 +262,7 @@
   function syncThemeIcon() {
     const btn = $('#themeToggle');
     const light = document.body.classList.contains('light');
-    btn.innerHTML = light ? '<i data-lucide="sun"></i>' : '<i data-lucide="moon"></i>';
+    btn.innerHTML = light ? '<i class="bi bi-sun-fill"></i>' : '<i class="bi bi-moon-stars-fill"></i>';
     refreshIcons();
   }
 
@@ -360,11 +379,11 @@
     const authBtn = $('#authBtn');
     const logoutBtn = $('#logoutBtn');
     if (me) {
-      authBtn.innerHTML = '<i data-lucide="user"></i>';
+      authBtn.innerHTML = '<i class="bi bi-person-fill"></i>';
       authBtn.title = 'پروفایل من';
       logoutBtn.classList.remove('hidden');
     } else {
-      authBtn.innerHTML = '<i data-lucide="log-in"></i>';
+      authBtn.innerHTML = '<i class="bi bi-box-arrow-in-left"></i>';
       authBtn.title = 'ورود / ثبت‌نام';
       logoutBtn.classList.add('hidden');
     }
@@ -372,16 +391,16 @@
     const badge = $('#userBadge');
     if (me && me.full_name) {
       const profPill = me.is_profile_complete
-        ? '<span class="chip-pill ok"><i data-lucide="badge-check"></i> پروفایل کامل</span>'
-        : '<span class="chip-pill warn"><i data-lucide="user-pen"></i> پروفایل ناقص</span>';
-      badge.innerHTML = '<div class="chip-name"><i data-lucide="user"></i> ' + esc(me.full_name) + '</div>' +
+        ? '<span class="chip-pill ok"><i class="bi bi-patch-check-fill"></i> پروفایل کامل</span>'
+        : '<span class="chip-pill warn"><i class="bi bi-person-fill-gear"></i> پروفایل ناقص</span>';
+      badge.innerHTML = '<div class="chip-name"><i class="bi bi-person-fill"></i> ' + esc(me.full_name) + '</div>' +
         '<div class="chip-status">' + profPill +
-        '<span class="chip-pill member" id="chipMember"><i data-lucide="id-card"></i> <span>در حال بررسی عضویت…</span></span></div>';
+        '<span class="chip-pill member" id="chipMember"><i class="bi bi-person-vcard-fill"></i> <span>در حال بررسی عضویت…</span></span></div>';
       badge.classList.remove('hidden');
       badge.setAttribute('role', 'button');
       badge.tabIndex = 0;
     } else {
-      badge.innerHTML = '<div class="chip-name"><i data-lucide="log-in"></i> ورود / ساخت حساب</div>' +
+      badge.innerHTML = '<div class="chip-name"><i class="bi bi-box-arrow-in-left"></i> ورود / ساخت حساب</div>' +
         '<div class="chip-status"><span class="chip-pill muted">برای گواهینامه‌ها و امتیازها وارد شوید</span></div>';
       badge.classList.remove('hidden');
     }
@@ -393,7 +412,7 @@
     API.setToken('');
     me = null;
     myWsCache = null;
-    sessionStorage.removeItem('ssaee_national');
+    sessionStorage.removeItem('panel_national');
     updateHeaderAuth();
     $('#tgConnectCard').classList.add('hidden');
     $('#privacyCard')?.classList.add('hidden');
@@ -412,7 +431,7 @@
 
   function applyProfile(profile) {
     me = profile;
-    sessionStorage.setItem('ssaee_national', profile.national_id || '');
+    sessionStorage.setItem('panel_national', profile.national_id || '');
     updateHeaderAuth();
     // privacy card: only for logged-in users with a profile
     $('#privacyCard')?.classList.toggle('hidden', !(profile && profile.full_name));
@@ -428,10 +447,47 @@
     refreshIcons();
   }
 
+  function maybePromptOptionalPhone(profile, needsPhoneFlag) {
+    const hasPhone = !!(profile && profile.phone && String(profile.phone).trim() !== '');
+    if (hasPhone || !needsPhoneFlag) return;
+    try {
+      if (sessionStorage.getItem('panel_skip_phone') === '1') return;
+    } catch (_) {}
+    openModal('modalPhonePrompt');
+  }
+
+  function initPhonePrompt() {
+    const modal = $('#modalPhonePrompt');
+    const form = $('#phonePromptForm');
+    const skipBtn = $('#phonePromptSkip');
+    if (!modal || !form) return;
+
+    skipBtn?.addEventListener('click', () => {
+      try { sessionStorage.setItem('panel_skip_phone', '1'); } catch (_) {}
+      modal.classList.remove('open');
+    });
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const rawPhone = fa2en($('#phonePromptInput')?.value || '').trim();
+      const btn = $('button[type=submit]', form);
+      const res = await API.try(endpoint('phone_link'), {
+        method: 'POST',
+        body: { phone: rawPhone }
+      }, btn, 'در حال ثبت…');
+      if (res?.data?.profile) {
+        if (res.data.token) API.setToken(res.data.token);
+        applyProfile(res.data.profile);
+        modal.classList.remove('open');
+        toast(res.message || 'شماره تماس با موفقیت ثبت شد');
+      }
+    });
+  }
+
   async function bootAuth() {
     const existingToken = API.token();
 
-    // Telegram Mini App auto-login via Telegram numeric ID / initData
+    // 1) Telegram Mini App seamless auto-login via initData
     const tgInit = API.initData();
     if (tgInit) {
       try {
@@ -443,6 +499,7 @@
         if (res?.data?.token) {
           API.setToken(res.data.token);
           applyProfile(res.data.profile);
+          maybePromptOptionalPhone(res.data.profile, !!res.data.needs_phone);
           return;
         }
       } catch (err) {
@@ -450,16 +507,20 @@
       }
     }
 
-    // existing web session?
+    // 2) Existing session token (web login / quick Telegram bot handshake)
     if (existingToken) {
       try {
         const res = await API.call(endpoint('me'));
-        applyProfile(res.data.profile);
-        return;
-      } catch (err) { /* guest mode */ }
+        if (res?.data?.profile) {
+          applyProfile(res.data.profile);
+          const isRealTg = res.data.profile.telegram_connected && !res.data.profile.phone;
+          if (isRealTg) maybePromptOptionalPhone(res.data.profile, true);
+          return;
+        }
+      } catch (err) { /* invalid/expired session -> guest mode */ }
     }
 
-    // Guest mode — browse freely, no forced login
+    // 3) Guest mode — browse freely
     me = null;
     updateHeaderAuth();
   }
@@ -534,7 +595,7 @@
     };
     const setCancel = label => {
       if (!cancelBtn) return;
-      cancelBtn.innerHTML = '<i data-lucide="x"></i> ' + label;
+      cancelBtn.innerHTML = '<i class="bi bi-x-lg"></i> ' + label;
       refreshIcons();
     };
     render('در انتظار پاسخ از تلگرام…', false);
@@ -595,7 +656,7 @@
 
     if (!me) {
       box.innerHTML =
-        '<div class="login-prompt"><i data-lucide="lock"></i>' +
+        '<div class="login-prompt"><i class="bi bi-lock-fill"></i>' +
         '<p>برای مشاهده پروفایل، گواهینامه‌ها و امتیازها وارد حساب شوید</p>' +
         '<button class="btn btn-primary" data-open-auth type="button">ورود / ثبت‌نام</button></div>';
       $('#myWorkshops').innerHTML = '<p class="muted">—</p>';
@@ -614,9 +675,9 @@
     const p = res.data.profile;
     const m = res.data.member;
 
-    let html = '<div class="profile-head"><div class="profile-id"><i data-lucide="user-circle-2"></i>' +
+    let html = '<div class="profile-head"><div class="profile-id"><i class="bi bi-person-circle"></i>' +
       '<div><b>' + esc(p.full_name || 'کاربر') + '</b><span class="muted">' + esc(p.phone || '—') + '</span></div></div>' +
-      '<button class="profile-edit-btn" data-modal="modalProfileEdit" type="button" title="ویرایش اطلاعات"><i data-lucide="pencil"></i><span>ویرایش</span></button></div>';
+      '<button class="profile-edit-btn" data-modal="modalProfileEdit" type="button" title="ویرایش اطلاعات"><i class="bi bi-pencil-fill"></i><span>ویرایش</span></button></div>';
 
     const row = (k, v) => '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--border)">' +
       '<span class="muted">' + k + '</span><b>' + v + '</b></div>';
@@ -636,7 +697,7 @@
     const chipM = document.getElementById('chipMember');
     if (chipM) {
       chipM.className = 'chip-pill ' + (m ? 'ok' : 'warn');
-      chipM.innerHTML = '<i data-lucide="id-card"></i> <span>' + (m ? (m.Active ? 'عضو فعال' : 'عضو انجمن') : 'عضو نیستید') + '</span>';
+      chipM.innerHTML = '<i class="bi bi-person-vcard-fill"></i> <span>' + (m ? (m.Active ? 'عضو فعال' : 'عضو انجمن') : 'عضو نیستید') + '</span>';
     }
 
     box.innerHTML = html;
@@ -662,13 +723,13 @@
             ? '<span class="pill err">رد شده</span>'
             : '<span class="pill warn">در انتظار</span>';
         const linkBtn = r.group_link
-          ? ' <a class="pill ws-link" href="' + esc(r.group_link) + '" target="_blank" rel="noopener"><i data-lucide="send"></i> گروه</a>'
+          ? ' <a class="pill ws-link" href="' + esc(r.group_link) + '" target="_blank" rel="noopener"><i class="bi bi-send-fill"></i> گروه</a>'
           : '';
         return '<div class="item"><span>' + esc(r.title) + '</span><span>' + pill + linkBtn + '</span></div>';
       }).join('');
       wsBox.innerHTML = items +
         '<button class="btn btn-outline btn-sm" data-goto="myworkshops" type="button" style="margin-top:8px;width:100%">' +
-        '<i data-lucide="list"></i> مشاهده بیشتر (' + faNum(myWsCache.length) + ' مورد)</button>';
+        '<i class="bi bi-list-ul"></i> مشاهده بیشتر (' + faNum(myWsCache.length) + ' مورد)</button>';
       refreshIcons();
     } else {
       wsBox.innerHTML = '<p class="muted">ثبت‌نامی وجود ندارد</p>';
@@ -679,12 +740,12 @@
     if (certs?.data?.certificates?.length) {
       const all = certs.data.certificates;
       const items = all.slice(0, 5).map(c =>
-        '<div class="item"><span class="cert-mini"><i data-lucide="award"></i> ' + esc(c.course) + '</span>' +
+        '<div class="item"><span class="cert-mini"><i class="bi bi-award-fill"></i> ' + esc(c.course) + '</span>' +
         '<span class="pill ' + (c.is_valid ? 'ok' : 'err') + '">' + esc(c.exp_jalali) + '</span></div>'
       ).join('');
       cBox.innerHTML = items +
         '<button class="btn btn-outline btn-sm" data-goto="certificates" type="button" style="margin-top:8px;width:100%">' +
-        '<i data-lucide="list"></i> مشاهده بیشتر (' + faNum(all.length) + ' گواهی)</button>';
+        '<i class="bi bi-list-ul"></i> مشاهده بیشتر (' + faNum(all.length) + ' گواهی)</button>';
       refreshIcons();
     } else {
       cBox.innerHTML = '<p class="muted">گواهینامه‌ای ثبت نشده است</p>';
@@ -705,7 +766,7 @@
           ? '<span class="pill err">رد شده</span>'
           : '<span class="pill warn">در انتظار</span>';
       const linkBtn = r.group_link
-        ? ' <a class="pill ws-link" href="' + esc(r.group_link) + '" target="_blank" rel="noopener"><i data-lucide="send"></i> گروه</a>'
+        ? ' <a class="pill ws-link" href="' + esc(r.group_link) + '" target="_blank" rel="noopener"><i class="bi bi-send-fill"></i> گروه</a>'
         : '';
       return '<div class="item"><span>' + esc(r.title) + ' <small class="muted">' + esc(r.date_jalali || '') + '</small></span><span>' + pill + linkBtn + '</span></div>';
     }).join('');
@@ -824,7 +885,7 @@
       // session is gone server-side — clear local state and reload to guest view
       API.setToken('');
       me = null;
-      sessionStorage.removeItem('ssaee_national');
+      sessionStorage.removeItem('panel_national');
       toast(res.message || 'حساب شما حذف شد');
       setTimeout(() => location.reload(), 1200);
     });
@@ -846,7 +907,7 @@
     }
     box.innerHTML = items.map(it =>
       '<details class="help-item">' +
-        '<summary><i data-lucide="' + esc(it.icon || 'info') + '"></i> ' + esc(it.title) + '</summary>' +
+        '<summary><i class="bi bi-' + esc(biName(it.icon || 'info')) + '"></i> ' + esc(it.title) + '</summary>' +
         '<div class="help-body"><p>' + esc(it.body) + '</p></div>' +
       '</details>'
     ).join('');
@@ -929,14 +990,14 @@
 
       const bt = document.createElement('div');
       bt.className = 'bt';
-      bt.innerHTML = '<i data-lucide="graduation-cap"></i> ' + esc(b.title);
+      bt.innerHTML = '<i class="bi bi-mortarboard-fill"></i> ' + esc(b.title);
       slide.appendChild(bt);
 
       // closed-registration ribbon on the banner itself
       if (b.reg_open === false) {
         const ribbon = document.createElement('div');
         ribbon.className = 'banner-closed-ribbon';
-        ribbon.innerHTML = '<i data-lucide="lock"></i> ثبت‌نام بسته است';
+        ribbon.innerHTML = '<i class="bi bi-lock-fill"></i> ثبت‌نام بسته است';
         slide.appendChild(ribbon);
       }
 
@@ -1044,7 +1105,7 @@
   function makeFallback(b) {
     const div = document.createElement('div');
     div.className = 'banner-fallback';
-    div.innerHTML = '<i data-lucide="rocket"></i><b>' + esc(b.title) + '</b>' +
+    div.innerHTML = '<i class="bi bi-rocket-takeoff-fill"></i><b>' + esc(b.title) + '</b>' +
       (b.start_jalali && b.start_jalali !== '—' ? '<span style="font-size:.75rem">ثبت‌نام: ' + esc(b.start_jalali) + ' تا ' + esc(b.end_jalali) + '</span>' : '');
     return div;
   }
@@ -1094,7 +1155,7 @@
       '<div class="act-item">' +
       (a.image ? '<img src="' + esc(a.image) + '" alt="' + esc(a.title) + '" loading="lazy" onerror="this.remove()">' : '') +
       '<div class="body"><h4>' + esc(a.title) + '</h4>' +
-      '<span class="date"><i data-lucide="calendar"></i> ' + esc(a.date_jalali) + '</span>' +
+      '<span class="date"><i class="bi bi-calendar-fill"></i> ' + esc(a.date_jalali) + '</span>' +
       (a.description ? '<p>' + esc(a.description) + '</p>' : '') +
       '</div></div>'
     ).join('');
@@ -1102,7 +1163,7 @@
   }
 
   function statBox(icon, label, value) {
-    return '<div class="stat-box"><i data-lucide="' + icon + '"></i>' +
+    return '<div class="stat-box"><i class="bi bi-' + biName(icon) + '"></i>' +
       '<div class="v">' + value + '</div><div class="k">' + esc(label) + '</div></div>';
   }
 
@@ -1146,7 +1207,7 @@
     if (!me) {
       box.className = 'status-box neutral';
       box.innerHTML =
-        '<i data-lucide="info"></i><span>برای بررسی وضعیت عضویت و امتیاز، وارد حساب خود شوید</span>' +
+        '<i class="bi bi-info-circle-fill"></i><span>برای بررسی وضعیت عضویت و امتیاز، وارد حساب خود شوید</span>' +
         '<button class="btn btn-outline btn-sm" data-open-auth type="button">ورود / ثبت‌نام</button>';
       joinCard.classList.remove('hidden');
       refreshIcons();
@@ -1156,7 +1217,7 @@
     const res = await API.try(endpoint('me'));
     if (!res?.data) {
       box.className = 'status-box neutral';
-      box.innerHTML = '<i data-lucide="alert-triangle"></i><span>خطا در بررسی وضعیت عضویت</span>';
+      box.innerHTML = '<i class="bi bi-exclamation-triangle-fill"></i><span>خطا در بررسی وضعیت عضویت</span>';
       return;
     }
 
@@ -1168,18 +1229,18 @@
       box.className = 'status-box member-card';
       box.innerHTML =
         '<div class="mc-row1">' +
-          '<span class="mc-title"><i data-lucide="badge-check"></i> شما عضو انجمن هستید</span>' +
+          '<span class="mc-title"><i class="bi bi-patch-check-fill"></i> شما عضو انجمن هستید</span>' +
           '<span class="mc-badges">' +
             '<span class="pill ' + (m.Active ? 'ok' : 'warn') + '">' + (m.Active ? 'فعال (دارای کارت)' : 'عادی') + '</span>' +
             (m.ExpDate ? '<span class="mc-exp">' + (expired ? 'منقضی: ' : 'اعتبار تا: ') + esc(m.ExpDate) + '</span>' : '<span class="mc-exp">اعتبار: دائمی</span>') +
           '</span>' +
         '</div>' +
         '<div class="mc-row2">' +
-          '<span class="pts-wrap"><i data-lucide="star"></i> امتیاز: <b id="memberPts">' + faNum(m.Points) + '</b>' +
-          '<button class="icon-btn pts-refresh" type="button" title="به‌روزرسانی امتیاز"><i data-lucide="refresh-cw"></i></button></span>' +
+          '<span class="pts-wrap"><i class="bi bi-star-fill"></i> امتیاز: <b id="memberPts">' + faNum(m.Points) + '</b>' +
+          '<button class="icon-btn pts-refresh" type="button" title="به‌روزرسانی امتیاز"><i class="bi bi-arrow-clockwise"></i></button></span>' +
           '<span class="mc-actions">' +
-            (expired ? '<button class="btn btn-outline btn-sm" id="renewBtn" type="button"><i data-lucide="calendar-clock"></i> درخواست تمدید عضویت</button>' : '') +
-            (m.Active ? '<button class="btn btn-primary btn-sm" id="dlCardBtn" type="button"><i data-lucide="id-card"></i> دانلود کارت عضویت</button>' : '') +
+            (expired ? '<button class="btn btn-outline btn-sm" id="renewBtn" type="button"><i class="bi bi-calendar-event-fill"></i> درخواست تمدید عضویت</button>' : '') +
+            (m.Active ? '<button class="btn btn-primary btn-sm" id="dlCardBtn" type="button"><i class="bi bi-person-vcard-fill"></i> دانلود کارت عضویت</button>' : '') +
           '</span>' +
         '</div>';
       joinCard.classList.add('hidden');
@@ -1207,7 +1268,7 @@
             const blob = await resp.blob();
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = 'SSAEE-Member-Card.png';
+            a.download = 'Member-Card.png';
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(a.href), 8000);
           }
@@ -1223,8 +1284,8 @@
     } else {
       box.className = 'status-box err';
       box.innerHTML = profileComplete
-        ? '<i data-lucide="user-x"></i><span><b>شما عضو انجمن نیستید</b> — فرم زیر را پر کنید تا درخواست عضویت شما بررسی شود</span>'
-        : '<i data-lucide="user-x"></i><span><b>شما عضو انجمن نیستید</b> — فرم زیر را پر کنید (کد ملی و شماره دانشجویی برای استعلام لازم است)</span>';
+        ? '<i class="bi bi-person-x-fill"></i><span><b>شما عضو انجمن نیستید</b> — فرم زیر را پر کنید تا درخواست عضویت شما بررسی شود</span>'
+        : '<i class="bi bi-person-x-fill"></i><span><b>شما عضو انجمن نیستید</b> — فرم زیر را پر کنید (کد ملی و شماره دانشجویی برای استعلام لازم است)</span>';
       joinCard.classList.remove('hidden');
     }
     refreshIcons();
@@ -1241,16 +1302,16 @@
     box.innerHTML = res.data.banners.map(b => {
       // workshop start = first session date, or «اعلام می‌شود»
       const startHtml = (b.ws_start_jalali && b.ws_start_jalali !== '—')
-        ? '<span><i data-lucide="rocket"></i> شروع کارگاه: ' + esc(b.ws_start_jalali) + '</span>'
-        : '<span><i data-lucide="calendar-clock"></i> شروع کارگاه: اعلام می‌شود</span>';
+        ? '<span><i class="bi bi-rocket-takeoff-fill"></i> شروع کارگاه: ' + esc(b.ws_start_jalali) + '</span>'
+        : '<span><i class="bi bi-calendar-event-fill"></i> شروع کارگاه: اعلام می‌شود</span>';
       const closed = b.reg_open === false;
       const btn = closed
         ? '<button class="btn" disabled style="opacity:.55;cursor:not-allowed">ثبت‌نام بسته است</button>'
         : '<button class="btn btn-primary" type="button" data-wstag="' + esc(b.tag || '') + '" data-wstitle="' + esc(b.title) + '">ثبت‌نام</button>';
-      return '<div class="ws-item"><h4><i data-lucide="graduation-cap"></i> ' + esc(b.title) + '</h4>' +
+      return '<div class="ws-item"><h4><i class="bi bi-mortarboard-fill"></i> ' + esc(b.title) + '</h4>' +
       '<div class="meta">' +
-      (b.start_jalali && b.start_jalali !== '—' ? '<span><i data-lucide="calendar-check"></i> ثبت‌نام: ' + esc(b.start_jalali) + '</span>' : '') +
-      (b.end_jalali && b.end_jalali !== '—' ? '<span><i data-lucide="calendar-x"></i> پایان: ' + esc(b.end_jalali) + '</span>' : '') +
+      (b.start_jalali && b.start_jalali !== '—' ? '<span><i class="bi bi-calendar-check-fill"></i> ثبت‌نام: ' + esc(b.start_jalali) + '</span>' : '') +
+      (b.end_jalali && b.end_jalali !== '—' ? '<span><i class="bi bi-calendar-x-fill"></i> پایان: ' + esc(b.end_jalali) + '</span>' : '') +
       startHtml +
       '</div>' + btn + '</div>';
     }).join('');
@@ -1368,7 +1429,7 @@
       const fail = msg => {
         const box = document.createElement('div');
         box.className = 'certv2-nofile';
-        box.innerHTML = '<i data-lucide="file-question"></i> ';
+        box.innerHTML = '<i class="bi bi-file-earmark-medical-fill"></i> ';
         const s = document.createElement('span');
         s.textContent = msg;
         box.appendChild(s);
@@ -1393,7 +1454,7 @@
               const dl = document.createElement('button');
               dl.type = 'button';
               dl.className = 'btn certv2-dl';
-              dl.innerHTML = '<i data-lucide="download"></i> دانلود گواهینامه';
+              dl.innerHTML = '<i class="bi bi-cloud-arrow-down-fill"></i> دانلود گواهینامه';
               dl.addEventListener('click', () => downloadCertImg(img, certId));
               wrap.classList.remove('hidden');
               wrap.innerHTML = '';
@@ -1438,14 +1499,14 @@
     // public verification: NO download — files belong to their holders only
     box.innerHTML = `
       <div class="certv2 ${stClass}" style="margin-top:16px">
-        <div class="certv2-stamp"><i data-lucide="${res.data.is_valid ? 'check-circle' : 'clock'}"></i> ${esc(res.data.status_text)}</div>
+        <div class="certv2-stamp"><i class="bi bi-${res.data.is_valid ? 'check-circle-fill' : 'clock-fill'}"></i> ${esc(res.data.status_text)}</div>
         <div class="certv2-body">
           <b class="certv2-course">${esc(c.name_fa)}</b>
           <div class="certv2-meta">
-            <span><i data-lucide="book-open"></i> ${esc(c.course)}</span>
-            <span><i data-lucide="hash"></i> شماره گواهی: <code>${esc(c.id)}</code></span>
-            <span><i data-lucide="calendar"></i> صدور: ${esc(c.issue_jalali)}</span>
-            <span><i data-lucide="calendar-clock"></i> انقضا: ${esc(c.exp_jalali)}</span>
+            <span><i class="bi bi-book-fill"></i> ${esc(c.course)}</span>
+            <span><i class="bi bi-hash"></i> شماره گواهی: <code>${esc(c.id)}</code></span>
+            <span><i class="bi bi-calendar-fill"></i> صدور: ${esc(c.issue_jalali)}</span>
+            <span><i class="bi bi-calendar-event-fill"></i> انقضا: ${esc(c.exp_jalali)}</span>
           </div>
         </div>
       </div>`;
@@ -1456,7 +1517,7 @@
     box.className = '';
     box.innerHTML = `
       <div class="cert-choices" style="margin-top:16px">
-        <p class="muted" style="font-size:.8rem;line-height:1.9;margin-bottom:8px"><i data-lucide="list-filter"></i> چند گواهی با این شمارهٔ سریال پیدا شد — روی مورد درست کلیک کنید:</p>
+        <p class="muted" style="font-size:.8rem;line-height:1.9;margin-bottom:8px"><i class="bi bi-funnel-fill"></i> چند گواهی با این شمارهٔ سریال پیدا شد — روی مورد درست کلیک کنید:</p>
         ${options.map(o => `
           <button type="button" class="cert-choice" data-id="${esc(o.id)}">
             <b>${esc(o.name_fa || o.name_en || '—')}</b>
@@ -1498,7 +1559,7 @@
 
       if (!certs.length) {
         box.innerHTML =
-          '<div class="cert-empty"><i data-lucide="file-x"></i>' +
+          '<div class="cert-empty"><i class="bi bi-file-earmark-x-fill"></i>' +
           '<p>هنوز گواهینامه‌ای برای شما ثبت نشده است</p>' +
           '<span class="muted">پس از شرکت در کارگاه‌ها، گواهینامه‌های شما اینجا نمایش داده می‌شود</span></div>';
         refreshIcons();
@@ -1514,14 +1575,14 @@
             <div class="certv2-stamp"><i data-lucide="${stIcon}"></i> ${stText}</div>
             <div class="certv2-body">
               <b class="certv2-course">${esc(c.course)}</b>
-              ${c.cert_type ? `<div class="certv2-meta"><span><i data-lucide="award"></i> ${esc(c.cert_type)}</span></div>` : ''}
+              ${c.cert_type ? `<div class="certv2-meta"><span><i class="bi bi-award-fill"></i> ${esc(c.cert_type)}</span></div>` : ''}
               <div class="certv2-meta">
-                <span><i data-lucide="hash"></i> شماره گواهی: <code>${esc(c.id)}</code></span>
-                <span><i data-lucide="calendar"></i> صدور: ${esc(c.issue_jalali)}</span>
-                <span><i data-lucide="calendar-clock"></i> انقضا: ${esc(c.exp_jalali)}</span>
+                <span><i class="bi bi-hash"></i> شماره گواهی: <code>${esc(c.id)}</code></span>
+                <span><i class="bi bi-calendar-fill"></i> صدور: ${esc(c.issue_jalali)}</span>
+                <span><i class="bi bi-calendar-event-fill"></i> انقضا: ${esc(c.exp_jalali)}</span>
               </div>
             </div>
-            <button class="btn certv2-dl cert-gen" data-id="${esc(c.id)}" type="button"><i data-lucide="file-image"></i> مشاهده و دانلود گواهینامه</button>
+            <button class="btn certv2-dl cert-gen" data-id="${esc(c.id)}" type="button"><i class="bi bi-file-earmark-image-fill"></i> مشاهده و دانلود گواهینامه</button>
             <div class="cert-gen-box hidden" style="margin-top:12px;width:100%"></div>
           </div>`;
       }).join('');
@@ -1553,12 +1614,12 @@
       list.innerHTML = classes.map(c => `
         <div class="class-item">
           <div class="cls-head">
-            <span class="cls-course"><i data-lucide="book-open"></i> ${esc(c.course)}</span>
+            <span class="cls-course"><i class="bi bi-book-fill"></i> ${esc(c.course)}</span>
             ${(c.day || c.time) ? `<span class="cls-when">${esc(c.day || '')}${c.day && c.time ? ' — ' : ''}${c.time ? faNum(c.time) : ''}</span>` : ''}
           </div>
-          <div class="cls-teacher"><i data-lucide="person-standing"></i> استاد: ${esc(c.teacher)}</div>
+          <div class="cls-teacher"><i class="bi bi-person-workspace"></i> استاد: ${esc(c.teacher)}</div>
           ${c.link
-            ? `<a class="btn btn-tg" href="${esc(c.link)}" target="_blank" rel="noopener"><i data-lucide="send"></i> ورود به گروه کلاس</a>`
+            ? `<a class="btn btn-tg" href="${esc(c.link)}" target="_blank" rel="noopener"><i class="bi bi-send-fill"></i> ورود به گروه کلاس</a>`
             : '<span class="muted">لینک گروه به‌زودی اعلام می‌شود</span>'}
         </div>
       `).join('');
@@ -1615,13 +1676,13 @@
       openModal('modalTgConnect');
       const steps = $('#tgConnectSteps');
       steps.innerHTML =
-        '<div class="card-like"><li><i data-lucide="hash"></i> کد اتصال شما: <b style="color:var(--accent);direction:ltr">' + esc(res.data.code) + '</b></li></div>' +
+        '<div class="card-like"><li><i class="bi bi-hash"></i> کد اتصال شما: <b style="color:var(--accent);direction:ltr">' + esc(res.data.code) + '</b></li></div>' +
         '<ol class="benefits" style="counter-reset:step">' +
-        '<li><i data-lucide="1"></i> روی دکمه زیر بزنید تا ربات تلگرام باز شود</li>' +
-        '<li><i data-lucide="2"></i> دکمه Start را بزنید و شماره موبایل خود را اشتراک‌گذاری کنید</li>' +
-        '<li><i data-lucide="3"></i> کد <b>' + esc(res.data.code) + '</b> به صورت خودکار اعمال می‌شود</li>' +
+        '<li><i class="bi bi-1-circle-fill"></i> روی دکمه زیر بزنید تا ربات تلگرام باز شود</li>' +
+        '<li><i class="bi bi-2-circle-fill"></i> دکمه Start را بزنید و شماره موبایل خود را اشتراک‌گذاری کنید</li>' +
+        '<li><i class="bi bi-3-circle-fill"></i> کد <b>' + esc(res.data.code) + '</b> به صورت خودکار اعمال می‌شود</li>' +
         '</ol>' +
-        '<a class="btn btn-primary" style="width:100%" href="' + esc(res.data.url) + '" target="_blank" rel="noopener"><i data-lucide="send"></i> اتصال به ربات تلگرام</a>';
+        '<a class="btn btn-primary" style="width:100%" href="' + esc(res.data.url) + '" target="_blank" rel="noopener"><i class="bi bi-send-fill"></i> اتصال به ربات تلگرام</a>';
       refreshIcons();
     });
   }
@@ -1652,20 +1713,19 @@
     }
   }
 
-  /* ---------------- board members (About → slideshow) ---------------- */
+  /* ---------------- board members (About → vertical stacked cards) ---------------- */
 
   let boardTimer = null;
-  let boardIndex = 0;
-  let boardMembers = [];
 
   async function loadBoard(term = '') {
-    const slider = $('#boardSlider');
+    const listEl = $('#boardSlider');
     const dots = $('#boardDots');
     clearInterval(boardTimer);
+    if (dots) { dots.innerHTML = ''; dots.classList.add('hidden'); }
 
     const res = await API.try(endpoint('board_members', term ? 'term=' + encodeURIComponent(term) : ''));
     if (!res?.data) {
-      slider.innerHTML = '<div class="loading">خطا در بارگذاری اعضا</div>';
+      listEl.innerHTML = '<div class="loading">خطا در بارگذاری اعضا</div>';
       return;
     }
 
@@ -1684,65 +1744,31 @@
       termsBox.innerHTML = res.data.terms.length ? '<div class="board-terms-row"><span class="muted" style="font-size:.78rem">دوره ' + esc(res.data.term) + '</span></div>' : '';
     }
 
-    boardMembers = res.data.members;
-    if (!boardMembers.length) {
-      slider.innerHTML = '<div class="loading">هنوز عضوی برای این دوره ثبت نشده است</div>';
-      dots.innerHTML = '';
+    const members = res.data.members || [];
+    if (!members.length) {
+      listEl.innerHTML = '<div class="loading">هنوز عضوی برای این دوره ثبت نشده است</div>';
       return;
     }
 
-    renderBoardSlide(0);
-    if (boardMembers.length > 1) {
-      boardTimer = setInterval(() => {
-        renderBoardSlide((boardIndex + 1) % boardMembers.length);
-      }, 6000);
-    }
-  }
-
-  function renderBoardSlide(i) {
-    boardIndex = i;
-    const m = boardMembers[i];
-    const slider = $('#boardSlider');
-
-    const photo = m.photo
-      ? `<img class="bm-photo" src="${esc(m.photo)}" alt="${esc(m.name)}" onerror="this.remove()">`
-      : `<div class="bm-photo bm-fallback"><i data-lucide="user-round"></i></div>`;
-
-    slider.innerHTML = `
-      <div class="bm-card">
-        ${photo}
-        <div class="bm-info">
-          <b class="bm-name">${esc(m.name)}</b>
-          ${m.position ? `<span class="bm-position">${esc(m.position)}</span>` : ''}
-          <div class="bm-links">
-            ${m.telegram ? `<a class="icon-btn" href="${esc(m.telegram)}" target="_blank" rel="noopener" title="تلگرام"><i data-lucide="send"></i></a>` : ''}
-            ${m.linkedin ? `<a class="icon-btn" href="${esc(m.linkedin)}" target="_blank" rel="noopener" title="لینکدین"><i data-lucide="linkedin"></i></a>` : ''}
+    listEl.innerHTML = members.map(m => {
+      const photo = m.photo
+        ? `<img class="bm-photo" src="${esc(safeUrl(m.photo))}" alt="${esc(m.name)}" onerror="this.outerHTML='<div class=\\'bm-photo bm-fallback\\'><i class=\\'bi bi-person-fill\\'></i></div>'">`
+        : `<div class="bm-photo bm-fallback"><i class="bi bi-person-fill"></i></div>`;
+      return `
+        <div class="bm-card">
+          ${photo}
+          <div class="bm-info">
+            <b class="bm-name">${esc(m.name)}</b>
+            ${m.position ? `<span class="bm-position">${esc(m.position)}</span>` : ''}
+            <div class="bm-links">
+              ${m.telegram ? `<a class="icon-btn" href="${esc(safeUrl(m.telegram))}" target="_blank" rel="noopener" title="تلگرام"><i class="bi bi-send-fill"></i></a>` : ''}
+              ${m.linkedin ? `<a class="icon-btn" href="${esc(safeUrl(m.linkedin))}" target="_blank" rel="noopener" title="لینکدین"><i class="bi bi-linkedin"></i></a>` : ''}
+            </div>
           </div>
-        </div>
-        <div class="bm-nav">
-          <button class="icon-btn" type="button" data-bm-prev><i data-lucide="chevron-right"></i></button>
-          <button class="icon-btn" type="button" data-bm-next><i data-lucide="chevron-left"></i></button>
-        </div>
-      </div>`;
+        </div>`;
+    }).join('');
 
-    $('#boardDots [data-bm-dot]').forEach((d, idx) => d.classList.toggle('on', idx === i));
-    $('[data-bm-prev]', slider).addEventListener('click', () => renderBoardSlide((boardIndex - 1 + boardMembers.length) % boardMembers.length));
-    $('[data-bm-next]', slider).addEventListener('click', () => renderBoardSlide((boardIndex + 1) % boardMembers.length));
     refreshIcons();
-    renderBoardDots();
-  }
-
-  function renderBoardDots() {
-    const dots = $('#boardDots');
-    if (boardMembers.length < 2) { dots.innerHTML = ''; return; }
-    if (dots.children.length !== boardMembers.length) {
-      dots.innerHTML = boardMembers.map((_, i) =>
-        `<span data-bm-dot data-idx="${i}"></span>`).join('');
-      dots.querySelectorAll('[data-bm-dot]').forEach(d => {
-        d.addEventListener('click', () => renderBoardSlide(Number(d.dataset.idx)));
-      });
-    }
-    dots.querySelectorAll('[data-bm-dot]').forEach((d, idx) => d.classList.toggle('on', idx === boardIndex));
   }
 
   /* ---------------- boot ---------------- */
@@ -1750,8 +1776,10 @@
   let booted = false;
 
   async function boot() {
+    if (window.__MAINTENANCE_LOCKED) return;
     if (booted) return;
     booted = true;
+    splashProgress(20);
 
     // Server + environment diagnostics (helps catch .env/schema issues early)
     try {
@@ -1765,6 +1793,7 @@
       splashError(err.message, err.errCode || null);
       return;
     }
+    splashProgress(40);
 
     // One-time auth link from the Telegram bot (#auth=<jwt>)
     const authHash = location.hash.match(/#auth=([A-Za-z0-9\-_.]+)/);
@@ -1780,15 +1809,16 @@
       toast('با موفقیت وارد شدید 🎉');
     }
 
-    const inits = [initTheme, initNav, initAuthForms, initProfileEdit, initFaNames, initSponsor, initMemberForms, initWorkshopForms, initCertForms, initCollabForms, initClasses, initTgConnect, initResetFlow, initAccountDelete, initWsJoinedClose, loadHelpModal];
+    const inits = [initTheme, initNav, initAuthForms, initPhonePrompt, initProfileEdit, initFaNames, initSponsor, initMemberForms, initWorkshopForms, initCertForms, initCollabForms, initClasses, initTgConnect, initResetFlow, initAccountDelete, initWsJoinedClose, loadHelpModal];
     for (const fn of inits) {
       try { fn(); } catch (err) { console.error('[init]', err); }
     }
 
-    // Ensure Telegram WebApp initData is captured if Telegram SDK loads slightly after DOMContentLoaded
-    if (!API.initData() && ((location.hash || '').includes('tgWebAppData') || /Telegram/i.test(navigator.userAgent))) {
-      for (let i = 0; i < 6; i++) {
-        if (window.Telegram?.WebApp?.initData) break;
+    // Ensure Telegram WebApp initData is captured if Telegram SDK loads asynchronously inside Telegram WebView
+    const maybeInTgWebview = !!(window.TelegramWebviewProxy || window.TelegramWebview || INITIAL_URL_HASH.includes('tgWebAppData') || /Telegram/i.test(navigator.userAgent));
+    if (!API.initData() && maybeInTgWebview) {
+      for (let i = 0; i < 14; i++) {
+        if (API.initData()) break;
         await new Promise(r => setTimeout(r, 50));
       }
     }
@@ -1806,8 +1836,11 @@
     }
 
     await bootAuth();
+    splashProgress(65);
     await loadBanners();
+    splashProgress(80);
     await loadWorkshops();
+    splashProgress(92);
     await loadAnnouncements();
 
     splashDone();
@@ -1815,7 +1848,8 @@
 
   $('#splashRetry')?.addEventListener('click', () => {
     $('#splashError')?.classList.add('hidden');
-    $('.splash-spinner')?.classList.remove('hidden');
+    $('#splashLoader')?.classList.remove('hidden');
+    splashProgress(15);
     booted = false;
     boot().catch(err => splashError(err.message, err.errCode || 1099));
   });

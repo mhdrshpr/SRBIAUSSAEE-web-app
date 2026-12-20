@@ -1,5 +1,5 @@
 /* ============================================================
-   SSAEE Admin Panel v2 — SPA logic
+   پنل مدیریت انجمن علمی مهندسی برق علوم و تحقیقات — SPA logic (v2.4.120)
    Theme (dark/light) · Charts · PDF export · Live search
    Multi-role · Responsive
    ============================================================ */
@@ -29,33 +29,20 @@
 
   /* ---------------- helpers ---------------- */
 
-  /* Robust icon rendering: lucide is vendored locally; if it ever fails
-     to load, retry briefly and fall back to a pinned CDN copy. */
-  let iconPoll = null, iconTries = 0, iconCdn = false;
-  function renderIconsNow() {
-    try { lucide.createIcons(); } catch (err) { /* noop */ }
+  const APP_VERSION = window.ADMIN?.version || '2.4.120';
+  const BI_MAP = {'1': '1-circle-fill', '2': '2-circle-fill', '3': '3-circle-fill', 'activity': 'activity', 'alert-circle': 'exclamation-circle-fill', 'alert-octagon': 'exclamation-octagon-fill', 'alert-triangle': 'exclamation-triangle-fill', 'arrow-right': 'arrow-right-circle-fill', 'at-sign': 'at', 'award': 'award-fill', 'badge-check': 'patch-check-fill', 'ban': 'slash-circle-fill', 'bar-chart-3': 'bar-chart-fill', 'bell': 'bell-fill', 'bell-off': 'bell-slash-fill', 'bell-ring': 'bell-fill', 'book-copy': 'journals', 'book-open': 'book-fill', 'bot': 'robot', 'braces': 'braces', 'briefcase': 'briefcase-fill', 'bug': 'bug-fill', 'building-2': 'buildings-fill', 'calendar': 'calendar-fill', 'calendar-check': 'calendar-check-fill', 'calendar-clock': 'calendar-event-fill', 'calendar-x': 'calendar-x-fill', 'check': 'check-lg', 'check-circle': 'check-circle-fill', 'check-circle-2': 'check-circle-fill', 'chevron-down': 'chevron-down', 'chevron-left': 'chevron-left', 'chevron-right': 'chevron-right', 'circle-help': 'question-circle-fill', 'circle-slash': 'slash-circle-fill', 'clipboard-check': 'clipboard-check-fill', 'clipboard-list': 'clipboard-data-fill', 'clock': 'clock-fill', 'coins': 'coin', 'construction': 'cone-striped', 'copy': 'copy', 'credit-card': 'credit-card-fill', 'crown': 'trophy-fill', 'database': 'database-fill', 'database-backup': 'database-fill-gear', 'database-off': 'database-fill-x', 'download': 'cloud-arrow-down-fill', 'eye': 'eye-fill', 'eye-off': 'eye-slash-fill', 'file-down': 'file-earmark-arrow-down-fill', 'file-image': 'file-earmark-image-fill', 'file-question': 'file-earmark-medical-fill', 'file-search': 'file-earmark-richtext-fill', 'file-spreadsheet': 'file-earmark-spreadsheet-fill', 'file-text': 'file-earmark-text-fill', 'file-warning': 'file-earmark-excel-fill', 'file-x': 'file-earmark-x-fill', 'flame': 'fire', 'flask-conical': 'eyedropper', 'folder-check': 'folder-check', 'folder-lock': 'folder-fill', 'gauge': 'speedometer', 'gem': 'gem', 'globe': 'globe2', 'graduation-cap': 'mortarboard-fill', 'grid-3x3': 'grid-3x3-gap-fill', 'hammer': 'hammer', 'handshake': 'people-fill', 'hard-drive': 'hdd-fill', 'hash': 'hash', 'history': 'clock-history', 'house': 'house-door-fill', 'id-card': 'person-vcard-fill', 'image': 'image-fill', 'image-off': 'file-earmark-x-fill', 'image-up': 'file-earmark-image-fill', 'info': 'info-circle-fill', 'instagram': 'instagram', 'key-round': 'key-fill', 'key-square': 'key-fill', 'layout-dashboard': 'grid-1x2-fill', 'life-buoy': 'life-preserver', 'lightbulb': 'lightbulb-fill', 'link': 'link-45deg', 'linkedin': 'linkedin', 'list': 'list-ul', 'list-filter': 'funnel-fill', 'loader-circle': 'arrow-repeat', 'lock': 'lock-fill', 'log-in': 'box-arrow-in-left', 'log-out': 'box-arrow-right', 'login': 'box-arrow-in-left', 'mail-check': 'envelope-check-fill', 'mail-warning': 'envelope-exclamation-fill', 'megaphone': 'megaphone-fill', 'megaphone-off': 'megaphone-fill', 'menu': 'list', 'message-circle': 'chat-dots-fill', 'message-square': 'chat-right-text-fill', 'monitor-off': 'display', 'monitor-smartphone': 'phone-fill', 'monitor-x': 'display', 'moon': 'moon-stars-fill', 'mouse-pointer-click': 'cursor-fill', 'panel-right-close': 'layout-sidebar-inset-reverse', 'panel-right-open': 'layout-sidebar-reverse', 'pen-tool': 'vector-pen', 'pencil': 'pencil-fill', 'person-standing': 'person-workspace', 'phone': 'telephone-fill', 'phone-call': 'telephone-outbound-fill', 'pie-chart': 'pie-chart-fill', 'plus': 'plus-circle-fill', 'power': 'power', 'presentation': 'easel2-fill', 'receipt': 'receipt', 'refresh': 'arrow-clockwise', 'refresh-cw': 'arrow-clockwise', 'refresh-rotate': 'arrow-clockwise', 'rocket': 'rocket-takeoff-fill', 'satellite-dish': 'broadcast-pin', 'save': 'floppy-fill', 'school': 'buildings-fill', 'scroll-text': 'journal-text', 'search': 'search', 'search-x': 'x-octagon-fill', 'send': 'send-fill', 'server-crash': 'hdd-network-fill', 'settings': 'gear-fill', 'share-2': 'share-fill', 'shield': 'shield-fill', 'shield-alert': 'shield-fill-exclamation', 'shield-check': 'shield-fill-check', 'shield-off': 'shield-slash-fill', 'skull': 'exclamation-octagon-fill', 'sparkles': 'stars', 'stamp': 'patch-check-fill', 'star': 'star-fill', 'sun': 'sun-fill', 'table': 'table', 'tags': 'tags-fill', 'target': 'bullseye', 'timer': 'stopwatch-fill', 'timer-off': 'stopwatch-fill', 'traffic-cone': 'cone-striped', 'trash-2': 'trash3-fill', 'trending-down': 'graph-down-arrow', 'trending-up': 'graph-up-arrow', 'trophy': 'trophy-fill', 'type': 'fonts', 'undo-2': 'arrow-counterclockwise', 'unplug': 'plug-fill', 'upload': 'cloud-arrow-up-fill', 'user': 'person-fill', 'user-check': 'person-check-fill', 'user-circle-2': 'person-circle', 'user-pen': 'person-fill-gear', 'user-plus': 'person-plus-fill', 'user-round': 'person-fill', 'user-x': 'person-x-fill', 'users': 'people-fill', 'users-round': 'people-fill', 'wallet': 'wallet-fill', 'wand-sparkles': 'magic', 'wifi-off': 'wifi-off', 'wrench': 'wrench-adjustable-circle-fill', 'x': 'x-lg', 'zap': 'lightning-charge-fill'};
+  function biName(name) {
+    const clean = String(name || 'info-circle-fill').trim().replace(/^bi-/, '');
+    return BI_MAP[clean] || clean;
   }
   function refreshIcons() {
-    if (window.lucide?.createIcons) {
-      renderIconsNow();
-      return;
-    }
-    if (iconPoll) return; // a poller is already running
-    iconPoll = setInterval(() => {
-      if (window.lucide?.createIcons) {
-        clearInterval(iconPoll);
-        iconPoll = null;
-        renderIconsNow();
-        return;
-      }
-      if (++iconTries === 25 && !iconCdn) {
-        iconCdn = true; // local file missing → CDN fallback (pinned version)
-        const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/lucide@0.462.0/dist/umd/lucide.min.js';
-        document.head.appendChild(s);
-      }
-      if (iconTries >= 100) { clearInterval(iconPoll); iconPoll = null; }
-    }, 120);
+    $$('i[data-lucide], i[data-bi]').forEach(el => {
+      const key = el.getAttribute('data-bi') || el.getAttribute('data-lucide') || 'info';
+      const resolved = biName(key);
+      el.removeAttribute('data-lucide');
+      el.removeAttribute('data-bi');
+      el.classList.add('bi', 'bi-' + resolved);
+    });
   }
 
   function esc(str) {
@@ -71,6 +58,7 @@
     const s = String(url ?? '').trim();
     if (!s) return '#';
     if (/^(https?:|mailto:|tel:|\/|#)/i.test(s)) return s;
+    if (/^[a-zA-Z0-9_\-./]+(\?[a-zA-Z0-9_\-=&%.]+)?$/.test(s) && !s.includes(':')) return s;
     return '#';
   }
 
@@ -201,7 +189,7 @@
         inner.className = 'modal confirm-modal';
         const icon = document.createElement('div');
         icon.className = 'confirm-icon';
-        icon.innerHTML = '<i data-lucide="alert-triangle"></i>';
+        icon.innerHTML = '<i class="bi bi-exclamation-triangle-fill"></i>';
         const msg = document.createElement('p');
         msg.className = 'confirm-msg';
         const actions = document.createElement('div');
@@ -319,10 +307,10 @@
   }
 
   function initTheme() {
-    if (localStorage.getItem('ssaee_admin_theme') === 'light') {
+    if (localStorage.getItem('panel_admin_theme') === 'light') {
       document.body.classList.add('light');
     }
-    if (localStorage.getItem('ssaee_admin_side') === '1') {
+    if (localStorage.getItem('panel_admin_side') === '1') {
       document.body.classList.add('side-collapsed');
     }
     syncThemeIcon();
@@ -331,7 +319,7 @@
     $('#loginThemeBtn')?.addEventListener('click', toggleTheme);
     $('#sideCollapse')?.addEventListener('click', () => {
       const on = document.body.classList.toggle('side-collapsed');
-      localStorage.setItem('ssaee_admin_side', on ? '1' : '0');
+      localStorage.setItem('panel_admin_side', on ? '1' : '0');
       syncCollapseIcon();
     });
     syncCollapseIcon();
@@ -341,14 +329,14 @@
     const btn = $('#sideCollapse');
     if (!btn) return;
     const collapsed = document.body.classList.contains('side-collapsed');
-    btn.innerHTML = `<i data-lucide="${collapsed ? 'panel-right-open' : 'panel-right-close'}"></i>`;
+    btn.innerHTML = `<i class="bi bi-${collapsed ? 'layout-sidebar-reverse' : 'layout-sidebar-inset-reverse'}"></i>`;
     btn.title = collapsed ? 'باز کردن منو' : 'جمع کردن منو';
     refreshIcons();
   }
 
   function toggleTheme() {
     document.body.classList.toggle('light');
-    localStorage.setItem('ssaee_admin_theme', document.body.classList.contains('light') ? 'light' : 'dark');
+    localStorage.setItem('panel_admin_theme', document.body.classList.contains('light') ? 'light' : 'dark');
     syncThemeIcon();
     syncLogos();
     if (state.section === 'dashboard') renderDashboard();
@@ -359,7 +347,7 @@
     const icon = light ? 'moon' : 'sun';
     ['#themeBtn', '#loginThemeBtn'].forEach(sel => {
       const btn = $(sel);
-      if (btn) btn.innerHTML = `<i data-lucide="${icon}"></i>`;
+      if (btn) btn.innerHTML = `<i class="bi bi-${biName(icon)}"></i>`;
     });
     refreshIcons();
   }
@@ -401,7 +389,7 @@
     { key: 'academy',   title: 'آموزش',      icon: 'graduation-cap',   keys: ['certificates', 'certtpl', 'classes'] },
     { key: 'people',    title: 'روابط عمومی', icon: 'handshake',       keys: ['collab', 'board', 'activities'] },
     { key: 'content',   title: 'اطلاع‌رسانی', icon: 'megaphone',     keys: ['announce'] },
-    { key: 'system',    title: 'سیستم',      icon: 'settings',         keys: ['bot', 'users', 'errcodes', 'settings', 'helpcontent', 'audit', 'trash'] },
+    { key: 'system',    title: 'سیستم',      icon: 'settings',         keys: ['bot', 'users', 'errcodes', 'settings', 'helpcontent', 'dup_users', 'audit', 'trash'] },
   ];
 
   function navGroupOf(key) {
@@ -410,7 +398,7 @@
   }
 
   function renderGroupedNav() {
-    const openGroups = JSON.parse(localStorage.getItem('ssaee_admin_groups') || '["general"]');
+    const openGroups = JSON.parse(localStorage.getItem('panel_admin_groups') || '["general"]');
     const visible = state.meta.sections;
     const pendingActs = state.alerts?.activities ?? 0;
 
@@ -422,14 +410,14 @@
       return `
         <div class="nav-group" data-group="${esc(group.key)}">
           <button class="nav-group-head" type="button" data-gtoggle="${esc(group.key)}">
-            <i data-lucide="${esc(group.icon)}"></i>
+            <i class="bi bi-${esc(biName(group.icon))}"></i>
             <span class="ng-title">${esc(group.title)}${groupAlert ? '<span class="alert-dot" title="فعالیت‌های نیازمند تکمیل"></span>' : ''}</span>
-            <i data-lucide="chevron-down" class="ng-chev ${isOpen ? 'open' : ''}"></i>
+            <i class="bi bi-chevron-down ng-chev ${isOpen ? 'open' : ''}"></i>
           </button>
           <div class="nav-group-body ${isOpen ? 'open' : ''}">
             ${items.map(s => `
               <button class="side-link" data-section="${esc(s.key)}" type="button" title="${esc(s.title)}">
-                <i data-lucide="${esc(s.icon)}"></i> <span class="ng-lbl">${esc(s.title)}${(s.key === 'activities' && pendingActs > 0) ? '<span class="alert-dot" title="فعالیت‌های نیازمند تکمیل"></span>' : ''}</span>
+                <i class="bi bi-${esc(biName(s.icon))}"></i> <span class="ng-lbl">${esc(s.title)}${(s.key === 'activities' && pendingActs > 0) ? '<span class="alert-dot" title="فعالیت‌های نیازمند تکمیل"></span>' : ''}</span>
               </button>`).join('')}
           </div>
         </div>`;
@@ -458,21 +446,21 @@
         if (!body) return;
         const nowOpen = body.classList.toggle('open');
         chev?.classList.toggle('open', nowOpen);
-        const stored = JSON.parse(localStorage.getItem('ssaee_admin_groups') || '[]');
+        const stored = JSON.parse(localStorage.getItem('panel_admin_groups') || '[]');
         const idx = stored.indexOf(key);
         if (nowOpen && idx < 0) stored.push(key);
         if (!nowOpen && idx >= 0) stored.splice(idx, 1);
-        localStorage.setItem('ssaee_admin_groups', JSON.stringify(stored));
+        localStorage.setItem('panel_admin_groups', JSON.stringify(stored));
       });
     });
   }
 
   function openSectionGroup(sectionKey) {
     const gkey = navGroupOf(sectionKey);
-    const stored = JSON.parse(localStorage.getItem('ssaee_admin_groups') || '[]');
+    const stored = JSON.parse(localStorage.getItem('panel_admin_groups') || '[]');
     if (!stored.includes(gkey)) {
       stored.push(gkey);
-      localStorage.setItem('ssaee_admin_groups', JSON.stringify(stored));
+      localStorage.setItem('panel_admin_groups', JSON.stringify(stored));
     }
     $$('#sideNav .nav-group').forEach(g => {
       const is = g.dataset.group === gkey;
@@ -493,9 +481,108 @@
       const show = inp.type === 'password';
       inp.type = show ? 'text' : 'password';
       btn.setAttribute('aria-pressed', String(show));
-      btn.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}"></i>`;
+      btn.innerHTML = `<i class="bi bi-${show ? 'eye-slash-fill' : 'eye-fill'}"></i>`;
       refreshIcons();
       inp.focus();
+    });
+  }
+
+  function fa2enDigits(s) {
+    return String(s ?? '')
+      .replace(/[۰-۹]/g, d => '0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)])
+      .replace(/[٠-٩]/g, d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
+  }
+
+  function syncOtpHidden() {
+    const boxes = $$('#otpCards .otp-digit');
+    const code = boxes.map(b => b.value).join('');
+    const hidden = $('#lgCode');
+    if (hidden) hidden.value = code;
+    boxes.forEach(b => b.classList.toggle('filled', b.value !== ''));
+    return code;
+  }
+
+  function clearOtpCards() {
+    $$('#otpCards .otp-digit').forEach(b => {
+      b.value = '';
+      b.classList.remove('filled');
+    });
+    const hidden = $('#lgCode');
+    if (hidden) hidden.value = '';
+  }
+
+  function wireOtpCards() {
+    const wrap = $('#otpCards');
+    if (!wrap || wrap.dataset.wired) return;
+    wrap.dataset.wired = '1';
+    const boxes = $$('.otp-digit', wrap);
+
+    const fillFrom = (startIdx, rawStr) => {
+      const digits = fa2enDigits(rawStr).replace(/\D/g, '');
+      if (!digits) return;
+      let idx = startIdx;
+      for (const ch of digits) {
+        if (idx >= boxes.length) break;
+        boxes[idx].value = ch;
+        idx++;
+      }
+      const code = syncOtpHidden();
+      if (code.length === 6) {
+        boxes[5].focus();
+        $('#loginStep2')?.requestSubmit();
+      } else if (idx < boxes.length) {
+        boxes[idx].focus();
+      }
+    };
+
+    boxes.forEach((box, i) => {
+      box.addEventListener('focus', () => box.select());
+
+      box.addEventListener('input', () => {
+        const cleaned = fa2enDigits(box.value).replace(/\D/g, '');
+        if (cleaned.length > 1) {
+          fillFrom(i, cleaned);
+          return;
+        }
+        box.value = cleaned;
+        const code = syncOtpHidden();
+        if (cleaned && i < boxes.length - 1) {
+          boxes[i + 1].focus();
+        } else if (code.length === 6) {
+          $('#loginStep2')?.requestSubmit();
+        }
+      });
+
+      box.addEventListener('keydown', e => {
+        if (e.key === 'Backspace') {
+          if (box.value === '' && i > 0) {
+            e.preventDefault();
+            boxes[i - 1].value = '';
+            syncOtpHidden();
+            boxes[i - 1].focus();
+          } else {
+            box.value = '';
+            setTimeout(syncOtpHidden, 0);
+          }
+        } else if (e.key === 'ArrowLeft' && i > 0) {
+          e.preventDefault();
+          boxes[i - 1].focus();
+        } else if (e.key === 'ArrowRight' && i < boxes.length - 1) {
+          e.preventDefault();
+          boxes[i + 1].focus();
+        }
+      });
+
+      box.addEventListener('paste', e => {
+        e.preventDefault();
+        const pasted = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+        fillFrom(0, pasted);
+      });
+    });
+
+    $('#lgBackBtn')?.addEventListener('click', () => {
+      clearOtpCards();
+      showLoginStep(1);
     });
   }
 
@@ -504,7 +591,12 @@
     if (!s1 || !s2) return;
     s1.hidden = step !== 1;
     s2.hidden = step !== 2;
-    (step === 2 ? $('#lgCode') : $('#lgUser'))?.focus();
+    if (step === 2) {
+      clearOtpCards();
+      setTimeout(() => $('#otpCards .otp-digit')?.focus(), 40);
+    } else {
+      $('#lgUser')?.focus();
+    }
   }
 
   function renderLogin() {
@@ -519,6 +611,7 @@
     loginWired = true;
 
     wirePwToggle();
+    wireOtpCards();
     showLoginStep(1);
 
     $('#loginStep1').addEventListener('submit', async e => {
@@ -544,14 +637,25 @@
 
     $('#loginStep2').addEventListener('submit', async e => {
       e.preventDefault();
-      const code = $('#lgCode').value.trim();
-      if (!code) { toast('کد تأیید را وارد کنید', false); return; }
+      const code = syncOtpHidden().trim();
+      if (code.length !== 6) {
+        $('#otpCards')?.classList.remove('shake');
+        void $('#otpCards')?.offsetWidth;
+        $('#otpCards')?.classList.add('shake');
+        toast('کد تأیید ۶ رقمی را کامل وارد کنید', false);
+        return;
+      }
       busy($('#lg2faBtn'), true, 'در حال بررسی…');
       try {
         await api('2fa', { method: 'POST', body: { code } });
         location.reload();
       } catch (err) {
         busy($('#lg2faBtn'), false);
+        $('#otpCards')?.classList.remove('shake');
+        void $('#otpCards')?.offsetWidth;
+        $('#otpCards')?.classList.add('shake');
+        clearOtpCards();
+        $('#otpCards .otp-digit')?.focus();
         toast(err.message || 'کد وارد شده صحیح نیست', false);
       }
     });
@@ -570,12 +674,12 @@
     $('#topbarActions').innerHTML = `
       <span class="muted" style="font-size:.8rem">${esc(state.admin.full_name)} — ${esc(state.admin.role_label)}</span>
       <button class="icon-btn" id="themeBtn" type="button" title="تغییر تم"></button>
-      <button class="btn btn-outline btn-sm" id="logoutBtn" type="button"><i data-lucide="log-out"></i> خروج</button>`;
+      <button class="btn btn-outline btn-sm" id="logoutBtn" type="button"><i class="bi bi-box-arrow-right"></i> خروج</button>`;
 
     $('#sideUser').innerHTML = `
       <div class="side-user-name">${esc(state.admin.full_name)}</div>
       <div class="side-user-role">${esc(state.admin.role_label)}</div>
-      <button class="side-logout" id="sideLogout" type="button"><i data-lucide="log-out"></i> خروج</button>`;
+      <button class="side-logout" id="sideLogout" type="button"><i class="bi bi-box-arrow-right"></i> خروج</button>`;
 
     $('#sideNav').innerHTML = renderGroupedNav();
 
@@ -628,6 +732,7 @@
     if (sec.type === 'certtpl') { renderCertTemplateEditor(); return; }
     if (sec.type === 'cardtpl') { renderCardTemplateEditor(); return; }
     if (sec.type === 'helpeditor') { renderHelpEditor(); return; }
+    if (sec.type === 'dup_users') { renderDupUsersWizard(); return; }
     if (sec.type === 'trash') { renderTrashbin(); return; }
     if (sec.type === 'snapshots') { renderSnapshots(); return; }
     if (sec.broadcast) { renderBroadcastSection(sec); return; }
@@ -662,28 +767,28 @@
 
     $('#content').innerHTML = `
       <div class="stats">${cards.map(c =>
-        `<div class="stat${c.danger ? ' stat-danger' : ''}"${c.entity ? ` data-goto-entity="${esc(c.entity)}"` : ''}><div class="num"><i data-lucide="${esc(c.icon)}"></i> ${faNum(c.value)}</div><div class="lbl">${esc(c.label)}</div></div>`
+        `<div class="stat${c.danger ? ' stat-danger' : ''}"${c.entity ? ` data-goto-entity="${esc(c.entity)}"` : ''}><div class="num"><i class="bi bi-${esc(biName(c.icon))}"></i> ${faNum(c.value)}</div><div class="lbl">${esc(c.label)}</div></div>`
       ).join('')}</div>
 
       ${canCharts ? `
       <div class="charts-grid">
         <div class="chart-panel chart-wide">
-          <h3><i data-lucide="trending-up"></i> روند ثبت‌نام کارگاه (۱۴ روز اخیر)</h3>
+          <h3><i class="bi bi-graph-up-arrow"></i> روند ثبت‌نام کارگاه (۱۴ روز اخیر)</h3>
           <div class="chart-wrap"><canvas id="chLine"></canvas></div>
         </div>
         <div class="chart-panel">
-          <h3><i data-lucide="pie-chart"></i> وضعیت ثبت‌نامی‌ها</h3>
+          <h3><i class="bi bi-pie-chart-fill"></i> وضعیت ثبت‌نامی‌ها</h3>
           <div class="chart-wrap"><canvas id="chStatus"></canvas></div>
         </div>
         <div class="chart-panel">
-          <h3><i data-lucide="bar-chart-3"></i> آمار کلی بخش‌ها</h3>
+          <h3><i class="bi bi-bar-chart-fill"></i> آمار کلی بخش‌ها</h3>
           <div class="chart-wrap"><canvas id="chBars"></canvas></div>
         </div>
       </div>` : ''}
 
       ${canMembers ? `
       <div class="panel">
-        <h2><i data-lucide="users"></i> آمار اعضا</h2>
+        <h2><i class="bi bi-people-fill"></i> آمار اعضا</h2>
         <div class="stats" style="margin-bottom:0">
           <div class="stat"><div class="num">${faNum(ms.count)}</div><div class="lbl">تعداد اعضا</div></div>
           <div class="stat"><div class="num">${faNum(ms.participation)}٪</div><div class="lbl">درصد مشارکت اعضا</div></div>
@@ -701,11 +806,11 @@
 
   function showDeviceHint() {
     if (window.innerWidth >= 901) return;
-    if (sessionStorage.getItem('ssaee_admin_hint') === '1') return;
-    sessionStorage.setItem('ssaee_admin_hint', '1');
+    if (sessionStorage.getItem('panel_admin_hint') === '1') return;
+    sessionStorage.setItem('panel_admin_hint', '1');
     const el = document.createElement('div');
     el.className = 'device-toast';
-    el.innerHTML = '<i data-lucide="monitor-smartphone"></i><span>برای تجربه بهتر، از لپ‌تاپ یا کامپیوتر استفاده کنید</span><button type="button">باشه</button>';
+    el.innerHTML = '<i class="bi bi-phone-fill"></i><span>برای تجربه بهتر، از لپ‌تاپ یا کامپیوتر استفاده کنید</span><button type="button">باشه</button>';
     document.body.appendChild(el);
     refreshIcons();
     el.querySelector('button').addEventListener('click', () => el.remove());
@@ -796,8 +901,8 @@
     $('#pageTitle').textContent = 'خطاها';
     $('#content').innerHTML = `
       <div class="err-tabs">
-        <button class="err-tab active" data-errtab="codes" type="button"><i data-lucide="tags"></i> هندلینگ خطاها (کدها)</button>
-        <button class="err-tab" data-errtab="logs" type="button"><i data-lucide="file-warning"></i> لاگ خطاهای سایت</button>
+        <button class="err-tab active" data-errtab="codes" type="button"><i class="bi bi-tags-fill"></i> هندلینگ خطاها (کدها)</button>
+        <button class="err-tab" data-errtab="logs" type="button"><i class="bi bi-file-earmark-excel-fill"></i> لاگ خطاهای سایت</button>
       </div>
       <div id="errPane"></div>`;
     refreshIcons();
@@ -818,7 +923,7 @@
     const rows = Object.entries(codes).map(([code, info]) => `
       <div class="ecode-item" data-code="${esc(code)}">
         <div class="ecode-head">
-          <button class="ip-btn ecode-icon" type="button" data-icon="${esc(info[3] || 'circle-help')}" title="انتخاب آیکن"><i data-lucide="${esc(info[3] || 'circle-help')}"></i></button>
+          <button class="ip-btn ecode-icon" type="button" data-icon="${esc(info[3] || 'circle-help')}" title="انتخاب آیکن"><i class="bi bi-${esc(biName(info[3] || 'question-circle-fill'))}"></i></button>
           <span class="ecode-num">${faNum(code)}</span>
           <input class="ecode-in ecode-title" value="${esc(info[0])}" placeholder="عنوان">
         </div>
@@ -826,19 +931,19 @@
         <textarea class="ecode-in ecode-desc" rows="2" placeholder="توضیح خطا">${esc(info[1])}</textarea>
         <label style="font-size:.7rem;color:var(--muted)">چه راهکاری به کاربر پیشنهاد شود</label>
         <div class="ecode-fixrow">
-          <i data-lucide="wrench"></i>
+          <i class="bi bi-wrench-adjustable-circle-fill"></i>
           <input class="ecode-in ecode-fix" value="${esc(info[2])}" placeholder="راه‌حل پیشنهادی">
         </div>
         <div class="ecode-actions">
-          <button class="btn btn-primary btn-sm ecode-save" type="button"><i data-lucide="save"></i> ذخیره</button>
+          <button class="btn btn-primary btn-sm ecode-save" type="button"><i class="bi bi-floppy-fill"></i> ذخیره</button>
         </div>
       </div>`).join('');
 
     pane.innerHTML = `
       <div class="panel" style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-        <p class="muted" style="font-size:.78rem;line-height:1.9;margin:0"><i data-lucide="info"></i>
+        <p class="muted" style="font-size:.78rem;line-height:1.9;margin:0"><i class="bi bi-info-circle-fill"></i>
         این کدها همان چیزی است که کاربر در خطاهای سایت/پنل می‌بیند. عنوان، توضیح، راهکار و آیکن هر کد قابل ویرایش است؛ فقط ادمین فنی دسترسی دارد.</p>
-        <button class="btn btn-primary btn-sm" id="ecodeSaveAll" type="button" style="flex:none"><i data-lucide="save"></i> ذخیره همه</button>
+        <button class="btn btn-primary btn-sm" id="ecodeSaveAll" type="button" style="flex:none"><i class="bi bi-floppy-fill"></i> ذخیره همه</button>
       </div>
       <div class="ecode-grid">${rows}</div>`;
     refreshIcons();
@@ -882,9 +987,9 @@
       <div class="panel">
         <div class="errlogs-bar">
           <input id="errlogQ" class="ecode-in" style="flex:1;min-width:160px" placeholder="جستجو در متن خطا… (مثلاً site:login یا Fatal)">
-          <button class="btn btn-outline btn-sm" id="errlogGo" type="button"><i data-lucide="search"></i> اعمال</button>
-          <button class="btn btn-outline btn-sm" id="errlogReload" type="button"><i data-lucide="refresh-rotate"></i> تازه‌سازی</button>
-          <button class="btn btn-outline btn-sm" id="errlogCopy" type="button" title="کپی همه خطاهای نمایش‌داده‌شده برای ارسال به پشتیبانی"><i data-lucide="copy"></i> کپی خطاها</button>
+          <button class="btn btn-outline btn-sm" id="errlogGo" type="button"><i class="bi bi-search"></i> اعمال</button>
+          <button class="btn btn-outline btn-sm" id="errlogReload" type="button"><i class="bi bi-arrow-clockwise"></i> تازه‌سازی</button>
+          <button class="btn btn-outline btn-sm" id="errlogCopy" type="button" title="کپی همه خطاهای نمایش‌داده‌شده برای ارسال به پشتیبانی"><i class="bi bi-copy"></i> کپی خطاها</button>
         </div>
         <div id="errlogMeta" class="muted" style="font-size:.72rem;margin:8px 0;line-height:1.9"></div>
         <div class="errlog-list" id="errlogList"><div class="loading">در حال خواندن لاگ…</div></div>
@@ -901,7 +1006,7 @@
       const items = r.data.items || [];
       lastItems = items; lastFiles = (r.data.files || []).map(f => `${f.name} (${(f.size / 1024).toFixed(0)} KB)`).join(' · '); lastQ = q || '';
       const files = lastFiles;
-      meta.innerHTML = `<i data-lucide="file-text"></i> منابع: ${esc(files || '—')} — ${faNum(items.length)} مورد اخیر (قدیمی‌ترین در پایین). ${esc(r.data.hint || '')}`;
+      meta.innerHTML = `<i class="bi bi-file-earmark-text-fill"></i> منابع: ${esc(files || '—')} — ${faNum(items.length)} مورد اخیر (قدیمی‌ترین در پایین). ${esc(r.data.hint || '')}`;
       if (!items.length) { box.innerHTML = '<p class="muted">موردی یافت نشد.</p>'; refreshIcons(); return; }
       box.innerHTML = items.map(it => {
         const cls = it.level === 'error' ? 'lv-error' : it.level === 'warn' ? 'lv-warn' : 'lv-info';
@@ -959,15 +1064,15 @@
         <td>${esc(r.admin_username || '—')}</td>
         <td>${esc(r.deleted_at || r.created_at || '')}</td>
         <td style="white-space:nowrap">
-          <button class="btn btn-outline btn-sm trash-restore" data-id="${esc(String(r.id))}" type="button" title="بازیابی"><i data-lucide="undo-2"></i> بازیابی</button>
-          ${legacy ? '' : `<button class="btn btn-danger btn-sm trash-purge" data-id="${esc(String(r.id))}" type="button" title="حذف همیشگی"><i data-lucide="trash-2"></i></button>`}
+          <button class="btn btn-outline btn-sm trash-restore" data-id="${esc(String(r.id))}" type="button" title="بازیابی"><i class="bi bi-arrow-counterclockwise"></i> بازیابی</button>
+          ${legacy ? '' : `<button class="btn btn-danger btn-sm trash-purge" data-id="${esc(String(r.id))}" type="button" title="حذف همیشگی"><i class="bi bi-trash3-fill"></i></button>`}
         </td>
       </tr>`;
     }).join('');
 
     $('#content').innerHTML = `
       <div class="panel">
-        <h2><i data-lucide="trash-2"></i> سبد بازیافت</h2>
+        <h2><i class="bi bi-trash3-fill"></i> سبد بازیافت</h2>
         <p class="muted" style="margin-bottom:14px;font-size:.82rem">
           موارد حذف‌شده (رکوردها و فایل‌های مرتبط) ۳۰ روز در سبد بازیافت نگه داشته می‌شوند و سپس خودکار پاک می‌شوند.
           ${legacy ? '<br><span class="badge badge-yellow">نمایش اسنپ‌شات‌های قدیمی (قبل از سیستم سبد بازیافت)</span>' : ''}
@@ -1008,23 +1113,22 @@
 
   /* 36 hand-picked lucide icons (all verified present in the vendored pack) */
   const HELP_ICONS = [
-    'id-card', 'users', 'user-plus', 'user-check', 'award', 'trophy',
-    'graduation-cap', 'book-open', 'book-copy', 'bot', 'send', 'bell',
-    'message-circle', 'message-square', 'phone', 'at-sign', 'calendar', 'calendar-clock',
-    'clock', 'star', 'activity', 'rocket', 'target', 'zap',
-    'shield-check', 'life-buoy', 'settings', 'lightbulb', 'sparkles', 'search',
-    'clipboard-check', 'credit-card', 'school', 'globe', 'gem', 'crown',
+    'person-vcard-fill', 'people-fill', 'person-plus-fill', 'person-check-fill', 'award-fill', 'trophy-fill',
+    'mortarboard-fill', 'book-fill', 'journals', 'robot', 'send-fill', 'bell-fill',
+    'chat-dots-fill', 'chat-right-text-fill', 'telephone-fill', 'at', 'calendar-fill', 'calendar-event-fill',
+    'clock-fill', 'star-fill', 'activity', 'rocket-takeoff-fill', 'bullseye', 'lightning-charge-fill',
+    'shield-fill-check', 'life-preserver', 'gear-fill', 'lightbulb-fill', 'stars', 'search',
+    'clipboard-check-fill', 'credit-card-fill', 'buildings-fill', 'globe2', 'gem', 'patch-check-fill',
   ];
 
-  // 50 icons for error handling
   const ERR_ICONS = [
-    'alert-triangle', 'alert-circle', 'alert-octagon', 'shield-alert', 'shield-off', 'shield',
-    'bug', 'hammer', 'wrench', 'construction', 'traffic-cone', 'skull', 'flame', 'zap',
-    'wifi-off', 'server-crash', 'database', 'database-backup', 'file-x', 'file-warning', 'file-question',
-    'lock', 'key-round', 'key-square', 'log-in', 'log-out', 'monitor-off', 'user-x', 'user-check',
-    'id-card', 'graduation-cap', 'users', 'clock', 'timer-off', 'timer', 'refresh-rotate', 'send',
-    'mail-warning', 'mail-check', 'phone-call', 'message-circle', 'bell-off', 'search-x', 'eye-off',
-    'receipt', 'coins', 'wallet', 'ban', 'circle-help', 'circle-slash', 'megaphone-off', 'bell-ring',
+    'exclamation-triangle-fill', 'exclamation-circle-fill', 'exclamation-octagon-fill', 'shield-fill-exclamation', 'shield-slash-fill', 'shield-fill',
+    'bug-fill', 'hammer', 'wrench-adjustable-circle-fill', 'cone-striped', 'fire', 'lightning-charge-fill',
+    'wifi-off', 'hdd-network-fill', 'database-fill', 'database-fill-gear', 'file-earmark-x-fill', 'file-earmark-excel-fill', 'file-earmark-medical-fill',
+    'lock-fill', 'key-fill', 'box-arrow-in-left', 'box-arrow-right', 'display', 'person-x-fill', 'person-check-fill',
+    'person-vcard-fill', 'mortarboard-fill', 'people-fill', 'clock-fill', 'stopwatch-fill', 'arrow-clockwise', 'send-fill',
+    'envelope-exclamation-fill', 'envelope-check-fill', 'telephone-outbound-fill', 'chat-dots-fill', 'bell-slash-fill', 'x-octagon-fill', 'eye-slash-fill',
+    'receipt', 'coin', 'wallet-fill', 'slash-circle-fill', 'question-circle-fill', 'megaphone-fill', 'hdd-fill', 'speedometer',
   ];
 
   /* shared graphical icon picker (fixed overlay) — pass a list to reuse for other editors */
@@ -1041,8 +1145,8 @@
       pop.innerHTML = `
         <div class="modal icon-picker-modal">
           <div class="modal-head">
-            <h3><i data-lucide="sparkles"></i> انتخاب آیکون</h3>
-            <button class="icon-btn" type="button" data-ipclose><i data-lucide="x"></i></button>
+            <h3><i class="bi bi-stars"></i> انتخاب آیکون</h3>
+            <button class="icon-btn" type="button" data-ipclose><i class="bi bi-x-lg"></i></button>
           </div>
           <div class="ip-grid"></div>
         </div>`;
@@ -1050,7 +1154,7 @@
 
       const grid = pop.querySelector('.ip-grid');
       grid.innerHTML = icons.map(ic =>
-        `<button type="button" class="ip-tile" data-icon="${ic}" title="${ic}"><i data-lucide="${ic}"></i></button>`
+        `<button type="button" class="ip-tile" data-icon="${ic}" title="${ic}"><i class="bi bi-${biName(ic)}"></i></button>`
       ).join('');
       pop._iconList = icons.join(',');
 
@@ -1059,7 +1163,7 @@
         if (!tile || !iconPickerTarget) return;
         const icon = tile.dataset.icon;
         iconPickerTarget.dataset.icon = icon;
-        iconPickerTarget.innerHTML = `<i data-lucide="${icon}"></i>`;
+        iconPickerTarget.innerHTML = `<i class="bi bi-${biName(icon)}"></i>`;
         $$('#helpItems .he-icon-btn, #helpItems .ip-tile, #errPane .ecode-icon').forEach(t => t.classList.remove('selected'));
         iconPickerTarget.classList.add('selected');
         pop.classList.remove('open');
@@ -1084,7 +1188,7 @@
       // rebuild the tile set if a different icon list was requested
       if (pop._iconList !== icons.join(',')) {
         pop.querySelector('.ip-grid').innerHTML = icons.map(ic =>
-          `<button type="button" class="ip-tile" data-icon="${ic}" title="${ic}"><i data-lucide="${ic}"></i></button>`
+          `<button type="button" class="ip-tile" data-icon="${ic}" title="${ic}"><i class="bi bi-${biName(ic)}"></i></button>`
         ).join('');
         pop._iconList = icons.join(',');
       }
@@ -1106,7 +1210,7 @@
 
     $('#content').innerHTML = `
       <div class="panel">
-        <h2><i data-lucide="circle-help"></i> ویرایش راهنمای سایت اصلی</h2>
+        <h2><i class="bi bi-question-circle-fill"></i> ویرایش راهنمای سایت اصلی</h2>
         <p class="muted" style="font-size:.78rem;margin-bottom:12px;line-height:1.9">
           بخش‌های راهنمای پنل کاربران را مدیریت کنید. هر بخش: یک آیکن، یک عنوان و متن توضیح.
           روی مربع آیکن کلیک کنید تا از میان ۳۶ آیکن، گرافیکی انتخاب کنید.
@@ -1114,8 +1218,8 @@
         </p>
         <div id="helpItems"></div>
         <div class="modal-actions" style="margin-top:14px">
-          <button class="btn btn-outline" id="helpAdd" type="button"><i data-lucide="plus"></i> افزودن بخش</button>
-          <button class="btn btn-primary" id="helpSave" type="button"><i data-lucide="save"></i> ذخیره راهنما</button>
+          <button class="btn btn-outline" id="helpAdd" type="button"><i class="bi bi-plus-circle-fill"></i> افزودن بخش</button>
+          <button class="btn btn-primary" id="helpSave" type="button"><i class="bi bi-floppy-fill"></i> ذخیره راهنما</button>
         </div>
       </div>`;
 
@@ -1125,10 +1229,10 @@
       <div class="help-edit-row" style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px">
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
           <button type="button" class="he-icon-btn" data-icon="${esc(it.icon || 'info')}" title="انتخاب آیکن">
-            <i data-lucide="${esc(it.icon || 'info')}"></i>
+            <i class="bi bi-${esc(biName(it.icon || 'info'))}"></i>
           </button>
           <input class="he-title" value="${esc(it.title || '')}" placeholder="عنوان بخش" style="flex:1;min-width:160px;background:var(--bg-3);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px 12px;font-family:inherit">
-          <button class="btn btn-danger btn-sm he-del" type="button" title="حذف بخش"><i data-lucide="trash-2"></i></button>
+          <button class="btn btn-danger btn-sm he-del" type="button" title="حذف بخش"><i class="bi bi-trash3-fill"></i></button>
         </div>
         <textarea class="he-body" rows="4" placeholder="متن توضیح این بخش…" style="width:100%;background:var(--bg-3);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 12px;font-family:inherit;line-height:1.9;resize:vertical">${esc(it.body || '')}</textarea>
       </div>`;
@@ -1206,27 +1310,27 @@
 
     let html = `
       <div class="panel">
-        <h2><i data-lucide="image-up"></i> آپلود قالب گواهینامه</h2>
+        <h2><i class="bi bi-file-earmark-image-fill"></i> آپلود قالب گواهینامه</h2>
         <p class="muted" style="margin-bottom:10px;font-size:.8rem">قالب PNG گواهینامه (بدون متن) را آپلود کنید، سپس فیلدها را روی قالب جای‌گذاری کنید. نقطه‌ای که برای فیلدهای متنی انتخاب می‌کنید <b>سمت چپِ متن</b> است (متن‌های انگلیسی چپ‌چین درج می‌شوند) و برای «مهر / امضای دبیر» و «QR» نقطه = مرکز کادر مربع و عرض = ضلع مربع است.</p>
 
         <div style="margin-bottom:12px">${renderBadge}</div>
-        ${d.secretary ? `<div class="badge badge-green" style="display:block;margin-bottom:10px;font-size:.72rem;line-height:1.9"><i data-lucide="pen-tool"></i> Secretary: <b>${esc(d.secretary.name_en || d.secretary.name)}</b> · Signature: ${d.secretary.has_signature ? 'auto-loaded from board' : 'NOT uploaded — add it in هیئت مدیره'}</div>` : `<div class="badge badge-red" style="display:block;margin-bottom:10px;font-size:.72rem;line-height:1.9"><i data-lucide="alert-triangle"></i> عضو «دبیر» در دورهٔ فعال تعریف نشده — نام و امضای دبیر خودکار برداشت نمی‌شود</div>`}
+        ${d.secretary ? `<div class="badge badge-green" style="display:block;margin-bottom:10px;font-size:.72rem;line-height:1.9"><i class="bi bi-vector-pen"></i> Secretary: <b>${esc(d.secretary.name_en || d.secretary.name)}</b> · Signature: ${d.secretary.has_signature ? 'auto-loaded from board' : 'NOT uploaded — add it in هیئت مدیره'}</div>` : `<div class="badge badge-red" style="display:block;margin-bottom:10px;font-size:.72rem;line-height:1.9"><i class="bi bi-exclamation-triangle-fill"></i> عضو «دبیر» در دورهٔ فعال تعریف نشده — نام و امضای دبیر خودکار برداشت نمی‌شود</div>`}
         ${renderInfo.missing && renderInfo.missing.length ? `<p class="badge badge-red" style="margin-bottom:10px;font-size:.72rem">گلیف‌های اتصال کم است در فونت انتخابی: ${esc(renderInfo.missing.join(' '))} — فونت‌ها فقط به‌صورت لوکال از assets/fonts بارگذاری می‌شوند؛ فایل‌های YekanBakh-Bold/Regular.ttf را همان‌جا قرار دهید.</p>` : ''}
 
         <div class="upl-widget">
           <div class="upl-drop cert-drop" tabindex="0">
-            <i data-lucide="image-up"></i>
+            <i class="bi bi-file-earmark-image-fill"></i>
             <b>قالب گواهینامه را اینجا رها کنید</b>
             <span>یا کلیک کنید — PNG / JPG (حداکثر ۱۰MB)</span>
           </div>
           <input type="file" class="cert-file" accept="image/png,image/jpeg" style="display:none">
         </div>
         <div style="margin-top:14px">
-          <h3 style="font-size:.85rem;margin-bottom:8px"><i data-lucide="stamp"></i> مهر / امضای دبیر</h3>
+          <h3 style="font-size:.85rem;margin-bottom:8px"><i class="bi bi-patch-check-fill"></i> مهر / امضای دبیر</h3>
           <p class="muted" style="font-size:.76rem;margin-bottom:8px">تصویر مهر یا امضای دبیر را آپلود کنید (ترجیحاً PNG با پس‌زمینه شفاف). سپس در بخش موقعیت فیلدها، «مهر / امضای دبیر» را روی قالب جای‌گذاری و عرض آن را تنظیم کنید.</p>
           <div class="upl-widget">
             <div class="upl-drop cert-sig-drop" tabindex="0">
-              <i data-lucide="stamp"></i>
+              <i class="bi bi-patch-check-fill"></i>
               <b>تصویر مهر / امضای دبیر را اینجا رها کنید</b>
               <span>یا کلیک کنید — PNG / JPG (حداکثر ۵MB)</span>
             </div>
@@ -1238,17 +1342,17 @@
 
     if (templateInfo) {
       const chipBtn = (f) => `<button type="button" class="btn btn-sm cert-chip ${f.field_key === activeFieldKey ? 'btn-primary' : 'btn-outline'}" data-key="${esc(f.field_key)}" style="border-radius:999px;padding:7px 16px">${esc(fieldLabels[f.field_key] || f.label)}</button>`;
-      const hiddenChipBtn = (h) => `<button type="button" class="btn btn-sm cert-chip cert-chip-hidden" data-hkey="${esc(h.field_key)}" title="از خروجی گواهی حذف شده — برای بازیابی کلیک کنید" style="border-radius:999px;padding:7px 14px"><i data-lucide="undo-2"></i> ${esc(fieldLabels[h.field_key] || h.label || h.field_key)}</button>`;
+      const hiddenChipBtn = (h) => `<button type="button" class="btn btn-sm cert-chip cert-chip-hidden" data-hkey="${esc(h.field_key)}" title="از خروجی گواهی حذف شده — برای بازیابی کلیک کنید" style="border-radius:999px;padding:7px 14px"><i class="bi bi-arrow-counterclockwise"></i> ${esc(fieldLabels[h.field_key] || h.label || h.field_key)}</button>`;
 
       html += `
       <div class="panel">
-        <h2><i data-lucide="mouse-pointer-click"></i> تعیین موقعیت فیلدها روی قالب</h2>
+        <h2><i class="bi bi-cursor-fill"></i> تعیین موقعیت فیلدها روی قالب</h2>
         <p class="muted" style="margin-bottom:10px;font-size:.78rem">فیلد را از دکمه‌های زیر انتخاب کنید (یا روی ردیف آن بزنید)، سپس روی تصویر کلیک کنید. نقطه کلیک برای فیلدهای متنی «سمت چپِ متن» است (متن‌های انگلیسی چپ‌چین درج می‌شوند)؛ برای «مهر / امضای دبیر» نقطه مرکز کادرِ مربع است. آیکن کمرنگ = فیلد حذف‌شده از خروجی (با کلیک، بازیابی می‌شود). اندازه فونت متن‌ها و ضلع کادر مهر/QR (پیکسل) قابل تنظیم است.</p>
 
         <div id="certFieldChips" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px">
           ${fields.map(chipBtn).join('')}
           ${hidden.map(hiddenChipBtn).join('')}
-          ${hidden.length ? `<button class="btn btn-outline btn-sm" id="certRestoreBtn" type="button" style="border-radius:999px;padding:7px 14px"><i data-lucide="undo-2"></i> بازیابی همه</button>` : ''}
+          ${hidden.length ? `<button class="btn btn-outline btn-sm" id="certRestoreBtn" type="button" style="border-radius:999px;padding:7px 14px"><i class="bi bi-arrow-counterclockwise"></i> بازیابی همه</button>` : ''}
         </div>
 
         <div style="position:relative;display:inline-block;max-width:100%;overflow:auto;border:1px solid var(--border);border-radius:8px">
@@ -1268,10 +1372,10 @@
           }).join('')}
         </div>
         <div class="modal-actions" style="margin-top:16px">
-          <button class="btn btn-primary" id="certSaveFields" type="button"><i data-lucide="save"></i> ذخیره موقعیت‌ها</button>
-          <button class="btn btn-outline" id="certSampleGen" type="button"><i data-lucide="eye"></i> تولید نمونه</button>
-          <button class="btn btn-outline" id="certTextSelftest" type="button"><i data-lucide="type"></i> تست متن فارسی</button>
-          <button class="btn btn-outline" id="certGlyphSheet" type="button"><i data-lucide="grid-3x3"></i> برگه گلیف فونت</button>
+          <button class="btn btn-primary" id="certSaveFields" type="button"><i class="bi bi-floppy-fill"></i> ذخیره موقعیت‌ها</button>
+          <button class="btn btn-outline" id="certSampleGen" type="button"><i class="bi bi-eye-fill"></i> تولید نمونه</button>
+          <button class="btn btn-outline" id="certTextSelftest" type="button"><i class="bi bi-fonts"></i> تست متن فارسی</button>
+          <button class="btn btn-outline" id="certGlyphSheet" type="button"><i class="bi bi-grid-3x3-gap-fill"></i> برگه گلیف فونت</button>
         </div>
         <div id="certSampleBox" class="hidden" style="margin-top:16px"></div>
 
@@ -1429,7 +1533,7 @@
       if (!box) return;
       box.classList.remove('hidden');
       box.innerHTML = `
-        <h3 style="font-size:.85rem;margin-bottom:8px"><i data-lucide="image"></i> ${title}</h3>
+        <h3 style="font-size:.85rem;margin-bottom:8px"><i class="bi bi-image-fill"></i> ${title}</h3>
         <div style="max-height:60vh;overflow:auto;border:1px solid var(--border);border-radius:10px"><img src="data:image/png;base64,${b64}" alt="${title}" style="max-width:100%"></div>
         ${hint ? `<p class="muted" style="font-size:.72rem;margin-top:6px">${hint}</p>` : ''}`;
       refreshIcons();
@@ -1577,11 +1681,11 @@
 
     let html = `
       <div class="panel">
-        <h2><i data-lucide="id-card"></i> آپلود قالب کارت عضویت</h2>
+        <h2><i class="bi bi-person-vcard-fill"></i> آپلود قالب کارت عضویت</h2>
         <p class="muted" style="margin-bottom:12px;font-size:.8rem">قالب کارت (PNG یا JPG، ترجیحاً ۱۰۱۲×۶۳۸ پیکسل) را آپلود کنید. سپس روی تصویر کلیک کنید تا موقعیت هر فیلد را تعیین کنید.</p>
         <div class="upl-widget">
           <div class="upl-drop card-drop" tabindex="0">
-            <i data-lucide="image-up"></i>
+            <i class="bi bi-file-earmark-image-fill"></i>
             <b>قالب کارت عضویت را اینجا رها کنید</b>
             <span>یا کلیک کنید — PNG / JPG (حداکثر ۱۰MB)</span>
           </div>
@@ -1592,7 +1696,7 @@
     if (templateInfo) {
       html += `
       <div class="panel">
-        <h2><i data-lucide="mouse-pointer-click"></i> تعیین موقعیت فیلدها روی کارت</h2>
+        <h2><i class="bi bi-cursor-fill"></i> تعیین موقعیت فیلدها روی کارت</h2>
         <p class="muted" style="margin-bottom:10px;font-size:.78rem">فیلد موردنظر را از لیست انتخاب کنید، سپس روی تصویر کلیک کنید. موقعیت و اندازه فونت هر فیلد قابل تنظیم است.</p>
         <div style="margin-bottom:12px">
           <label style="font-size:.78rem;color:var(--muted)">فیلد فعال</label>
@@ -1618,9 +1722,9 @@
           }).join('')}
         </div>
         <div class="modal-actions" style="margin-top:16px;align-items:center">
-          <button class="btn btn-primary" id="cardSaveFields" type="button"><i data-lucide="save"></i> ذخیره موقعیت‌ها</button>
-          <button class="btn btn-outline" id="cardRestoreBtn" type="button"><i data-lucide="undo-2"></i> بازگردانی فیلدهای پیش‌فرض</button>
-          <button class="btn btn-outline" id="cardTestGen" type="button"><i data-lucide="eye"></i> تولید کارت نمونه (عضو اول)</button>
+          <button class="btn btn-primary" id="cardSaveFields" type="button"><i class="bi bi-floppy-fill"></i> ذخیره موقعیت‌ها</button>
+          <button class="btn btn-outline" id="cardRestoreBtn" type="button"><i class="bi bi-arrow-counterclockwise"></i> بازگردانی فیلدهای پیش‌فرض</button>
+          <button class="btn btn-outline" id="cardTestGen" type="button"><i class="bi bi-eye-fill"></i> تولید کارت نمونه (عضو اول)</button>
         </div>
       </div>`;
     }
@@ -1799,58 +1903,64 @@
 
         <!-- ===== Card 1: General ===== -->
         <div class="panel settings-card">
-          <h2><i data-lucide="settings"></i> تنظیمات عمومی</h2>
+          <h2><i class="bi bi-gear-fill"></i> تنظیمات عمومی</h2>
           <div class="form-grid" style="max-width:560px">
-            <div class="fg"><label>نام کاربری ربات تلگرام (بدون @ — برای اتصال حساب)</label><input id="setBot" value="${esc(d.bot_username || '')}" placeholder="ssaee_bot"></div>
+            ${isTech ? `<div class="fg"><label>نام کاربری ربات تلگرام (بدون @ — برای اتصال حساب)</label><input id="setBot" value="${esc(d.bot_username || '')}" placeholder="bot_username"></div>` : ''}
             <div class="fg"><label>امتیاز باشگاه پژوهشگران</label><input id="setClub" type="number" min="0" value="${esc(d.researchers_club_score || '0')}"></div>
           </div>
           <p class="muted" style="font-size:.74rem;margin-top:10px">📊 درصد رضایت به‌صورت خودکار از میانگین امتیاز نظرسنجی‌های کارگاه محاسبه می‌شود و ورودی دستی نیست.</p>
 
+          ${isTech ? `
           <div class="maint-box" style="margin-top:18px">
             <label style="display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none">
               <input type="checkbox" id="setMaint" style="width:17px;height:17px;accent-color:var(--accent);cursor:pointer">
-              <span style="font-size:.86rem;font-weight:600">🔧 فعال‌سازی حالت تعمیر / ارتقا</span>
+              <span style="font-size:.86rem;font-weight:600">🔧 فعال‌سازی حالت تعمیر / بروزرسانی</span>
             </label>
-            <p class="muted" style="font-size:.72rem;margin:8px 0 0;line-height:1.9">در این حالت سایت برای بازدیدکنندگان بسته می‌شود (API هم بلاک می‌شود، به‌جز وب‌هوک تلگرام). ادمین‌های واردشده به پنل عادی می‌بینند و نوار هشدار دریافت می‌کنند. ربات تلگرام بدون وقفه کار می‌کند.</p>
+            <p class="muted" style="font-size:.72rem;margin:8px 0 0;line-height:1.9">با فعال‌سازی این حالت، کل صفحه سایت اصلی به حالت Blur رفته و پیام بروزرسانی نمایش داده می‌شود، تمامی APIها قفل می‌شوند و تمامی مدیران غیر از «ادمین فنی» به‌طور خودکار خارج می‌شوند.</p>
             <div class="fg full" id="maintMsgWrap" style="margin-top:10px;display:${(d.maintenance_mode === '1') ? 'flex' : 'none'}">
-              <label>پیام صفحه تعمیر</label>
-              <textarea id="setMaintMsg" rows="2" placeholder="سایت در حال بروزرسانی است. به‌زودی برمی‌گردیم.">${esc(d.maintenance_message || '')}</textarea>
+              <label>پیام وضعیت بروزرسانی</label>
+              <textarea id="setMaintMsg" rows="2" placeholder="پنل در حال بروزرسانی می‌باشد لطفا بعدا مراجعه نمایید.">${esc(d.maintenance_message || 'پنل در حال بروزرسانی می‌باشد لطفا بعدا مراجعه نمایید.')}</textarea>
             </div>
-          </div>
+          </div>` : ''}
+
           <div class="modal-actions" style="margin-top:16px">
-            <button class="btn btn-primary" id="setSave" type="button"><i data-lucide="save"></i> ذخیره تنظیمات عمومی</button>
+            <button class="btn btn-primary" id="setSave" type="button"><i class="bi bi-floppy-fill"></i> ذخیره تنظیمات</button>
           </div>
         </div>
 
         ${isTech ? `
         <!-- ===== Card 2: Technical (tech_admin only) ===== -->
         <div class="panel settings-card settings-tech">
-          <h2><i data-lucide="wrench"></i> تنظیمات فنی</h2>
-          <p class="muted" style="font-size:.78rem;margin-bottom:14px">فقط برای ادمین فنی نمایش داده می‌شود.</p>
+          <h2><i class="bi bi-wrench-adjustable-circle-fill"></i> تنظیمات فنی</h2>
+          <p class="muted" style="font-size:.78rem;margin-bottom:14px">فقط برای ادمین فنی نمایش داده می‌شود · نسخه سامانه: <b dir="ltr">v${esc(APP_VERSION)}</b></p>
           <div id="techStatus" class="tech-status-box muted"><span class="spin"></span> در حال دریافت وضعیت…</div>
           <div class="tech-actions">
-            <a class="btn btn-primary" href="../bot/status.php" style="text-decoration:none">📡 مدیریت وب‌هوک تلگرام</a>
-            <a class="btn btn-outline" href="../migrate.php" style="text-decoration:none">🗄️ مهاجرت دیتابیس</a>
+            <a class="btn btn-primary" href="../bot/status.php" style="text-decoration:none"><i class="bi bi-broadcast-pin"></i> مدیریت وب‌هوک تلگرام</a>
+            <a class="btn btn-outline" href="../migrate.php" style="text-decoration:none"><i class="bi bi-database-fill-gear"></i> مهاجرت دیتابیس</a>
           </div>
         </div>` : ''}
       </div>`;
     refreshIcons();
 
-    // Maintenance toggle: show/hide message textarea
-    $('#setMaint')?.addEventListener('change', function() {
-      $('#maintMsgWrap').style.display = this.checked ? 'flex' : 'none';
-    });
-    $('#setMaint').checked = (d.maintenance_mode === '1');
+    if (isTech && $('#setMaint')) {
+      $('#setMaint').addEventListener('change', function() {
+        $('#maintMsgWrap').style.display = this.checked ? 'flex' : 'none';
+      });
+      $('#setMaint').checked = (d.maintenance_mode === '1');
+    }
 
     $('#setSave').addEventListener('click', async () => {
+      const payload = {
+        researchers_club_score: $('#setClub').value,
+      };
+      if (isTech) {
+        payload.bot_username = $('#setBot')?.value.trim() || '';
+        payload.maintenance_mode = $('#setMaint')?.checked ? '1' : '0';
+        payload.maintenance_message = $('#setMaintMsg')?.value.trim() || '';
+      }
       const res2 = await apiTry('settings_save', {
         method: 'POST',
-        body: {
-          bot_username: $('#setBot').value.trim(),
-          researchers_club_score: $('#setClub').value,
-          maintenance_mode: $('#setMaint')?.checked ? '1' : '0',
-          maintenance_message: $('#setMaintMsg')?.value.trim() || '',
-        }
+        body: payload,
       });
       if (res2) toast(res2.message || 'ذخیره شد');
     });
@@ -1904,8 +2014,8 @@
       modal.innerHTML = `
         <div class="modal">
           <div class="modal-head">
-            <h3 id="wsBcHead"><i data-lucide="megaphone"></i> ارسال پیام به ثبت‌نامی‌ها</h3>
-            <button class="icon-btn" data-close type="button"><i data-lucide="x"></i></button>
+            <h3 id="wsBcHead"><i class="bi bi-megaphone-fill"></i> ارسال پیام به ثبت‌نامی‌ها</h3>
+            <button class="icon-btn" data-close type="button"><i class="bi bi-x-lg"></i></button>
           </div>
           <div class="form-grid" style="grid-template-columns:1fr">
             <div class="fg full"><label>عنوان پیام</label><input id="wsBcTitle"></div>
@@ -1920,7 +2030,7 @@
             <div class="upl-bar" style="height:10px"><div class="upl-fill" id="wsBcProgressBar" style="width:0%"></div></div>
           </div>
           <div class="modal-actions" style="margin-top:14px">
-            <button class="btn btn-primary" id="wsBcSend" type="button"><i data-lucide="send"></i> ارسال</button>
+            <button class="btn btn-primary" id="wsBcSend" type="button"><i class="bi bi-send-fill"></i> ارسال</button>
             <button class="btn btn-outline" type="button" data-close>انصراف</button>
           </div>
         </div>`;
@@ -1928,7 +2038,7 @@
     }
 
     modal.querySelector('#wsBcHead').innerHTML =
-      '<i data-lucide="megaphone"></i> پیام به ثبت‌نامی‌های: ' + esc(wsTitle || tag);
+      '<i class="bi bi-megaphone-fill"></i> پیام به ثبت‌نامی‌های: ' + esc(wsTitle || tag);
     modal.dataset.tag = tag || '';
     modal.querySelector('#wsBcTitle').value = '';
     modal.querySelector('#wsBcMsg').value = '';
@@ -1985,7 +2095,7 @@
           toast(err.message || 'خطا در ارسال پیام', false);
         } finally {
           sendBtn.disabled = false;
-          sendBtn.innerHTML = '<i data-lucide="send"></i> ارسال';
+          sendBtn.innerHTML = '<i class="bi bi-send-fill"></i> ارسال';
           refreshIcons();
         }
       });
@@ -2004,7 +2114,7 @@
     $('#pageTitle').textContent = sec.title;
     $('#content').innerHTML = `
       <div class="panel">
-        <h2><i data-lucide="send"></i> ارسال پیام سراسری تلگرام</h2>
+        <h2><i class="bi bi-send-fill"></i> ارسال پیام سراسری تلگرام</h2>
         <p class="muted" style="margin-bottom:14px">پیام به چت‌های تلگرام ارسال می‌شود. کاربرانی که ربات را بلاک کرده یا استارت نکرده‌اند قابل ارسال نیستند و در نتیجه گزارش می‌شوند.</p>
         <div class="form-grid" style="max-width:600px">
           <div class="fg full"><label>عنوان</label><input id="bcTitle"></div>
@@ -2024,7 +2134,7 @@
           <div class="upl-bar" style="height:10px"><div class="upl-fill" id="bcProgressBar" style="width:0%"></div></div>
         </div>
         <div class="modal-actions" style="margin-top:16px">
-          <button class="btn btn-primary" id="bcSend" type="button"><i data-lucide="send"></i> ارسال</button>
+          <button class="btn btn-primary" id="bcSend" type="button"><i class="bi bi-send-fill"></i> ارسال</button>
         </div>
       </div>
       <div id="entityContainer"></div>`;
@@ -2094,7 +2204,7 @@
         progLabel.textContent = 'خطا — ارسال متوقف شد';
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="send"></i> ارسال';
+        btn.innerHTML = '<i class="bi bi-send-fill"></i> ارسال';
         refreshIcons();
       }
     });
@@ -2104,13 +2214,13 @@
     // Workshop survey panel
     const surveyPanel = document.createElement('div');
     surveyPanel.className = 'panel';
-    surveyPanel.innerHTML = `<h2><i data-lucide="clipboard-check"></i> نظرسنجی کارگاه</h2>
+    surveyPanel.innerHTML = `<h2><i class="bi bi-clipboard-check-fill"></i> نظرسنجی کارگاه</h2>
       <p class="muted" style="margin-bottom:12px;font-size:.82rem">ارسال نظرسنجی رضایت به ثبت‌نامی‌های یک کارگاه (۴ ساعت بعد از آخرین جلسه هم خودکار ارسال می‌شود)</p>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <select id="surveyWsSelect" style="background:var(--bg-3);border:1px solid var(--border);border-radius:10px;padding:9px 14px;color:var(--text);font-family:inherit;min-width:200px">
           <option value="">انتخاب کارگاه…</option>
         </select>
-        <button class="btn btn-primary" id="surveySendBtn" type="button" disabled><i data-lucide="send"></i> ارسال نظرسنجی</button>
+        <button class="btn btn-primary" id="surveySendBtn" type="button" disabled><i class="bi bi-send-fill"></i> ارسال نظرسنجی</button>
       </div>`;
     $('#entityContainer').parentNode.insertBefore(surveyPanel, $('#entityContainer'));
     refreshIcons();
@@ -2178,7 +2288,7 @@
     panel.className = 'panel';
     panel.style.marginBottom = '14px';
     panel.innerHTML = `
-      <h2><i data-lucide="star"></i> امتیاز خودکار</h2>
+      <h2><i class="bi bi-star-fill"></i> امتیاز خودکار</h2>
       <p class="muted" style="font-size:.78rem;margin-bottom:12px;line-height:1.9">
         پس از اتمام هر کارگاه (۲۴ ساعت بعد از آخرین جلسه)، این امتیاز به‌صورت خودکار به ثبت‌نامی‌های تأییدشده‌ی عضو اهدا می‌شود (هر کارگاه فقط یک‌بار).
         مقدار «فعالیت» به‌عنوان مبلغ پیش‌فرض دکمه ‎+امتیاز در جدول اعضا استفاده می‌شود. ۰ = غیرفعال.
@@ -2192,7 +2302,7 @@
           امتیاز پیش‌فرض فعالیت
           <input id="apActivity" type="number" min="0" max="100" style="width:80px">
         </label>
-        <button class="btn btn-primary btn-sm" id="apSave" type="button"><i data-lucide="save"></i> ذخیره</button>
+        <button class="btn btn-primary btn-sm" id="apSave" type="button"><i class="bi bi-floppy-fill"></i> ذخیره</button>
       </div>`;
     container.insertBefore(panel, container.firstChild);
     refreshIcons();
@@ -2224,20 +2334,20 @@
     container.dataset.entity = entityKey;
     mountAutoPointsPanel(container, entityKey);
     container.innerHTML = `
-      ${entityKey === 'certificates' && (state.meta.cert_untranslated || 0) > 0 ? `<div class="cert-trans-warn"><i data-lucide="alert-triangle"></i> <b>${faNum(state.meta.cert_untranslated)} گواهی</b> هنوز به انگلیسی ترجمه نشده‌اند (نام یا دورهٔ انگلیسی خالی است) — برای صدور صحیح گواهی، در ویرایش هر گواهی ترجمه کنید.</div>` : ''}
+      ${entityKey === 'certificates' && (state.meta.cert_untranslated || 0) > 0 ? `<div class="cert-trans-warn"><i class="bi bi-exclamation-triangle-fill"></i> <b>${faNum(state.meta.cert_untranslated)} گواهی</b> هنوز به انگلیسی ترجمه نشده‌اند (نام یا دورهٔ انگلیسی خالی است) — برای صدور صحیح گواهی، در ویرایش هر گواهی ترجمه کنید.</div>` : ''}
       <div class="panel">
         <div class="toolbar">
           <div class="search-box">
-            <i data-lucide="search"></i>
+            <i class="bi bi-search"></i>
             <input type="search" class="ent-search" placeholder="جستجوی زنده در ${esc(meta.title)}…">
           </div>
           <div class="spacer"></div>
-          <button class="btn btn-outline ent-pdf" type="button"><i data-lucide="file-down"></i> خروجی PDF</button>
+          <button class="btn btn-outline ent-pdf" type="button"><i class="bi bi-file-earmark-arrow-down-fill"></i> خروجی PDF</button>
           ${entityKey === 'registrations' ? '<select class="ent-filter-ws" style="padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-3);color:var(--text);font-family:inherit"><option value="">همه کارگاه‌ها</option></select>' : ''}
-          ${entityKey === 'registrations' ? '<button class="btn btn-primary ent-cert-ws" type="button" disabled><i data-lucide="award"></i> صدور گواهی حضور</button>' : ''}
-          ${entityKey === 'registrations' ? '<button class="btn btn-outline ent-survey" type="button" disabled><i data-lucide="bar-chart-3"></i> نظرسنجی</button>' : ''}
-          ${(meta.readonly || entityKey === 'workshopreq' || entityKey === 'classreq') ? '' : '<button class="btn btn-primary ent-add" type="button" title="افزودن"><i data-lucide="plus"></i></button>'}
-          ${(entityKey === 'certificates' || entityKey === 'class_links') ? '<button class="btn btn-outline ent-bulk" type="button"><i data-lucide="file-spreadsheet"></i> افزودن گروهی</button>' : ''}
+          ${entityKey === 'registrations' ? '<button class="btn btn-primary ent-cert-ws" type="button" disabled><i class="bi bi-award-fill"></i> صدور گواهی حضور</button>' : ''}
+          ${entityKey === 'registrations' ? '<button class="btn btn-outline ent-survey" type="button" disabled><i class="bi bi-bar-chart-fill"></i> نظرسنجی</button>' : ''}
+          ${(meta.readonly || entityKey === 'workshopreq' || entityKey === 'classreq') ? '' : '<button class="btn btn-primary ent-add" type="button" title="افزودن"><i class="bi bi-plus-circle-fill"></i></button>'}
+          ${(entityKey === 'certificates' || entityKey === 'class_links') ? '<button class="btn btn-outline ent-bulk" type="button"><i class="bi bi-file-earmark-spreadsheet-fill"></i> افزودن گروهی</button>' : ''}
 
         </div>
         <div class="table-wrap"><div class="loading">در حال بارگذاری…</div></div>
@@ -2399,15 +2509,15 @@
           actions.push(`<button class="btn btn-outline btn-sm row-action" data-do="${esc(ra.key)}" data-id="${esc(String(id))}" type="button" title="${esc(ra.label)}"><i data-lucide="${{ points: 'plus', toggle: 'power', approve_req: 'check', reject_req: 'x' }[ra.key] || 'check'}"></i></button>`);
         });
         if (entityKey === 'banners' && r.TargetTag) {
-          actions.push(`<button class="btn btn-outline btn-sm ent-sessions-row" data-tag="${esc(r.TargetTag)}" data-title="${esc(r.Title)}" type="button" title="جلسات"><i data-lucide="calendar-clock"></i></button>`);
-          actions.push(`<button class="btn btn-outline btn-sm ent-ws-broadcast" data-tag="${esc(r.TargetTag)}" data-title="${esc(r.Title)}" type="button" title="ارسال پیام به ثبت‌نامی‌های این کارگاه"><i data-lucide="megaphone"></i></button>`);
+          actions.push(`<button class="btn btn-outline btn-sm ent-sessions-row" data-tag="${esc(r.TargetTag)}" data-title="${esc(r.Title)}" type="button" title="جلسات"><i class="bi bi-calendar-event-fill"></i></button>`);
+          actions.push(`<button class="btn btn-outline btn-sm ent-ws-broadcast" data-tag="${esc(r.TargetTag)}" data-title="${esc(r.Title)}" type="button" title="ارسال پیام به ثبت‌نامی‌های این کارگاه"><i class="bi bi-megaphone-fill"></i></button>`);
         }
         if (entityKey === 'members') {
-          actions.push(`<button class="btn btn-outline btn-sm ent-card-gen" data-id="${esc(String(id))}" type="button" title="تولید کارت عضویت"><i data-lucide="id-card"></i></button>`);
+          actions.push(`<button class="btn btn-outline btn-sm ent-card-gen" data-id="${esc(String(id))}" type="button" title="تولید کارت عضویت"><i class="bi bi-person-vcard-fill"></i></button>`);
         }
         if (!meta.readonly) {
-          actions.push(`<button class="btn btn-outline btn-sm ent-edit" data-id="${esc(String(id))}" type="button" title="ویرایش"><i data-lucide="pencil"></i></button>`);
-          actions.push(`<button class="btn btn-danger btn-sm ent-delete" data-id="${esc(String(id))}" type="button" title="حذف"><i data-lucide="trash-2"></i></button>`);
+          actions.push(`<button class="btn btn-outline btn-sm ent-edit" data-id="${esc(String(id))}" type="button" title="ویرایش"><i class="bi bi-pencil-fill"></i></button>`);
+          actions.push(`<button class="btn btn-danger btn-sm ent-delete" data-id="${esc(String(id))}" type="button" title="حذف"><i class="bi bi-trash3-fill"></i></button>`);
         }
 
         return `<tr>${tds}<td style="white-space:nowrap">${actions.join(' ')}</td></tr>`;
@@ -2527,7 +2637,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<title>SSAEE — ${esc(meta.title)}</title>
+<title>انجمن علمی مهندسی برق علوم و تحقیقات — ${esc(meta.title)}</title>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -2548,7 +2658,7 @@
   <div class="head">
     <div>
       <h1>${esc(meta.title)}</h1>
-      <div class="brand">انجمن علمی برق — SSAEE</div>
+      <div class="brand">انجمن علمی مهندسی برق علوم و تحقیقات</div>
     </div>
     <div class="meta">
       تاریخ گزارش: ${faToday()}<br>
@@ -2570,7 +2680,7 @@
     const form = $('#entityForm');
     const isEdit = !!row;
 
-    $('#formModalTitle').innerHTML = '<i data-lucide="' + esc(meta.icon) + '"></i> ' +
+    $('#formModalTitle').innerHTML = '<i class="bi bi-' + esc(biName(meta.icon)) + '"></i> ' +
       (isEdit ? 'ویرایش — ' : 'افزودن — ') + esc(meta.title);
 
     form.innerHTML = meta.fields.map(f => {
@@ -2589,7 +2699,7 @@
       } else if (type === 'image_upload') {
         field = `<div class="upl-widget" data-kind="${esc(entityKey === 'banners' ? 'banner' : 'board')}">
           <div class="upl-drop" tabindex="0">
-            <i data-lucide="image-up"></i>
+            <i class="bi bi-file-earmark-image-fill"></i>
             <b>تصویر را اینجا رها کنید</b>
             <span>یا کلیک کنید — JPG / PNG / WebP (حداکثر ۲MB)</span>
           </div>
@@ -2598,7 +2708,7 @@
             <div class="upl-bar"><div class="upl-fill"></div></div>
             <span class="upl-pct">۰٪</span>
           </div>
-          <div class="upl-preview" style="display:none"><img alt=""><button class="upl-remove btn btn-danger btn-sm" type="button"><i data-lucide="x"></i> حذف</button></div>
+          <div class="upl-preview" style="display:none"><img alt=""><button class="upl-remove btn btn-danger btn-sm" type="button"><i class="bi bi-x-lg"></i> حذف</button></div>
           <input name="${esc(name)}" type="hidden" class="upl-input" value="${esc(val)}">
           ${val ? `<div class="upl-preview active" style="display:flex"><img src="${esc(val.startsWith('assets/') ? '../' + val : val)}" alt=""></div>` : ''}
         </div>`;
@@ -2669,7 +2779,7 @@
       input.value = path;
       if (path) {
         const imgUrl = path.startsWith('assets/') ? '../' + path : path;
-        preview.innerHTML = `<img src="${esc(imgUrl)}" alt=""><button class="upl-remove btn btn-danger btn-sm" type="button"><i data-lucide="x"></i> حذف</button>`;
+        preview.innerHTML = `<img src="${esc(imgUrl)}" alt=""><button class="upl-remove btn btn-danger btn-sm" type="button"><i class="bi bi-x-lg"></i> حذف</button>`;
         preview.style.display = 'flex';
       } else {
         preview.innerHTML = '';
@@ -2682,7 +2792,7 @@
     if (input.value) {
       const initUrl = input.value.startsWith('assets/') ? '../' + input.value : input.value;
       preview.style.display = 'flex';
-      preview.innerHTML = `<img src="${esc(initUrl)}" alt=""><button class="upl-remove btn btn-danger btn-sm" type="button"><i data-lucide="x"></i> حذف</button>`;
+      preview.innerHTML = `<img src="${esc(initUrl)}" alt=""><button class="upl-remove btn btn-danger btn-sm" type="button"><i class="bi bi-x-lg"></i> حذف</button>`;
     }
 
     // remove
@@ -2798,11 +2908,11 @@
         <div class="modal">
           <div class="modal-head">
             <h3 id="bulkTitle"></h3>
-            <button class="icon-btn" data-close type="button"><i data-lucide="x"></i></button>
+            <button class="icon-btn" data-close type="button"><i class="bi bi-x-lg"></i></button>
           </div>
           <div class="upl-widget">
             <div class="upl-drop bulk-drop" tabindex="0">
-              <i data-lucide="file-spreadsheet"></i>
+              <i class="bi bi-file-earmark-spreadsheet-fill"></i>
               <b>فایل اکسل را اینجا رها کنید</b>
               <span>یا کلیک کنید — xlsx (حداکثر ۵MB)</span>
             </div>
@@ -2822,7 +2932,7 @@
       document.body.appendChild(modal);
     }
 
-    modal.querySelector('#bulkTitle').innerHTML = '<i data-lucide="file-spreadsheet"></i> ' + esc(cfg.title);
+    modal.querySelector('#bulkTitle').innerHTML = '<i class="bi bi-file-earmark-spreadsheet-fill"></i> ' + esc(cfg.title);
     modal.querySelector('#bulkCols').textContent = cfg.cols;
     modal.querySelector('.bulk-file').value = '';
     modal.querySelector('#bulkResult').classList.add('hidden');
@@ -2918,18 +3028,18 @@
         <div class="modal" style="max-width:560px">
           <div class="modal-head">
             <h3 id="sessionsTitle"></h3>
-            <button class="icon-btn" data-close type="button"><i data-lucide="x"></i></button>
+            <button class="icon-btn" data-close type="button"><i class="bi bi-x-lg"></i></button>
           </div>
           <div class="fg full" style="margin-bottom:12px">
             <label>تعداد جلسات</label>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
               <input type="number" id="wsSessionCount" value="1" min="1" max="20" style="width:90px">
-              <button class="btn btn-outline btn-sm" id="wsGenFields" type="button"><i data-lucide="wand-sparkles"></i> تولید فیلدها</button>
+              <button class="btn btn-outline btn-sm" id="wsGenFields" type="button"><i class="bi bi-magic"></i> تولید فیلدها</button>
             </div>
           </div>
           <div id="wsSessionFields"></div>
           <div class="modal-actions">
-            <button class="btn btn-primary" id="wsSessionsSave" type="button"><i data-lucide="save"></i> ذخیره جلسات</button>
+            <button class="btn btn-primary" id="wsSessionsSave" type="button"><i class="bi bi-floppy-fill"></i> ذخیره جلسات</button>
             <button class="btn btn-outline" type="button" data-close>انصراف</button>
           </div>
         </div>`;
@@ -2988,6 +3098,113 @@
 
     modal.classList.add('open');
     refreshIcons();
+  }
+
+  /* ---------------- duplicate users wizard (tech_admin only) ---------------- */
+
+  async function renderDupUsersWizard() {
+    $('#pageTitle').textContent = 'ویزارد بررسی و یکسان‌سازی کاربران تکراری';
+    $('#content').innerHTML = `
+      <div class="panel">
+        <div class="panel-head">
+          <h2><i class="bi bi-people-fill"></i> بررسی کاربران تکراری</h2>
+          <button class="btn btn-primary btn-sm" id="dupRescan" type="button"><i class="bi bi-arrow-clockwise"></i> اسکن مجدد</button>
+        </div>
+        <p class="muted" style="font-size:.8rem;margin-bottom:14px;line-height:1.9">
+          این ویزارد حساب‌های کاربری (<code>user_profiles</code>) را بر اساس سه فاکتور اصلی <b>کد ملی</b>، <b>شماره تلفن</b> و <b>TelegramID</b> و همچنین فاکتور فرعی <b>نام تکراری</b> بررسی می‌کند و امکان ادغام و یکسان‌سازی ایمن آن‌ها را فراهم می‌سازد.
+        </p>
+        <div id="dupScanBody"><div class="loading">در حال اسکن پایگاه داده…</div></div>
+      </div>`;
+    refreshIcons();
+
+    const runScan = async () => {
+      const box = $('#dupScanBody');
+      if (!box) return;
+      box.innerHTML = '<div class="loading">در حال اسکن پایگاه داده…</div>';
+      const res = await apiTry('dup_users&sub=scan');
+      if (!res?.data) {
+        box.innerHTML = '<p class="muted">خطا در دریافت گزارش کاربران تکراری.</p>';
+        return;
+      }
+      const { total_profiles, groups_count, groups } = res.data;
+      if (!groups || !groups.length) {
+        box.innerHTML = `<div class="alert alert-success">✅ از میان ${faNum(total_profiles)} پروفایل بررسی‌شده، هیچ رکورد تکراری یافت نشد.</div>`;
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="muted" style="font-size:.78rem;margin-bottom:12px">
+          مجموع پروفایل‌ها: <b>${faNum(total_profiles)}</b> · گروه‌های مشکوک به تکرار: <b>${faNum(groups_count)}</b>
+        </div>
+        <div class="dup-groups" style="display:flex;flex-direction:column;gap:14px">
+          ${groups.map((g, gi) => `
+            <div class="panel" style="border-color:${g.severity === 'high' ? 'rgba(255,167,38,.45)' : 'var(--border)'};margin:0;padding:14px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span class="badge ${g.severity === 'high' ? 'badge-yellow' : 'badge-gray'}">${esc(g.label)}</span>
+                  <code dir="ltr" style="font-size:.78rem">${esc(g.match_key)}</code>
+                </div>
+                <button class="btn btn-primary btn-sm dup-merge-btn" data-gi="${gi}" type="button">
+                  <i class="bi bi-check-circle-fill"></i> یکسان‌سازی و ادغام این گروه
+                </button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>رکورد اصلی</th>
+                      <th>ID</th>
+                      <th>نام</th>
+                      <th>کد ملی</th>
+                      <th>دانشجویی</th>
+                      <th>موبایل</th>
+                      <th>TelegramID</th>
+                      <th>وب / عضو</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${g.records.map(r => `
+                      <tr>
+                        <td><input type="radio" name="dup_master_${gi}" value="${esc(String(r.ID))}" ${Number(r.ID) === Number(g.master_id) ? 'checked' : ''}></td>
+                        <td><code>#${esc(String(r.ID))}</code></td>
+                        <td>${esc(r.FullName || ((r.FirstName || '') + ' ' + (r.LastName || '')).trim() || '—')}</td>
+                        <td dir="ltr">${esc(r.NationalID || '—')}</td>
+                        <td dir="ltr">${esc(r.StudentID || '—')}</td>
+                        <td dir="ltr">${esc(r.Phone || '—')}</td>
+                        <td dir="ltr"><code>${esc(String(r.TelegramID || '—'))}</code></td>
+                        <td>${r.web_user_id ? '<span class="badge badge-green">وب</span>' : ''} ${r.member_id ? '<span class="badge badge-yellow">عضو</span>' : ''}</td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>`).join('')}
+        </div>`;
+      refreshIcons();
+
+      box.querySelectorAll('.dup-merge-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const gi = Number(btn.dataset.gi);
+          const g = groups[gi];
+          if (!g) return;
+          const selected = box.querySelector(`input[name="dup_master_${gi}"]:checked`)?.value;
+          const masterId = Number(selected || g.master_id);
+          const dupIds = g.records.map(r => Number(r.ID)).filter(id => id !== masterId);
+          const ok = await uiConfirm(
+            `آیا از ادغام ${faNum(dupIds.length)} رکورد تکراری درون رکورد #${faNum(masterId)} مطمئن هستید؟ اطلاعات ناقص تکمیل و رکوردهای اضافه حذف می‌شوند.`,
+            { danger: true, okLabel: 'ادغام و یکسان‌سازی' }
+          );
+          if (!ok) return;
+          const r = await apiTry('dup_users', { method: 'POST', body: { sub: 'merge', master_id: masterId, duplicate_ids: dupIds } }, btn);
+          if (r) {
+            toast(r.message || 'یکسان‌سازی انجام شد');
+            runScan();
+          }
+        });
+      });
+    };
+
+    $('#dupRescan')?.addEventListener('click', runScan);
+    runScan();
   }
 
   /* ---------------- modal close handlers ---------------- */

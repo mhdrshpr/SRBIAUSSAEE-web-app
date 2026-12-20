@@ -1,6 +1,6 @@
 <?php
 /* ============================================================
-   SSAEE Panel — ADMIN
+   پنل انجمن علمی مهندسی برق علوم و تحقیقات — ADMIN
    All admin-panel PHP functions + API dispatcher.
    Entry: admin/index.php (?api=<action>)
    ============================================================ */
@@ -70,9 +70,9 @@ function admin_role_tables(): array
         'superadmin' => [
             'certificates', 'members', 'membersreq', 'workshopreq', 'classreq', 'registrations',
             'banners', 'activities', 'announcements', 'associations', 'companies', 'sponsor',
-            'suggestions', 'teachers', 'users', 'audit', 'settings', 'class_links', 'board',
+            'suggestions', 'teachers', 'users', 'settings', 'class_links', 'board',
         ],
-        'banners_admin'      => ['banners'],
+        'banners_admin'      => ['banners', 'announcements'],
         'classes_admin'      => ['class_links'],
         'cert_admin'         => ['certificates'],
         'members_admin'      => ['members', 'membersreq'],
@@ -99,9 +99,9 @@ function admin_roles_of(array $admin): array
 
 function admin_can(array $admin, string $key): bool
 {
+    $tables = admin_role_tables();
     foreach (admin_roles_of($admin) as $role) {
-        if ($role === 'superadmin') return true;
-        if (in_array($key, admin_role_tables()[$role] ?? [], true)) return true;
+        if (in_array($key, $tables[$role] ?? [], true)) return true;
     }
     return false;
 }
@@ -139,6 +139,11 @@ function admin_api_handle(): void
         if ($action === 'cron')       { admin_action_cron(); return; }
 
         $admin = admin_require();
+
+        if (setting('maintenance_mode', '0') === '1' && !admin_is_tech($admin)) {
+            admin_do_logout();
+            json_err('پنل در حال بروزرسانی می‌باشد لطفا بعدا مراجعه نمایید. در این حالت فقط ادمین فنی امکان دسترسی دارد.', 503);
+        }
 
         // Auto-logout after 2 hours of inactivity
         if (!isset($_SESSION['admin_last_activity'])) {
@@ -184,9 +189,10 @@ function admin_api_handle(): void
             case 'tech_status':   admin_tech_status($admin); break;
             case 'autopoints':    admin_action_autopoints($admin); break;
             case 'helpcontent':   admin_action_help_content($admin); break;
+            case 'dup_users':     admin_action_dup_users($admin); break;
             case 'errorcodes':    admin_error_codes($admin); break;
             case 'errorlogs':     admin_error_logs($admin); break;
-            case 'settings_get':  admin_settings_get(); break;
+            case 'settings_get':  admin_settings_get($admin); break;
             case 'setup_profile': admin_action_setup_profile($admin); break;
             case 'settings_save': admin_settings_save($admin); break;
             default:              json_err('عملیات نامعتبر: ' . $action . ' (فایل admin.php را آپلود کنید)', 404);
@@ -228,6 +234,21 @@ function admin_require(): array
 {
     $admin = admin_current();
     if ($admin === null) json_err('احراز هویت لازم است', 401);
+
+    $fresh = db_one("SELECT id, username, full_name, role, is_active FROM users WHERE id = ? LIMIT 1", [(int)$admin['id']]);
+    if ($fresh === null || !(int)$fresh['is_active']) {
+        admin_do_logout();
+        json_err('حساب مدیریتی شما غیرفعال شده است', 401);
+    }
+    $admin['role'] = $fresh['role'];
+    $admin['username'] = $fresh['username'];
+    $admin['full_name'] = $fresh['full_name'];
+
+    if (setting('maintenance_mode', '0') === '1' && !admin_is_tech($admin)) {
+        admin_do_logout();
+        json_err('پنل در حال بروزرسانی می‌باشد؛ در این حالت تنها ادمین فنی مجاز به دسترسی است', 401);
+    }
+
     return $admin;
 }
 
@@ -290,6 +311,9 @@ function admin_action_login(array $in): void
         db_exec("INSERT INTO login_attempts (ip, username, success) VALUES (?, ?, 0)", [$ip, $username]);
         json_err('حساب شما فعال نیست. با مدیر ارشد تماس بگیرید', 403);
     }
+    if (setting('maintenance_mode', '0') === '1' && !admin_is_tech($user)) {
+        json_err('پنل در حال بروزرسانی می‌باشد؛ در زمان تعمیر تنها ادمین فنی قابلیت ورود دارد', 403);
+    }
     if (password_needs_rehash($user['password'], PASSWORD_DEFAULT)) {
         db_exec("UPDATE users SET password = ? WHERE id = ?", [password_hash($password, PASSWORD_DEFAULT), $user['id']]);
     }
@@ -307,7 +331,7 @@ function admin_action_login(array $in): void
         ];
         tg_send(
             (int)$user['telegram_id'],
-            "🔐 <b>کد ورود پنل مدیریت SSAEE</b>\n\nکد: <code>{$code}</code>\nIP: <code>" . client_ip() . "</code>\nزمان: " . now() . "\n\nاگر این شما نبودید فوراً رمز خود را تغییر دهید."
+            "🔐 <b>کد ورود پنل مدیریت انجمن علمی مهندسی برق علوم و تحقیقات</b>\n\nکد: <code>{$code}</code>\nIP: <code>" . client_ip() . "</code>\nزمان: " . now() . "\n\nاگر این شما نبودید فوراً رمز خود را تغییر دهید."
         );
         json_ok(['step' => '2fa'], 'کد تأیید به تلگرام شما ارسال شد');
     }
@@ -349,6 +373,10 @@ function admin_action_2fa(array $in): void
     if ($user === null) {
         unset($_SESSION['admin_2fa']);
         json_err('کاربر یافت نشد');
+    }
+    if (setting('maintenance_mode', '0') === '1' && !admin_is_tech($user)) {
+        unset($_SESSION['admin_2fa']);
+        json_err('پنل در حال بروزرسانی می‌باشد؛ در زمان تعمیر تنها ادمین فنی قابلیت ورود دارد', 403);
     }
 
     unset($_SESSION['admin_2fa']);
@@ -703,6 +731,7 @@ function admin_sections(array $admin): array
         ['key' => 'users',         'title' => 'مدیران',            'icon' => 'shield',           'entities' => ['users']],
         ['key' => 'audit',         'title' => 'لاگ فعالیت',        'icon' => 'scroll-text',      'entities' => ['audit']],
         ['key' => 'helpcontent',   'title' => 'متن راهنمای سایت',  'icon' => 'circle-help',      'type' => 'helpeditor'],
+        ['key' => 'dup_users',     'title' => 'کاربران تکراری',     'icon' => 'users-round',      'type' => 'dup_users'],
         ['key' => 'trash',         'title' => 'سبد بازیافت',       'icon' => 'trash-2',          'type' => 'trash'],
     ];
 
@@ -712,12 +741,16 @@ function admin_sections(array $admin): array
             $visible = array_filter($sec['entities'], fn($e) => admin_can($admin, admin_entities()[$e]['perm']));
             if (!$visible) continue;
             $sec['entities'] = array_values($visible);
+        } elseif (($sec['type'] ?? '') === 'certtpl') {
+            if (!admin_is_tech($admin)) continue;
         } elseif (($sec['type'] ?? '') === 'cardtpl') {
             if (!admin_is_tech($admin)) continue;
         } elseif (($sec['type'] ?? '') === 'helpeditor') {
+            if (!admin_is_tech($admin) && !admin_is_super($admin)) continue;
+        } elseif (($sec['type'] ?? '') === 'dup_users') {
             if (!admin_is_tech($admin)) continue;
         } elseif (($sec['type'] ?? '') === 'trash') {
-            if (!admin_is_tech($admin)) continue;
+            if (!admin_is_tech($admin) && !admin_is_super($admin)) continue;
         } elseif (($sec['type'] ?? '') === 'errorcodes') {
             if (!admin_is_tech($admin)) continue;
         } elseif (($sec['type'] ?? '') === 'settings') {
@@ -1100,7 +1133,7 @@ function admin_notify_bot_admin($tgIdOrValues, ?string $role = null): void
 
     $res = tg_send(
         (int)$tgId,
-        "🤖 <b>شما به عنوان پشتیبان ربات SSAEE تعیین شدید.</b>\n\n" .
+        "🤖 <b>شما به عنوان پشتیبان ربات انجمن علمی مهندسی برق علوم و تحقیقات تعیین شدید.</b>\n\n" .
         "از این پس درخواست‌های پشتیبانی کاربران برای شما ارسال می‌شود و می‌توانید با دکمه «پاسخ به کاربر» جواب دهید.\n\n" .
         "⚠️ این پیام به صورت خودکار ارسال شده؛ اگر انتظارش را نداشتید با مدیر ارشد تماس بگیرید."
     );
@@ -1188,6 +1221,9 @@ function admin_save_user(array $admin, array $in, string $id): void
         if ($isActive === 0) json_err('نمی‌توانید حساب خودتان را غیرفعال کنید');
         if (in_array('superadmin', admin_roles_of($admin), true) && !in_array('superadmin', $roles, true)) {
             json_err('نمی‌توانید نقش مدیر ارشد خودتان را حذف کنید');
+        }
+        if (in_array('tech_admin', admin_roles_of($admin), true) && !in_array('tech_admin', $roles, true)) {
+            json_err('نمی‌توانید نقش ادمین فنی خودتان را حذف کنید');
         }
     }
 
@@ -1341,8 +1377,8 @@ function admin_action_delete(array $admin): void
     if ($cfg === null || !admin_can($admin, $cfg['perm'])) json_err('دسترسی غیرمجاز', 403);
     if (!empty($cfg['readonly'])) json_err('این بخش فقط خواندنی است', 400);
     if ($id === '') json_err('شناسه نامعتبر');
-    if ($key === 'users' && !admin_is_super($admin)) {
-        json_err('حذف مدیران فقط توسط مدیر ارشد امکان‌پذیر است', 403);
+    if ($key === 'users' && !admin_is_super($admin) && !admin_is_tech($admin)) {
+        json_err('حذف مدیران فقط توسط مدیر ارشد و ادمین فنی امکان‌پذیر است', 403);
     }
     if ($key === 'users' && (int)$id === (int)$admin['id']) json_err('نمی‌توانید حساب خودتان را حذف کنید');
 
@@ -1388,7 +1424,7 @@ function admin_action_row(array $admin): void
                     notify_member($req['NationalID'], $req['TelegramID'],
                         'تأیید عضویت',
                         "🎉 <b>درخواست عضویت شما تأیید شد!</b>\n\n" .
-                        "به انجمن علمی مهندسی برق علوم و تحقیقات (SSAEE) خوش آمدید.\n\n" .
+                        "به انجمن علمی مهندسی برق علوم و تحقیقات خوش آمدید.\n\n" .
                         "🔹 کارت عضویت شما فعال شد\n" .
                         "🔹 از پنل می‌توانید امتیازها و گواهینامه‌های خود را دنبال کنید\n" .
                         "🔹 مدت عضویت: یک سال از امروز",
@@ -1433,7 +1469,7 @@ function admin_action_row(array $admin): void
                     'افزایش امتیاز',
                     "⭐ <b>{$amount} امتیاز به شما اضافه شد!</b>\n\n" .
                     "امتیاز فعلی: " . (string)db_val("SELECT Points FROM members WHERE ID = ?", [$id]) . "\n" .
-                    "از پنل SSAEE می‌توانید امتیاز خود را دنبال کنید.",
+                    "از پنل انجمن علمی مهندسی برق علوم و تحقیقات می‌توانید امتیاز خود را دنبال کنید.",
                     'success'
                 );
             }
@@ -1450,7 +1486,7 @@ function admin_action_row(array $admin): void
                 notify_member($member['NationalID'], $member['TelegramID'],
                     'تغییر وضعیت عضویت',
                     $isNowActive
-                        ? "✅ <b>کارت عضویت شما فعال شد.</b>\nاز پنل SSAEE می‌توانید امتیازها و گواهینامه‌های خود را دنبال کنید."
+                        ? "✅ <b>کارت عضویت شما فعال شد.</b>\nاز پنل انجمن علمی مهندسی برق علوم و تحقیقات می‌توانید امتیازها و گواهینامه‌های خود را دنبال کنید."
                         : "⚠️ <b>کارت عضویت شما غیرفعال شد.</b>\n\nدر صورت نیاز به توضیح، با پشتیبانی (t.me/saee_admin) تماس بگیرید.",
                     $isNowActive ? 'success' : 'warning'
                 );
@@ -1999,7 +2035,7 @@ function admin_action_upload(array $admin): void
     if ($kind === 'banner') {
         if (!admin_can($admin, 'banners')) json_err('دسترسی غیرمجاز', 403);
     } else {
-        if (!admin_is_super($admin)) json_err('آپلود تصویر اعضا فقط توسط مدیر ارشد مجاز است', 403);
+        if (!admin_can($admin, 'board')) json_err('آپلود تصویر اعضای هیئت مدیره فقط توسط مدیر ارشد و ادمین فنی مجاز است', 403);
         $kind = 'board';
     }
 
@@ -2013,7 +2049,7 @@ function admin_action_upload(array $admin): void
 
 function admin_action_sessions(array $admin): void
 {
-    if (!admin_can($admin, 'workshopreq')) json_err('دسترسی غیرمجاز', 403);
+    if (!admin_can($admin, 'banners') && !admin_can($admin, 'workshopreq')) json_err('دسترسی غیرمجاز', 403);
 
     $in = req_input();
     $action = req_str($in, 'sub');
@@ -2254,10 +2290,19 @@ function admin_send_auto_survey(array $session): int
 
 function admin_action_cert_template(array $admin): void
 {
-    if (!admin_is_tech($admin)) json_err('فقط ادمین فنی', 403);
     cert_schema_ready();
-
     $action = req_str($_GET, 'sub') ?: req_str(req_input(), 'sub') ?: 'get';
+
+    // Preview any certificate for admins with 'certificates' permission
+    if ($action === 'preview_cert') {
+        $id = req_str($_GET, 'id');
+        if (!preg_match('/^[A-Za-z0-9\-]{3,50}$/', $id)) json_err('کد نامعتبر');
+        if (!admin_can($admin, 'certificates')) json_err('دسترسی غیرمجاز', 403);
+        cert_stream_png($id, false);
+        return;
+    }
+
+    if (!admin_is_tech($admin)) json_err('فقط ادمین فنی', 403);
 
     // Upload template image
     if ($action === 'upload') {
@@ -3224,7 +3269,7 @@ function admin_notify_certificate(array $cert): void
         "🎓 دوره: {$course}\n" .
         "🆔 کد گواهینامه: <code>{$certId}</code>\n" .
         "📅 اعتبار تا: {$expJalali}\n\n" .
-        "از پنل SSAEE می‌توانید آن را مشاهده و دانلود کنید.",
+        "از پنل انجمن علمی مهندسی برق علوم و تحقیقات می‌توانید آن را مشاهده و دانلود کنید.",
         'success',
         $phone
     );
@@ -3236,7 +3281,7 @@ function admin_notify_workshop_start(string $title, string $tag): void
     if (!$ids) return;
     $appUrl = rtrim((string)Env::get('APP_URL', ''), '/');
     $text = "🎉 <b>ثبت‌نام کارگاه «{$title}» آغاز شد!</b>\n\n" .
-        "📝 برای ثبت‌نام از پنل SSAEE اقدام کنید:\n{$appUrl}\n\n" .
+        "📝 برای ثبت‌نام از پنل انجمن علمی مهندسی برق علوم و تحقیقات اقدام کنید:\n{$appUrl}\n\n" .
         "🔖 کد کارگاه: {$tag}";
     tg_broadcast($ids, $text);
 }
@@ -3245,15 +3290,18 @@ function admin_notify_workshop_start(string $title, string $tag): void
    Settings
    ============================================================ */
 
-function admin_settings_get(): void
+function admin_settings_get(array $admin): void
 {
+    if (!admin_can($admin, 'settings')) json_err('دسترسی غیرمجاز', 403);
     $d = [
         'satisfaction_rate'      => setting('satisfaction_rate', '0'),
         'researchers_club_score' => setting('researchers_club_score', '0'),
-        'bot_username'           => setting('bot_username', ''),
-        'maintenance_mode'       => setting('maintenance_mode', '0'),
-        'maintenance_message'    => setting('maintenance_message', 'سایت در حال بروزرسانی است.'),
     ];
+    if (admin_is_tech($admin)) {
+        $d['bot_username']        = setting('bot_username', '');
+        $d['maintenance_mode']    = setting('maintenance_mode', '0');
+        $d['maintenance_message'] = setting('maintenance_message', 'پنل در حال بروزرسانی می‌باشد لطفا بعدا مراجعه نمایید.');
+    }
 
     json_ok(['data' => $d]);
 }
@@ -3295,7 +3343,7 @@ function admin_action_autopoints(array $admin): void
  */
 function admin_action_help_content(array $admin): void
 {
-    if (!admin_is_tech($admin)) json_err('ویرایش راهنمای سایت فقط توسط ادمین فنی مجاز است', 403);
+    if (!admin_is_tech($admin) && !admin_is_super($admin)) json_err('ویرایش راهنمای سایت فقط توسط ادمین فنی و مدیر ارشد مجاز است', 403);
 
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         $items = json_decode((string)setting('site_help_content', '[]'), true);
@@ -3370,25 +3418,233 @@ function admin_settings_save(array $admin): void
     if (!admin_can($admin, 'settings')) json_err('دسترسی غیرمجاز', 403);
 
     $in = req_input();
-    $clubScore = (float)req_str($in, 'researchers_club_score', '0');
-    $botUsername = preg_replace('/[^A-Za-z0-9_]/', '', req_str($in, 'bot_username'));
+    $isTech = admin_is_tech($admin);
 
-    if ($clubScore < 0) json_err('امتیاز باشگاه پژوهشگران نامعتبر است');
+    if (!$isTech && (isset($in['bot_username']) || isset($in['maintenance_mode']) || isset($in['maintenance_message']))) {
+        json_err('تغییر یوزرنیم ربات و وضعیت حالت تعمیر فقط توسط ادمین فنی مجاز است', 403);
+    }
 
-    // satisfaction_rate is no longer manual — it is derived from survey ratings (see admin_stats)
-    setting_set('researchers_club_score', (string)$clubScore);
-    if ($botUsername !== '') setting_set('bot_username', $botUsername);
+    if (isset($in['researchers_club_score'])) {
+        $clubScore = (float)req_str($in, 'researchers_club_score', '0');
+        if ($clubScore < 0) json_err('امتیاز باشگاه پژوهشگران نامعتبر است');
+        setting_set('researchers_club_score', (string)$clubScore);
+    }
 
-    // Maintenance / upgrade mode
-    if (isset($in['maintenance_mode'])) {
-        $maint = (req_str($in, 'maintenance_mode') === '1') ? '1' : '0';
-        setting_set('maintenance_mode', $maint);
-        if (isset($in['maintenance_message'])) {
-            $msg = trim((string)req_str($in, 'maintenance_message'));
-            setting_set('maintenance_message', $msg !== '' ? clean_str($msg) : 'سایت در حال بروزرسانی است.');
+    if ($isTech) {
+        if (isset($in['bot_username'])) {
+            $botUsername = preg_replace('/[^A-Za-z0-9_]/', '', req_str($in, 'bot_username'));
+            if ($botUsername !== '') setting_set('bot_username', $botUsername);
+        }
+        if (isset($in['maintenance_mode'])) {
+            $maint = (req_str($in, 'maintenance_mode') === '1') ? '1' : '0';
+            setting_set('maintenance_mode', $maint);
+            if (isset($in['maintenance_message'])) {
+                $msg = trim((string)req_str($in, 'maintenance_message'));
+                setting_set('maintenance_message', $msg !== '' ? clean_str($msg) : 'پنل در حال بروزرسانی می‌باشد لطفا بعدا مراجعه نمایید.');
+            }
         }
     }
 
-    audit_log($admin['id'], 'update', 'settings', null, ['club_score' => $clubScore, 'maintenance' => setting('maintenance_mode', '0')]);
+    audit_log($admin['id'], 'update', 'settings', null, [
+        'club_score'  => setting('researchers_club_score', '0'),
+        'maintenance' => setting('maintenance_mode', '0'),
+    ]);
     json_ok([], 'تنظیمات ذخیره شد');
+}
+
+/* ============================================================
+   Duplicate Users Check & Unification Wizard (tech_admin only)
+   Scans user_profiles by:
+     1) NationalID (Primary)
+     2) Phone (Primary, normalized)
+     3) TelegramID (Primary, positive IDs)
+     4) FullName / FirstName+LastName (Secondary / minor factor)
+   ============================================================ */
+
+function admin_dup_profile_score(array $p): int
+{
+    $score = 0;
+    if (!empty($p['NationalID'])) $score += 12;
+    if (!empty($p['StudentID']))  $score += 10;
+    if (!empty($p['Phone']))      $score += 6;
+    if ((int)($p['TelegramID'] ?? 0) > 0 && !str_starts_with((string)$p['TelegramID'], '98') && !str_starts_with((string)$p['TelegramID'], '97')) {
+        $score += 5;
+    }
+    if (!empty($p['FirstName']) || !empty($p['FullName'])) $score += 3;
+    if ((int)($p['IsProfileComplete'] ?? 0) === 1) $score += 2;
+    return $score;
+}
+
+function admin_action_dup_users(array $admin): void
+{
+    if (!admin_is_tech($admin)) json_err('فقط ادمین فنی به ویزارد بررسی کاربران تکراری دسترسی دارد', 403);
+
+    $in = req_input();
+    $sub = req_str($_GET, 'sub') ?: req_str($in, 'sub') ?: 'scan';
+
+    if ($sub === 'scan') {
+        $profiles = db_all(
+            "SELECT p.ID, p.TelegramID, p.Phone, p.FirstName, p.LastName, p.FullName,
+                    p.NationalID, p.StudentID, p.IsProfileComplete, p.LastLogin,
+                    (SELECT w.id FROM web_users w WHERE w.profile_id = p.ID OR (p.TelegramID > 0 AND w.telegram_id = p.TelegramID) LIMIT 1) AS web_user_id,
+                    (SELECT m.ID FROM members m WHERE p.NationalID IS NOT NULL AND p.NationalID != '' AND m.NationalID = p.NationalID LIMIT 1) AS member_id
+             FROM user_profiles p
+             ORDER BY p.ID ASC"
+        );
+
+        $byNid   = [];
+        $byPhone = [];
+        $byTg    = [];
+        $byName  = [];
+
+        foreach ($profiles as &$p) {
+            $p['ID'] = (int)$p['ID'];
+            $p['TelegramID'] = (int)($p['TelegramID'] ?? 0);
+            $p['score'] = admin_dup_profile_score($p);
+
+            $nid = only_digits((string)($p['NationalID'] ?? ''));
+            if ($nid !== '' && strlen($nid) >= 8) {
+                $byNid[$nid][] = $p;
+            }
+
+            $ph = phone_normalize((string)($p['Phone'] ?? ''));
+            if ($ph !== '' && strlen($ph) >= 10) {
+                $byPhone[$ph][] = $p;
+            }
+
+            $tg = (int)$p['TelegramID'];
+            if ($tg > 0 && !str_starts_with((string)$tg, '98') && !str_starts_with((string)$tg, '97')) {
+                $byTg[(string)$tg][] = $p;
+            }
+
+            $full = trim((string)($p['FullName'] ?: (($p['FirstName'] ?? '') . ' ' . ($p['LastName'] ?? ''))));
+            $normName = preg_replace('/\s+/u', ' ', mb_strtolower($full));
+            if ($normName !== '' && mb_strlen($normName) >= 4) {
+                $byName[$normName][] = $p;
+            }
+        }
+        unset($p);
+
+        $buildGroups = static function (array $buckets, string $factor, string $label, string $severity): array {
+            $out = [];
+            foreach ($buckets as $key => $items) {
+                if (count($items) < 2) continue;
+                usort($items, static fn($a, $b) => ($b['score'] <=> $a['score']) ?: ($a['ID'] <=> $b['ID']));
+                $out[] = [
+                    'factor'    => $factor,
+                    'label'     => $label,
+                    'severity'  => $severity,
+                    'match_key' => (string)$key,
+                    'master_id' => (int)$items[0]['ID'],
+                    'records'   => $items,
+                ];
+            }
+            return $out;
+        };
+
+        $groups = array_merge(
+            $buildGroups($byNid, 'national_id', 'کد ملی تکراری', 'high'),
+            $buildGroups($byPhone, 'phone', 'شماره تماس تکراری', 'high'),
+            $buildGroups($byTg, 'telegram_id', 'TelegramID تکراری', 'high'),
+            $buildGroups($byName, 'name', 'نام تکراری (فاکتور فرعی)', 'low')
+        );
+
+        json_ok(['data' => [
+            'total_profiles' => count($profiles),
+            'groups_count'   => count($groups),
+            'groups'         => $groups,
+        ]]);
+    }
+
+    if ($sub === 'merge') {
+        $masterId = (int)req_str($in, 'master_id');
+        $dupIdsRaw = $in['duplicate_ids'] ?? [];
+        if (!is_array($dupIdsRaw)) json_err('لیست شناسه‌های تکراری نامعتبر است');
+        $dupIds = array_values(array_unique(array_filter(array_map('intval', $dupIdsRaw), static fn($v) => $v > 0 && $v !== $masterId)));
+
+        if ($masterId <= 0 || !$dupIds) json_err('رکورد اصلی و حداقل یک رکورد تکراری الزامی است');
+
+        $master = db_one("SELECT * FROM user_profiles WHERE ID = ? LIMIT 1", [$masterId]);
+        if ($master === null) json_err('رکورد اصلی یافت نشد', 404);
+
+        $phList = implode(',', array_fill(0, count($dupIds), '?'));
+        $dups = db_all("SELECT * FROM user_profiles WHERE ID IN ({$phList})", $dupIds);
+        if (!$dups) json_err('رکورد تکراری یافت نشد', 404);
+
+        $pdo = db();
+        $pdo->beginTransaction();
+        try {
+            $nid       = (string)($master['NationalID'] ?? '');
+            $sid       = (string)($master['StudentID'] ?? '');
+            $phone     = (string)($master['Phone'] ?? '');
+            $firstName = (string)($master['FirstName'] ?? '');
+            $lastName  = (string)($master['LastName'] ?? '');
+            $fullName  = (string)($master['FullName'] ?? '');
+            $masterTg  = (int)($master['TelegramID'] ?? 0);
+
+            $realTg = ($masterTg > 0 && !str_starts_with((string)$masterTg, '98') && !str_starts_with((string)$masterTg, '97')) ? $masterTg : 0;
+
+            foreach ($dups as $d) {
+                if ($nid === '' && !empty($d['NationalID'])) $nid = (string)$d['NationalID'];
+                if ($sid === '' && !empty($d['StudentID']))  $sid = (string)$d['StudentID'];
+                if ($phone === '' && !empty($d['Phone']))    $phone = phone_normalize((string)$d['Phone']);
+                if ($firstName === '' && !empty($d['FirstName'])) $firstName = (string)$d['FirstName'];
+                if ($lastName === '' && !empty($d['LastName']))   $lastName  = (string)$d['LastName'];
+                if ($fullName === '' && !empty($d['FullName']))   $fullName  = (string)$d['FullName'];
+                $dtg = (int)($d['TelegramID'] ?? 0);
+                if ($realTg === 0 && $dtg > 0 && !str_starts_with((string)$dtg, '98') && !str_starts_with((string)$dtg, '97')) {
+                    $realTg = $dtg;
+                }
+            }
+            if ($fullName === '' && ($firstName !== '' || $lastName !== '')) {
+                $fullName = trim($firstName . ' ' . $lastName);
+            }
+            $finalTg = $realTg > 0 ? $realTg : $masterTg;
+
+            foreach ($dups as $d) {
+                $did = (int)$d['ID'];
+                $dtg = (int)($d['TelegramID'] ?? 0);
+                if ($dtg > 0 && $finalTg > 0 && $dtg !== $finalTg) {
+                    $pdo->prepare("UPDATE user_sessions SET TelegramID = ? WHERE TelegramID = ?")->execute([$finalTg, $dtg]);
+                }
+                $pdo->prepare("UPDATE user_profiles SET TelegramID = 0 - ID WHERE ID = ?")->execute([$did]);
+                $pdo->prepare("UPDATE web_users SET profile_id = ? WHERE profile_id = ?")->execute([$masterId, $did]);
+            }
+
+            if ($finalTg > 0) {
+                $pdo->prepare("UPDATE user_profiles SET TelegramID = 0 - ID WHERE TelegramID = ? AND ID != ?")->execute([$finalTg, $masterId]);
+                $pdo->prepare("UPDATE web_users SET telegram_id = NULL WHERE telegram_id = ? AND profile_id != ?")->execute([$finalTg, $masterId]);
+                $pdo->prepare("UPDATE web_users SET telegram_id = ? WHERE profile_id = ?")->execute([$finalTg, $masterId]);
+            }
+
+            $isComplete = ($nid !== '' && $sid !== '' && $firstName !== '' && $lastName !== '') ? 1 : (int)($master['IsProfileComplete'] ?? 0);
+            $pdo->prepare(
+                "UPDATE user_profiles
+                 SET TelegramID = ?, NationalID = ?, StudentID = ?, Phone = ?,
+                     FirstName = ?, LastName = ?, FullName = ?, IsProfileComplete = ?, UpdatedAt = NOW()
+                 WHERE ID = ?"
+            )->execute([
+                $finalTg,
+                $nid ?: null,
+                $sid ?: null,
+                $phone ?: null,
+                $firstName ?: null,
+                $lastName ?: null,
+                $fullName ?: null,
+                $isComplete,
+                $masterId,
+            ]);
+
+            $pdo->prepare("DELETE FROM user_profiles WHERE ID IN ({$phList})")->execute($dupIds);
+            $pdo->commit();
+        } catch (Throwable $ex) {
+            $pdo->rollBack();
+            throw $ex;
+        }
+
+        audit_log((int)$admin['id'], 'merge_duplicates', 'user_profiles', (string)$masterId, ['merged_ids' => $dupIds]);
+        json_ok(['data' => ['master_id' => $masterId, 'merged' => count($dupIds)]], 'کاربران تکراری با موفقیت یکسان‌سازی و ادغام شدند');
+    }
+
+    json_err('عملیات نامعتبر', 400);
 }

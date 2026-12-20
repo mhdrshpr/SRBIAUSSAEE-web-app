@@ -1,6 +1,6 @@
 <?php
 /* ============================================================
-   SSAEE Telegram Bot — clean rewrite per official Bot API docs
+   ربات تلگرام انجمن علمی مهندسی برق علوم و تحقیقات
    https://core.telegram.org/bots/api
 
    Entry: bot/webhook.php or ?api=bot → bot_handle_webhook()
@@ -210,8 +210,8 @@ function bot_kb_main(?string $customAppUrl = null): array
 {
     $appUrl = $customAppUrl ?: (rtrim((string)Env::get('APP_URL', ''), '/') . '/');
     return [
-        [['text' => '🚀 SSAEE Panel', 'web_app' => ['url' => $appUrl]]],
-        [['text' => '🆘 ارسال پیام پشتیبانی', 'callback_data' => 'bot:support:menu']],
+        [['text' => '🚀 پنل انجمن علمی مهندسی برق', 'web_app' => ['url' => $appUrl]]],
+        [['text' => '🆘 ارتباط با پشتیبانی فنی', 'callback_data' => 'bot:support:menu']],
         [['text' => '📱 ارسال شماره تماس', 'callback_data' => 'bot:send_phone']],
     ];
 }
@@ -231,7 +231,7 @@ function bot_kb_reply_menu(): array
             ['text' => 'ℹ️ راهنمای ربات'],
         ],
         [
-            ['text' => '🆘 ارتباط با پشتیبانی'],
+            ['text' => '🆘 ارتباط با پشتیبانی فنی'],
             ['text' => '📱 ارسال شماره تماس', 'request_contact' => true],
         ],
     ];
@@ -258,8 +258,8 @@ function bot_kb_support(string $stage): array
 {
     $appUrl = rtrim((string)Env::get('APP_URL', ''), '/');
     return [
-        [['text' => '🆘 درخواست پشتیبانی', 'callback_data' => 'bot:support:' . $stage]],
-        [['text' => '🚀 SSAEE Panel', 'web_app' => ['url' => $appUrl . '/']]],
+        [['text' => '🆘 ارتباط با پشتیبانی فنی', 'callback_data' => 'bot:support:' . $stage]],
+        [['text' => '🚀 پنل انجمن علمی مهندسی برق', 'web_app' => ['url' => $appUrl . '/']]],
     ];
 }
 
@@ -285,15 +285,15 @@ function bot_kb_panel(): array
 {
     $appUrl = rtrim((string)Env::get('APP_URL', ''), '/');
     return [
-        [['text' => '🚀 SSAEE Panel', 'web_app' => ['url' => $appUrl . '/']]],
-        [['text' => '📩 ارسال پیام', 'url' => 'https://t.me/saee_admin']],
+        [['text' => '🚀 پنل انجمن علمی مهندسی برق', 'web_app' => ['url' => $appUrl . '/']]],
+        [['text' => '📩 ارتباط با پشتیبانی فنی', 'url' => 'https://t.me/saee_admin']],
     ];
 }
 
 function bot_kb_direct_support(): array
 {
     return [
-        [['text' => '📩 ارسال پیام', 'url' => 'https://t.me/saee_admin']],
+        [['text' => '📩 ارتباط با پشتیبانی فنی', 'url' => 'https://t.me/saee_admin']],
     ];
 }
 
@@ -319,11 +319,11 @@ function bot_welcome_text(string $firstName): string
 {
     $name = tg_esc($firstName ?: 'دوست عزیز');
     return "👋 سلام <b>{$name}</b>!\n\n"
-        . "به ربات رسمی <b>انجمن علمی مهندسی برق علوم و تحقیقات (SSAEE)</b> خوش آمدید.\n\n"
+        . "به ربات رسمی <b>انجمن علمی مهندسی برق علوم و تحقیقات</b> خوش آمدید.\n\n"
         . "🤖 ثبت‌نام کارگاه‌ها و دریافت خودکار لینک گروه‌ها\n"
         . "📜 استعلام اصالت گواهینامه‌ها و مدارک\n"
-        . "📢 دریافت اطلاعیه‌ها و بیانیه‌های مهم انجمن\n"
-        . "🆘 ارتباط مستقیم با پشتیبانی انجمن\n\n"
+        . "📢 دریافت اطلاعیه‌ها و اخبار مهم انجمن\n"
+        . "🆘 ارتباط با پشتیبانی فنی\n\n"
         . "برای شروع و استفاده از خدمات، از دکمه‌های زیر استفاده فرمایید 👇";
 }
 
@@ -336,8 +336,8 @@ function bot_panel_help_text(): string
 {
     $customItems = json_decode((string)setting('site_help_content', '[]'), true);
     if (is_array($customItems) && !empty($customItems)) {
-        $body = "📖 <b>راهنمای جامع پنل و خدمات هوشمند SSAEE</b>\n\n"
-            . "به بخش راهنمای سامانهٔ انجمن علمی مهندسی برق خوش آمدید:\n\n";
+        $body = "📖 <b>راهنمای جامع پنل و خدمات هوشمند انجمن علمی مهندسی برق علوم و تحقیقات</b>\n\n"
+            . "به بخش راهنمای سامانهٔ انجمن علمی مهندسی برق علوم و تحقیقات خوش آمدید:\n\n";
         foreach ($customItems as $it) {
             if (!is_array($it)) continue;
             $title = tg_esc(trim((string)($it['title'] ?? '')));
@@ -346,12 +346,12 @@ function bot_panel_help_text(): string
             $body .= "🔹 <b>{$title}</b>\n{$desc}\n\n";
         }
         $body .= "━━━━━━━━━━━━━━━━━━━━\n"
-            . "💡 برای استفاده از امکانات کامل پنل، می‌توانید دکمهٔ «🚀 SSAEE Panel» را لمس کنید.";
+            . "💡 برای استفاده از امکانات کامل پنل، می‌توانید دکمهٔ «🚀 پنل انجمن علمی مهندسی برق» را لمس کنید.";
         return $body;
     }
 
-    return "📖 <b>راهنمای جامع پنل هوشمند و ربات تلگرام SSAEE</b>\n\n"
-        . "سامانهٔ جامع انجمن علمی دانشجویی مهندسی برق (SSAEE) بستری یکپارچه جهت ارائهٔ خدمات علمی، آموزشی و اداری به دانشجویان محترم است.\n\n"
+    return "📖 <b>راهنمای جامع پنل هوشمند و ربات تلگرام انجمن علمی مهندسی برق علوم و تحقیقات</b>\n\n"
+        . "سامانهٔ جامع انجمن علمی مهندسی برق علوم و تحقیقات بستری یکپارچه جهت ارائهٔ خدمات علمی، آموزشی و اداری به دانشجویان محترم است.\n\n"
         . "━━━━━━━━━━━━━━━━━━━━\n\n"
         . "💳 <b>۱. عضویت در انجمن علمی:</b>\n"
         . "با تکمیل فرم عضویت در پنل، مشخصات شما در سامانه ثبت شده و کارت عضویت دیجیتال همراه با کد اختصاصی برای شما صادر می‌گردد. اعضای انجمن از تخفیف‌های ویژه در کارگاه‌ها، امتیازات فعالیت و اولویت شرکت در رویدادها برخوردار می‌شوند.\n\n"
@@ -366,7 +366,7 @@ function bot_panel_help_text(): string
         . "🔗 <b>۶. اتصال حساب پنل به تلگرام:</b>\n"
         . "با اتصال حساب کاربری پنل به این ربات، اطلاعیه‌های فوری، نوتیفیکیشن صدور گواهی‌نامه و لینک کارگاه‌های ثبت‌نامی بلافاصله در همین چت برای شما ارسال خواهد شد.\n\n"
         . "🆘 <b>۷. پشتیبانی و ارتباط مستقیم:</b>\n"
-        . "در هر زمان با انتخاب گزینهٔ «ارتباط با پشتیبانی» می‌توانید سؤالات، مشکلات و پیشنهادات خود را مستقیماً برای تیم مدیریت ارسال و پاسخ آن را دریافت کنید.\n\n"
+        . "در هر زمان با انتخاب گزینهٔ «ارتباط با پشتیبانی فنی» می‌توانید سؤالات، مشکلات و پیشنهادات خود را مستقیماً برای تیم پشتیبانی فنی ارسال و پاسخ آن را دریافت کنید.\n\n"
         . "━━━━━━━━━━━━━━━━━━━━\n"
         . "🚀 برای ورود به سامانه، از دکمهٔ زیر استفاده فرمایید 👇";
 }
@@ -375,8 +375,8 @@ function bot_panel_help_send(int $chatId): void
 {
     $appUrl = rtrim((string)Env::get('APP_URL', ''), '/');
     $inlineKb = [
-        [['text' => '🚀 SSAEE Panel', 'web_app' => ['url' => $appUrl . '/']]],
-        [['text' => '🆘 ارتباط با پشتیبانی', 'callback_data' => 'bot:support:help']],
+        [['text' => '🚀 پنل انجمن علمی مهندسی برق', 'web_app' => ['url' => $appUrl . '/']]],
+        [['text' => '🆘 ارتباط با پشتیبانی فنی', 'callback_data' => 'bot:support:help']],
     ];
     bot_send($chatId, bot_panel_help_text(), $inlineKb, bot_kb_reply_menu());
 }
@@ -532,7 +532,7 @@ function bot_cert_search_process(int $chatId, string $rawInput): void
         $chatId,
         $failText,
         [
-            [['text' => '🆘 پیام به پشتیبانی', 'callback_data' => 'bot:support:cert:' . ($cbCert ?: 'invalid')]],
+            [['text' => '🆘 ارتباط با پشتیبانی فنی', 'callback_data' => 'bot:support:cert:' . ($cbCert ?: 'invalid')]],
             [['text' => '❌ انصراف', 'callback_data' => 'bot:cancel']]
         ],
         bot_kb_reply_menu()
@@ -600,7 +600,7 @@ function bot_send_certificate_result(int $chatId, array $cert): void
         . "🏛 <b>صادرکننده:</b> انجمن علمی مهندسی برق — دانشگاه آزاد اسلامی واحد علوم و تحقیقات";
 
     $inlineKb = [
-        [['text' => '🚀 SSAEE Panel', 'web_app' => ['url' => $certUrl]]],
+        [['text' => '🚀 پنل انجمن علمی مهندسی برق', 'web_app' => ['url' => $certUrl]]],
         [['text' => '🔍 استعلام مجدد', 'callback_data' => 'bot:cert:search']],
     ];
 
@@ -736,8 +736,16 @@ function bot_process_message(array $m): void
             return;
         }
         if ($st === 'await_weblogin') {
-            bot_send($chatId, "⚡ <b>ورود سریع — در انتظار تأیید شماره است.</b>\n\nبا دکمه زیر شماره موبایل خود را ارسال کنید.\nبرای لغو: /cancel", null,
-                [[['text' => '📱 ارسال شماره تماس', 'request_contact' => true]], [['text' => '❌ انصراف']]]);
+            $normSkip = str_replace(["\u{200C}", ' '], '', $text);
+            if ($text === '⏭ فعلاً نمی‌خوام' || str_contains($normSkip, 'فعلانمیخوام') || str_contains($normSkip, 'فعلاًنمیخوام')) {
+                bot_weblogin_skip($chatId, (string)($state['data'] ?? ''), $firstName, $lastName);
+                return;
+            }
+            bot_send($chatId, "⚡ <b>ورود به پنل — انتخاب روش ادامه</b>\n\nبرای تسهیل فعالیت‌ها شماره تماس خود را با دکمه زیر ارسال کنید، یا گزینه «فعلاً نمی‌خوام» را بزنید:", null,
+                [
+                    [['text' => '📱 ارسال شماره تماس', 'request_contact' => true]],
+                    [['text' => '⏭ فعلاً نمی‌خوام'], ['text' => '❌ انصراف']],
+                ]);
             return;
         }
     }
@@ -775,8 +783,12 @@ function bot_process_message(array $m): void
             return;
 
         case '/support':
+        case '🆘 ارتباط با پشتیبانی فنی':
+        case 'ارتباط با پشتیبانی فنی':
         case '🆘 ارتباط با پشتیبانی':
         case 'ارتباط با پشتیبانی':
+        case 'ارسال پیام به پشتیبانی':
+        case '🆘 ارسال پیام پشتیبانی':
             bot_support_start($chatId, 'menu');
             return;
 
@@ -803,6 +815,13 @@ function bot_process_callback(array $cb): void
     if ($chatId === 0 || $data === '') return;
 
     tg_api('answerCallbackQuery', ['callback_query_id' => $cbId]);
+
+    // bot:weblogin:skip:<code>
+    if (preg_match('/^bot:weblogin:skip:([A-Za-z0-9]*)$/', $data, $mm)) {
+        $from = $cb['from'] ?? [];
+        bot_weblogin_skip($chatId, strtoupper((string)$mm[1]), (string)($from['first_name'] ?? ''), (string)($from['last_name'] ?? ''));
+        return;
+    }
 
     // bot:cert:view:<certId>
     if (preg_match('/^bot:cert:view:([A-Za-z0-9\-]+)$/', $data, $mm)) {
@@ -891,7 +910,7 @@ function bot_support_start(int $chatId, string $stage): void
 
     bot_send(
         $chatId,
-        "🆘 <b>درخواست پشتیبانی</b>\n\n"
+        "🆘 <b>ارتباط با پشتیبانی فنی</b>\n\n"
         . $extraCert
         . "لطفاً <b>متن پیام خود را بنویسید</b> و ارسال کنید.\n\n"
         . "✏️ مشکل یا سؤال خود را دقیق توضیح دهید تا سریع‌تر پاسخ بگیرید.\n"
@@ -1109,7 +1128,7 @@ function bot_admin_reply_send(int $chatId, string $text, int $sessionId): void
     $supporterName = $admin['full_name'] ?? ('پشتیبان #' . $chatId);
     $time = date('H:i') . ' — ' . date_jalali(date('Y-m-d'));
 
-    $userText = "💬 <b>پاسخ پشتیبانی SSAEE</b>\n\n"
+    $userText = "💬 <b>پاسخ پشتیبانی فنی انجمن علمی مهندسی برق علوم و تحقیقات</b>\n\n"
         . tg_esc($text) . "\n\n"
         . "━━━━━━━━━━━━\n"
         . "👤 پشتیبان: <b>" . tg_esc($supporterName) . "</b>\n"
@@ -1165,7 +1184,7 @@ function bot_connect_start(int $chatId, string $code, string $firstName, string 
         'connect_find_code'
     )->fetch();
     if ($wu === null) {
-        bot_send($chatId, "❌ <b>کد اتصال نامعتبر یا منقضی شده است.</b>\n\nاز پنل SSAEE دوباره اقدام کنید:\n<b>پروفایل ← اتصال با تلگرام</b>", bot_kb_main(), bot_kb_reply_menu());
+        bot_send($chatId, "❌ <b>کد اتصال نامعتبر یا منقضی شده است.</b>\n\nاز پنل انجمن علمی مهندسی برق علوم و تحقیقات دوباره اقدام کنید:\n<b>پروفایل ← اتصال با تلگرام</b>", bot_kb_main(), bot_kb_reply_menu());
         return;
     }
     bot_state_set($chatId, 'await_contact', $code);
@@ -1182,12 +1201,18 @@ function bot_handle_contact(int $chatId, string $rawPhone, string $firstName, st
     }
 
     $state = bot_state_get($chatId);
-    $isConnect  = ($state !== null && $state['state'] === 'await_contact');
+    $stateCode  = trim((string)($state['data'] ?? ''));
+    $isConnect  = ($state !== null && $state['state'] === 'await_contact' && $stateCode !== '');
     $isWeblogin = ($state !== null && $state['state'] === 'await_weblogin');
+
+    // Clear generic await_contact (from main menu 'ارسال شماره تماس') so it falls through cleanly to phone linking
+    if ($state !== null && $state['state'] === 'await_contact' && $stateCode === '') {
+        bot_state_clear($chatId);
+    }
 
     // 1) Telegram connect flow (code-based — verified by the code + phone match)
     if ($isConnect) {
-        $code = (string)$state['data'];
+        $code = $stateCode;
         $wu = bot_db(
             "SELECT id, phone, profile_id FROM web_users WHERE link_code = ? AND link_expires > NOW() LIMIT 1",
             [$code],
@@ -1476,39 +1501,189 @@ function bot_link_existing_by_phone(int $chatId, string $phone, string $firstNam
    Web quick-login (called from /weblogin command + web button)
    ============================================================ */
 
-function bot_weblogin_start(int $chatId): void
+/**
+ * بررسی اینکه آیا کاربر از قبل شماره تماس لینک‌شده با حساب تلگرام خود در دیتابیس دارد یا خیر.
+ * در صورت وجود، پروفایل کانونی کاربر را برمی‌گرداند تا بدون درخواست مجدد شماره، مستقیماً لاگین شود.
+ */
+function bot_find_linked_phone_profile(int $chatId, string $firstName = '', string $lastName = ''): ?array
 {
-    bot_state_set($chatId, 'await_weblogin', '');
-    bot_send($chatId, "🔐 <b>ورود سریع به پنل وب</b>\n\nبرای تأیید هویت و ورود بر اساس شماره تماس، لطفاً دکمهٔ زیر را بزنید تا شماره تلفن شما ارسال شود:", null,
-        [
-            [['text' => '📱 ارسال شماره تلفن و ورود به سایت', 'request_contact' => true]],
-            [['text' => '❌ انصراف']]
-        ]);
+    $prof = bot_db(
+        "SELECT * FROM user_profiles
+         WHERE TelegramID = ? AND Phone IS NOT NULL AND Phone != ''
+         ORDER BY (NationalID IS NOT NULL AND NationalID != '') DESC, ID DESC LIMIT 1",
+        [$chatId],
+        'wl_find_prof_phone'
+    )->fetch();
+
+    if ($prof && !empty($prof['Phone'])) {
+        return $prof;
+    }
+
+    $wu = bot_db(
+        "SELECT * FROM web_users WHERE telegram_id = ? AND phone IS NOT NULL AND phone != '' AND is_active = 1 LIMIT 1",
+        [$chatId],
+        'wl_find_wu_phone'
+    )->fetch();
+
+    if ($wu && !empty($wu['phone'])) {
+        $linked = bot_login_or_link_by_phone($chatId, (string)$wu['phone'], $firstName, $lastName);
+        return $linked['profile'] ?? null;
+    }
+
+    return null;
 }
 
 /**
- * Quick-login initiated from the site with a one-time handshake code
- * (t.me/bot?start=wl_CODE). The site keeps a countdown open and
- * auto-logs-in as soon as the bot writes the token for this code.
+ * ورود بدون شماره تماس هنگامی که کاربر روی دکمه «فعلاً نمی‌خوام» کلیک می‌کند.
+ */
+function bot_weblogin_skip(int $chatId, string $code = '', string $firstName = '', string $lastName = ''): void
+{
+    $st = bot_state_get($chatId);
+    if ($code === '' && $st !== null && $st['state'] === 'await_weblogin') {
+        $code = strtoupper(trim((string)($st['data'] ?? '')));
+    }
+    bot_state_clear($chatId);
+
+    $prof = bot_db(
+        "SELECT * FROM user_profiles WHERE TelegramID = ? ORDER BY (NationalID IS NOT NULL AND NationalID != '') DESC, ID DESC LIMIT 1",
+        [$chatId],
+        'wl_skip_find_prof'
+    )->fetch();
+
+    if (!$prof) {
+        $fullName = trim($firstName . ' ' . $lastName) ?: 'کاربر تلگرام';
+        bot_db("UPDATE user_profiles SET TelegramID = 0 - ID WHERE TelegramID = ?", [$chatId], 'wl_skip_rel');
+        bot_db(
+            "INSERT INTO user_profiles (TelegramID, FirstName, LastName, FullName, IsProfileComplete, LastLogin)
+             VALUES (?, ?, ?, ?, 0, NOW())",
+            [$chatId, $firstName, $lastName, $fullName],
+            'wl_skip_ins'
+        );
+        $prof = bot_db("SELECT * FROM user_profiles WHERE TelegramID = ? LIMIT 1", [$chatId], 'wl_skip_get')->fetch();
+    } else {
+        bot_db("UPDATE user_profiles SET LastLogin = NOW() WHERE ID = ?", [(int)$prof['ID']], 'wl_skip_touch');
+    }
+
+    $session = bot_create_session($chatId, !empty($prof['Phone']) ? (string)$prof['Phone'] : null);
+
+    if ($code !== '' && preg_match('/^[A-F0-9]{6,20}$/D', $code)) {
+        try {
+            $reqRaw = (string)setting('wl_req_' . $code, '');
+            $req = $reqRaw !== '' ? json_decode($reqRaw, true) : null;
+            if (!empty($req)) {
+                setting_set('wl_done_' . $code, json_encode([
+                    'token' => $session['token'],
+                    'phone' => $prof['Phone'] ?? null,
+                    'ts'    => time(),
+                ]));
+            }
+        } catch (Throwable $e) {
+            bot_log('weblogin skip handoff failed: ' . $e->getMessage());
+        }
+    }
+
+    $appUrl = rtrim((string)Env::get('APP_URL', ''), '/');
+    $link = $appUrl . '/#auth=' . $session['token'];
+
+    bot_send(
+        $chatId,
+        "✅ <b>ورود با حساب تلگرام انجام شد!</b>
+
+"
+        . "🖥 اگر صفحهٔ سایت در مرورگر شما باز است، هم‌اکنون به‌صورت خودکار وارد حساب می‌شوید.
+"
+        . "همچنین می‌توانید هر زمان مایل بودید از بخش پروفایل یا منوی ربات شماره تماس خود را ثبت نمایید.",
+        bot_kb_main($link),
+        bot_kb_reply_menu()
+    );
+}
+
+function bot_weblogin_start(int $chatId): void
+{
+    $existing = bot_find_linked_phone_profile($chatId);
+    if ($existing !== null) {
+        bot_state_clear($chatId);
+        bot_weblogin_issue($chatId, $existing);
+        return;
+    }
+
+    bot_state_set($chatId, 'await_weblogin', '');
+    bot_send(
+        $chatId,
+        "🔐 <b>ورود سریع به پنل انجمن علمی مهندسی برق علوم و تحقیقات</b>
+
+"
+        . "برای تسهیل فعالیت‌ها (همگام‌سازی گواهینامه‌ها و کارگاه‌ها)، پیشنهاد می‌شود شماره تماس خود را با دکمه زیر ارسال کنید؛ یا در صورت تمایل گزینه «فعلاً نمی‌خوام» را انتخاب نمایید:",
+        null,
+        [
+            [['text' => '📱 ارسال شماره تماس', 'request_contact' => true]],
+            [['text' => '⏭ فعلاً نمی‌خوام'], ['text' => '❌ انصراف']],
+        ]
+    );
+}
+
+/**
+ * ورود سریع آغازشده از وب‌سایت با کد یک‌بارمصرف (t.me/bot?start=wl_CODE).
+ * اگر کاربر قبلاً شماره خود را ثبت و لینک کرده باشد، بدون درخواست مجدد شماره بلافاصله وارد می‌شود!
  */
 function bot_weblogin_start_code(int $chatId, string $code, string $firstName, string $lastName): void
 {
     $reqRaw = (string)setting('wl_req_' . $code, '');
     $req = $reqRaw !== '' ? json_decode($reqRaw, true) : null;
     if (!is_array($req) || time() - (int)($req['ts'] ?? 0) > 300) {
-        bot_send($chatId, "⏱ <b>کد ورود منقضی یا نامعتبر است.</b>\n\nلطفاً در سایت دوباره روی «ورود سریع با تلگرام» کلیک کنید.", bot_kb_main(), bot_kb_reply_menu());
+        bot_send($chatId, "⏱ <b>کد ورود منقضی یا نامعتبر است.</b>
+
+لطفاً در سایت دوباره روی «ورود سریع با تلگرام» کلیک کنید.", bot_kb_main(), bot_kb_reply_menu());
         return;
     }
 
+    // ۱) اگر کاربر قبلاً شماره تماسش با این حساب تلگرام لینک شده است -> ورود فوری و بدون درخواست مجدد شماره!
+    $existing = bot_find_linked_phone_profile($chatId, $firstName, $lastName);
+    if ($existing !== null) {
+        bot_state_clear($chatId);
+        $phone = (string)($existing['Phone'] ?? '');
+        $session = bot_create_session((int)$existing['TelegramID'], $phone !== '' ? $phone : null);
+
+        setting_set('wl_done_' . $code, json_encode([
+            'token' => $session['token'],
+            'phone' => $phone,
+            'ts'    => time(),
+        ]));
+
+        $appUrl = rtrim((string)Env::get('APP_URL', ''), '/');
+        $link = $appUrl . '/#auth=' . $session['token'];
+
+        bot_send(
+            $chatId,
+            "✅ <b>هویت شما به‌صورت خودکار تأیید شد!</b>
+
+"
+            . "📱 حساب متصل به شماره: <code>" . tg_esc($phone) . "</code>
+"
+            . "🖥 صفحهٔ سایت در مرورگر شما هم‌اکنون به‌صورت خودکار وارد حساب کاربری می‌شود.",
+            bot_kb_main($link),
+            bot_kb_reply_menu()
+        );
+        return;
+    }
+
+    // ۲) کاربر هنوز شماره‌ای ثبت نکرده است -> درخواست محترمانه شماره همراه با دکمه «فعلاً نمی‌خوام»
     bot_state_set($chatId, 'await_weblogin', $code);
-    bot_send($chatId, "🔐 <b>ورود به حساب کاربری سایت SSAEE</b>\n\n"
-        . "برای تکمیل ورود و احراز هویت، لطفاً دکمهٔ زیر را بزنید تا <b>شماره تلفن</b> شما به ربات ارسال شود.\n\n"
-        . "📱 <b>ورود نهایی منحصراً بر اساس شماره تلفن انجام می‌شود</b>؛ در صورتی که قبلاً با این شماره در سایت ثبت‌نام کرده باشید، حساب تلگرام شما به‌طور خودکار به شماره تماستان لینک خواهد شد.\n\n"
-        . "⚡ پس از ارسال، صفحهٔ سایت به‌صورت خودکار وارد حساب کاربری می‌شود.", null,
+    bot_send(
+        $chatId,
+        "🔐 <b>ورود به سامانه انجمن علمی مهندسی برق علوم و تحقیقات</b>
+
+"
+        . "برای تسهیل فعالیت‌ها (همگام‌سازی خودکار گواهینامه‌ها، امتیازات و کارگاه‌ها)، لطفاً با دکمه زیر شماره تماس خود را به اشتراک بگذارید.
+
+"
+        . "💡 <i>این کار فقط یک‌بار انجام می‌شود؛ همچنین در صورت تمایل می‌توانید گزینه «فعلاً نمی‌خوام» را انتخاب کنید تا مستقیماً وارد شوید.</i>",
+        null,
         [
-            [['text' => '📱 ارسال شماره تلفن و ورود به سایت', 'request_contact' => true]],
-            [['text' => '❌ انصراف']]
-        ]);
+            [['text' => '📱 ارسال شماره تماس', 'request_contact' => true]],
+            [['text' => '⏭ فعلاً نمی‌خوام'], ['text' => '❌ انصراف']],
+        ]
+    );
 }
 
 function bot_weblogin_issue(int $chatId, array $profile): void

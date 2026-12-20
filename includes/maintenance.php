@@ -1,14 +1,10 @@
 <?php
 /* ============================================================
-   Maintenance / Upgrade mode (task 4)
-   - Blocks the SPA shell AND mutating/reading APIs for visitors
-   - Whitelist keeps critical endpoints alive:
-       ping            → health checks
-       bot             → Telegram webhook (bot must never go down)
-       bot_selftest    → diagnostics
-       maintenance_check → the maintenance page auto-reload poll
-   - Logged-in panel admins bypass everything and see a warning bar
-   - Settings: maintenance_mode (0/1), maintenance_message
+   Maintenance / Upgrade mode
+   - Full-page blur overlay over the panel with no close button
+   - Displays: «پنل در حال بروزرسانی می‌باشد لطفا بعدا مراجعه نمایید.»
+   - Locks all backend APIs except critical whitelist
+   - Only tech_admin bypasses the gate and can log in during maintenance
    ============================================================ */
 
 /* ---------------- state ---------------- */
@@ -24,13 +20,25 @@ function maintenance_is_active(): bool
 
 function maintenance_message(): string
 {
-    return (string)setting('maintenance_message', 'سایت در حال بروزرسانی است.');
+    return (string)setting('maintenance_message', 'پنل در حال بروزرسانی می‌باشد لطفا بعدا مراجعه نمایید.');
 }
 
-/** Panel admins (logged into /admin/) bypass the gate so they can turn it off. */
+/** Only tech_admin bypasses the gate during maintenance mode. */
 function maintenance_bypassed(): bool
 {
-    return !empty($_SESSION['admin']['id']);
+    if (empty($_SESSION['admin']['id'])) {
+        return false;
+    }
+    $uid = (int)$_SESSION['admin']['id'];
+    try {
+        $hasRole = db_val("SELECT 1 FROM user_roles WHERE user_id = ? AND role = 'tech_admin' LIMIT 1", [$uid]);
+        if ($hasRole) return true;
+        $legacyRole = (string)(db_val("SELECT role FROM users WHERE id = ? AND is_active = 1 LIMIT 1", [$uid]) ?? '');
+        if ($legacyRole === 'tech_admin') return true;
+    } catch (Throwable $ex) {
+        if (($_SESSION['admin']['role'] ?? '') === 'tech_admin') return true;
+    }
+    return false;
 }
 
 /** API actions that stay reachable during maintenance. */
@@ -52,7 +60,7 @@ function maintenance_json_refuse(): void
     header('Content-Type: application/json; charset=utf-8');
     header('Retry-After: 60');
     echo json_encode(
-        ['status' => 'error', 'err' => 1030, 'message' => 'سایت در حال تعمیر و بروزرسانی است — بعداً تلاش کنید'],
+        ['status' => 'error', 'err' => 1030, 'message' => 'پنل در حال بروزرسانی می‌باشد لطفا بعدا مراجعه نمایید.'],
         JSON_UNESCAPED_UNICODE
     );
     exit;
@@ -65,69 +73,83 @@ function maintenance_render_page(): void
     http_response_code(503);
     header('Content-Type: text/html; charset=utf-8');
     header('Retry-After: 60');
-    header("Content-Security-Policy: frame-ancestors 'none';");
+    header("Content-Security-Policy: frame-ancestors 'self' https://web.telegram.org https://*.telegram.org;");
     header('X-Content-Type-Options: nosniff');
 
-    $msg = maintenance_message();
+    $msg = trim(maintenance_message());
+    if ($msg === '' || $msg === 'سایت در حال بروزرسانی است.') {
+        $msg = 'پنل در حال بروزرسانی می‌باشد لطفا بعدا مراجعه نمایید.';
+    }
     $msgHtml = htmlspecialchars($msg, ENT_QUOTES, 'UTF-8');
+
+    $bgBody = '';
+    $appHtmlPath = dirname(__DIR__) . '/app.html';
+    if (is_file($appHtmlPath)) {
+        $raw = (string)@file_get_contents($appHtmlPath);
+        if (preg_match('/<body[^>]*>(.*)<\/body>/is', $raw, $m)) {
+            $bgBody = preg_replace('/<script\b[^>]*>.*?<\/script>/is', '', $m[1]);
+            $bgBody = preg_replace('/\bid="splash"[^>]*>/', 'id="splash" style="display:none">', $bgBody);
+        }
+    }
 
     echo '<!DOCTYPE html><html lang="fa" dir="rtl"><head>';
     echo '<meta charset="UTF-8">';
     echo '<meta name="viewport" content="width=device-width,initial-scale=1.0">';
     echo '<meta name="robots" content="noindex,nofollow">';
-    echo '<title>در حال تعمیر و بروزرسانی | SSAEE</title>';
+    echo '<title>بروزرسانی سامانه | انجمن علمی مهندسی برق علوم و تحقیقات</title>';
     echo '<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">';
     echo '<link rel="shortcut icon" href="assets/favicon.ico">';
+    echo '<link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css?v=1132">';
+    echo '<link rel="stylesheet" href="assets/app.css?v=24120">';
     echo '<style>
-@font-face { font-family:"YekanBakh"; src:url("assets/fonts/YekanBakh-Regular.woff2") format("woff2"); font-weight:400; font-display:swap; }
-@font-face { font-family:"YekanBakh"; src:url("assets/fonts/YekanBakh-Bold.woff2") format("woff2"); font-weight:700; font-display:swap; }
-:root { --bg:#0b0b0d; --card:#141416; --border:#26262a; --text:#f2f2f3; --muted:#8b8b90; --accent:#ffcc00; --accent-dark:#0c3569; }
-* { box-sizing:border-box; margin:0; padding:0; }
-body { font-family:"YekanBakh",Tahoma,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; overflow:hidden; }
-.scene { position:fixed; inset:0; pointer-events:none; }
-.grid {
-  position:absolute; inset:-60px;
-  background-image:linear-gradient(rgba(255,204,0,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,204,0,.05) 1px, transparent 1px);
-  background-size:44px 44px;
-  animation:mGrid 22s linear infinite;
-  -webkit-mask-image:radial-gradient(ellipse 85% 75% at 50% 45%, #000 35%, transparent 100%);
-  mask-image:radial-gradient(ellipse 85% 75% at 50% 45%, #000 35%, transparent 100%);
+html, body { overflow:hidden !important; height:100% !important; margin:0; padding:0 !important; }
+.maint-bg-shell {
+  position:fixed; inset:0; overflow:hidden; pointer-events:none !important; user-select:none !important;
+  filter:blur(16px) saturate(.75) brightness(.7); transform:scale(1.03);
 }
-@keyframes mGrid { to { transform:translate(44px,44px); } }
-.glow { position:absolute; width:46vmax; height:46vmax; border-radius:50%; top:-16vmax; right:-12vmax;
-  background:radial-gradient(circle, rgba(255,204,0,.12), transparent 62%); animation:mGlow 16s ease-in-out infinite alternate; }
-.glow2 { top:auto; right:auto; bottom:-18vmax; left:-14vmax; background:radial-gradient(circle, rgba(12,53,105,.4), transparent 62%); animation-duration:21s; animation-delay:-8s; }
-@keyframes mGlow { from { transform:translate(0,0) scale(1); } to { transform:translate(-4vmax,3vmax) scale(1.12); } }
-.card { position:relative; z-index:1; text-align:center; max-width:430px; width:100%; background:rgba(20,20,22,.88);
-  border:1px solid var(--border); border-radius:22px; padding:44px 30px 34px;
-  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
-  animation:mIn .5s cubic-bezier(.2,.8,.3,1); }
-@keyframes mIn { from { opacity:0; transform:translateY(18px) scale(.97); } to { opacity:1; transform:none; } }
-.gear { font-size:3.2rem; line-height:1; display:inline-block; animation:mSpin 6s linear infinite; filter:drop-shadow(0 0 18px rgba(255,204,0,.35)); }
+.maint-overlay {
+  position:fixed; inset:0; z-index:999999; display:flex; align-items:center; justify-content:center; padding:20px;
+  background:rgba(10,10,14,.58); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+}
+.maint-card {
+  position:relative; text-align:center; max-width:440px; width:100%;
+  background:rgba(20,20,24,.9); border:1px solid rgba(255,204,0,.28);
+  border-radius:26px; padding:40px 28px 32px;
+  box-shadow:0 24px 60px rgba(0,0,0,.65);
+  animation:mIn .45s cubic-bezier(.2,.8,.3,1);
+}
+@supports (corner-shape: squircle) {
+  .maint-card { corner-shape: squircle; border-radius:36px; }
+}
+@keyframes mIn { from { opacity:0; transform:translateY(16px) scale(.97); } to { opacity:1; transform:none; } }
+.maint-icon {
+  width:68px; height:68px; margin:0 auto 16px; border-radius:22px;
+  background:rgba(255,204,0,.14); border:1px solid rgba(255,204,0,.35);
+  color:#ffcc00; display:grid; place-items:center; font-size:2rem;
+}
+.maint-icon i { animation:mSpin 8s linear infinite; }
 @keyframes mSpin { to { transform:rotate(360deg); } }
-h1 { font-size:1.22rem; color:var(--accent); margin:16px 0 10px; }
-.msg { color:var(--muted); font-size:.88rem; line-height:2.1; margin-bottom:22px; word-break:break-word; }
-.status { display:flex; align-items:center; justify-content:center; gap:8px; font-size:.76rem; color:var(--muted);
-  background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:999px; padding:8px 16px; margin-bottom:16px; }
-.dot { width:8px; height:8px; border-radius:50%; background:var(--accent); animation:mBlink 1.2s ease-in-out infinite; }
+.maint-card h1 { font-size:1.15rem; color:#ffcc00; margin:0 0 12px; line-height:1.7; }
+.maint-msg { color:#e2e2e8; font-size:.92rem; line-height:2.1; margin:0 0 22px; word-break:break-word; }
+.maint-status {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; font-size:.76rem; color:#9d9da6;
+  background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1); border-radius:999px; padding:8px 16px;
+}
+.maint-dot { width:8px; height:8px; border-radius:50%; background:#ffcc00; animation:mBlink 1.2s ease-in-out infinite; }
 @keyframes mBlink { 0%,100% { opacity:1; } 50% { opacity:.25; } }
-.btn { display:inline-block; border:1px solid var(--border); background:transparent; color:var(--text);
-  font-family:inherit; font-size:.8rem; border-radius:10px; padding:9px 20px; cursor:pointer; transition:border-color .2s, color .2s; }
-.btn:hover { border-color:var(--accent); color:var(--accent); }
-.brand { margin-top:22px; font-size:.68rem; letter-spacing:2px; color:var(--muted); opacity:.6; }
-.brand b { color:var(--accent); }
-@media (prefers-reduced-motion: reduce) { .grid,.glow,.gear,.dot { animation:none !important; } }
+.maint-brand { margin-top:22px; font-size:.74rem; color:#8b8b90; }
+@media (prefers-reduced-motion: reduce) { .maint-icon i,.maint-dot { animation:none !important; } }
 </style></head><body>';
-    echo '<div class="scene" aria-hidden="true"><div class="grid"></div><div class="glow"></div><div class="glow glow2"></div></div>';
-    echo '<main class="card">';
-    echo '<span class="gear">⚙️</span>';
-    echo '<h1>در حال تعمیر و بروزرسانی</h1>';
-    echo '<p class="msg">' . $msgHtml . '</p>';
-    echo '<div class="status"><span class="dot"></span> این صفحه هر ۲۰ ثانیه به‌طور خودکار بررسی می‌شود</div>';
-    echo '<button class="btn" type="button" onclick="location.reload()">بررسی مجدد</button>';
-    echo '<div class="brand"><b>SSAEE</b> · انجمن علمی مهندسی برق علوم و تحقیقات</div>';
-    echo '</main>';
-    // Auto-reload: poll a lightweight public endpoint; reload the moment the site is back
+    echo '<div class="maint-bg-shell" aria-hidden="true">' . $bgBody . '</div>';
+    echo '<div class="maint-overlay" role="dialog" aria-modal="true" aria-labelledby="maintTitle">';
+    echo '  <main class="maint-card">';
+    echo '    <div class="maint-icon"><i class="bi bi-gear-wide-connected"></i></div>';
+    echo '    <h1 id="maintTitle">بروزرسانی سامانه</h1>';
+    echo '    <p class="maint-msg">' . $msgHtml . '</p>';
+    echo '    <div class="maint-status"><span class="maint-dot"></span> بررسی خودکار وضعیت هر ۲۰ ثانیه</div>';
+    echo '    <div class="maint-brand">انجمن علمی مهندسی برق علوم و تحقیقات</div>';
+    echo '  </main>';
+    echo '</div>';
     echo '<script>
 (function poll(){
   setTimeout(function(){
@@ -148,20 +170,12 @@ h1 { font-size:1.22rem; color:var(--accent); margin:16px 0 10px; }
 
 /* ---------------- gate (single entry point) ---------------- */
 
-/**
- * Call early in index.php after app_boot()/boot_session().
- * Renders the maintenance page (or refuses API calls) and exits when active.
- * Admins bypass and get a small floating warning bar injected into the SPA.
- * Never throws: if the DB is down, the site is served normally (fail-open),
- * because the site itself handles DB-down errors gracefully.
- */
 function maintenance_gate(): void
 {
     try {
         if (!maintenance_is_active()) return;
         if (maintenance_bypassed()) return;
 
-        // API request?
         if (isset($_GET['api'])) {
             if (!maintenance_api_blocked((string)$_GET['api'])) return;
             maintenance_json_refuse();
@@ -170,11 +184,10 @@ function maintenance_gate(): void
         maintenance_render_page();
     } catch (Throwable $ex) {
         error_log('[maintenance] ' . $ex->getMessage());
-        // fail-open: never brick the site because of the gate itself
     }
 }
 
-/** Small floating bar for admins viewing the site while maintenance is on. */
+/** Small floating bar for tech_admin viewing the site while maintenance is on. */
 function maintenance_admin_bar(): string
 {
     try {
@@ -182,13 +195,12 @@ function maintenance_admin_bar(): string
     } catch (Throwable $ex) {
         return '';
     }
-    $csrf = function_exists('csrf_token') ? csrf_token() : '';
     $js = '(function(){var b=document.createElement("div");'
         . 'b.style.cssText="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99999;'
-        . 'background:#1a1a1d;border:1px solid #ffa726;color:#f2f2f3;font-family:Tahoma,sans-serif;font-size:12px;'
-        . 'padding:10px 16px;border-radius:12px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.5)";'
-        . 'b.innerHTML="<span style=\\"color:#ffa726\\">●</span> حالت تعمیر فعال است (فقط شما می‌بینید) '
-        . '<a href=\\"/admin/\\" style=\\"color:#ffcc00;text-decoration:none\\">پنل</a>";'
+        . 'background:#1a1a1d;border:1px solid #ffa726;color:#f2f2f3;font-family:YekanBakh,Tahoma,sans-serif;font-size:12px;'
+        . 'padding:10px 16px;border-radius:14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.5)";'
+        . 'b.innerHTML="<span style=\\"color:#ffa726\\">●</span> حالت تعمیر فعال است (فقط ادمین فنی می‌بیند) '
+        . '<a href=\\"/admin/\\" style=\\"color:#ffcc00;text-decoration:none\\">پنل مدیریت</a>";'
         . 'document.body.appendChild(b);})();';
     return '<script>' . $js . '</script>';
 }

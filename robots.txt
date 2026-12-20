@@ -11,4 +11,4 @@ Allow: /
 Allow: /assets/
 Allow: /app.html
 
-Sitemap: https://panel.ssaee.ir/sitemap.xml
+Sitemap: https://ssaee.mhdr-shpr.ir/sitemap.xml

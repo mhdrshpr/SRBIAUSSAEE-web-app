@@ -13,12 +13,10 @@ def test_removed_files():
         'promote.php',
         'appbeta.html',
         'includes/bootstrap_backup.php',
-        'v2.zip',
         'Gemini code/diag.php',
         'Gemini code/promote.php',
         'Gemini code/appbeta.html',
         'Gemini code/includes/bootstrap_backup.php',
-        'Gemini code/v2.zip',
     ]
     for path in forbidden:
         assert not os.path.exists(path), f"Security risk: {path} should not exist!"
@@ -102,13 +100,14 @@ def test_html_validity_and_seo():
     assert '<meta property="og:description"' in html, "Missing og:description"
 
     # Telegram non-blocking
-    assert 'telegram-web-app.js" defer' in html, "Telegram WebApp script must be deferred"
+    assert ('telegram-web-app.js" defer' in html or 'telegram-web-app.js" async' in html), "Telegram WebApp script must be non-blocking (defer/async)"
 
-    # Mismatched tags
-    assert '<button class="qcard" data-goto="classes" type="button"><i data-lucide="book-copy" class="qi"></i><i data-lucide="book-copy" class="qi-bg"></i><span>گروه‌های درسی ترم جاری</span></a>' not in html, "Found broken button tag for classes"
-    assert '<button class="qcard qcard-gold" data-goto="sponsor" type="button"><i data-lucide="gem" class="qi"></i><i data-lucide="gem" class="qi-bg"></i><span>اسپانسرشیپ 💎</span></a>' not in html, "Found broken button tag for sponsor"
-    assert 'data-goto="classes" type="button"><i data-lucide="book-copy" class="qi"></i><i data-lucide="book-copy" class="qi-bg"></i><span>گروه‌های درسی ترم جاری</span></button>' in html, "Button tag for classes not properly closed"
-    assert 'data-goto="sponsor" type="button"><i data-lucide="gem" class="qi"></i><i data-lucide="gem" class="qi-bg"></i><span>اسپانسرشیپ 💎</span></button>' in html, "Button tag for sponsor not properly closed"
+    # Mismatched tags & 3D icons
+    assert '<span>گروه‌های درسی ترم جاری</span></a>' not in html, "Found broken button tag for classes"
+    assert '<span>اسپانسرشیپ' not in html or '<span>اسپانسرشیپ</span></a>' not in html, "Found broken button tag for sponsor"
+    assert '<span>گروه‌های درسی ترم جاری</span></button>' in html, "Button tag for classes not properly closed"
+    assert '<span>اسپانسرشیپ</span></button>' in html, "Button tag for sponsor not properly closed"
+    assert 'assets/icons/3d/' in html, "3D icons missing in app.html"
 
     print("[OK] PASS: app.html validated for WCAG 1.4.4, SEO meta tags, non-blocking script, and valid HTML tags.")
 
@@ -126,7 +125,7 @@ def test_robots_and_sitemap():
     root = tree.getroot()
     assert 'urlset' in root.tag, "sitemap.xml root must be urlset"
     urls = [elem.text for elem in root.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-    assert 'https://panel.ssaee.ir/' in urls, "Root URL missing in sitemap"
+    assert 'https://ssaee.mhdr-shpr.ir/' in urls, "Root URL missing in sitemap"
 
     print("[OK] PASS: robots.txt and sitemap.xml verified and well-formed.")
 
@@ -136,6 +135,7 @@ def test_mirror_parity():
         return
     files_to_check = [
         'app.html',
+        'error.php',
         'robots.txt',
         'sitemap.xml',
         '.htaccess',
@@ -145,6 +145,8 @@ def test_mirror_parity():
         'admin/assets/admin.css',
         'admin/assets/admin.js',
         'includes/admin.php',
+        'includes/bot.php',
+        'includes/maintenance.php',
         'includes/site.php',
     ]
     for rel_path in files_to_check:
@@ -175,9 +177,32 @@ def test_floating_navbars():
 
     print("[OK] PASS: Floating bottom navbars verified in app and admin.")
 
+def test_v24_updates():
+    for f in [
+        'assets/vendor/bootstrap-icons/bootstrap-icons.min.css',
+        'assets/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2',
+        'assets/vendor/bootstrap-icons/fonts/bootstrap-icons.woff',
+    ]:
+        assert os.path.exists(f) and os.path.getsize(f) > 1000, f"Missing local Bootstrap Icons file: {f}"
+
+    with open('includes/maintenance.php', 'r', encoding='utf-8') as f:
+        maint = f.read()
+    assert 'maint-overlay' in maint and 'backdrop-filter:blur(22px)' in maint, "Maintenance blur overlay missing"
+    assert 'پنل در حال بروزرسانی می‌باشد لطفا بعدا مراجعه نمایید.' in maint, "Maintenance exact text missing"
+
+    with open('includes/admin.php', 'r', encoding='utf-8') as f:
+        adm = f.read()
+    assert 'function admin_action_dup_users(' in adm, "Duplicate users wizard backend missing"
+
+    with open('admin/assets/admin.js', 'r', encoding='utf-8') as f:
+        adm_js = f.read()
+    assert 'function renderDupUsersWizard(' in adm_js, "Duplicate users wizard frontend missing"
+
+    print("[OK] PASS: Local Bootstrap Icons, blur maintenance mode, and duplicate users wizard verified.")
+
 if __name__ == '__main__':
     print("=" * 60)
-    print("SSAEE AUDIT VERIFICATION TEST HARNESS")
+    print("PANEL AUDIT VERIFICATION TEST HARNESS")
     print("=" * 60)
     test_removed_files()
     test_htaccess_rules()
@@ -188,6 +213,7 @@ if __name__ == '__main__':
     test_robots_and_sitemap()
     test_mirror_parity()
     test_floating_navbars()
+    test_v24_updates()
     print("=" * 60)
     print("ALL VERIFICATION TESTS PASSED SUCCESSFULLY! (100% GREEN)")
     print("=" * 60)

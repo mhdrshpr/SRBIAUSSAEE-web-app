@@ -5,27 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0a0a0a">
 <meta name="description" content="سامانه هوشمند و جامع انجمن علمی مهندسی برق — دسترسی به خدمات دانشجویی، استعلام گواهینامه‌ها، ثبت‌نام کارگاه‌ها و گروه‌های درسی.">
-<meta property="og:title" content="SSAEE Smart Panel | پنل هوشمند انجمن علمی مهندسی برق">
+<meta property="og:title" content="پنل هوشمند انجمن علمی مهندسی برق علوم و تحقیقات">
 <meta property="og:description" content="سامانه هوشمند و جامع انجمن علمی مهندسی برق — دسترسی به خدمات دانشجویی، استعلام گواهینامه‌ها، ثبت‌نام کارگاه‌ها و گروه‌های درسی.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
-<title>SSAEE Smart Panel</title>
+<title>پنل هوشمند انجمن علمی مهندسی برق علوم و تحقیقات</title>
 <link rel='icon' type='image/svg+xml' href='assets/favicon.svg'>
     <link rel='shortcut icon' href='assets/favicon.ico'>
-<link rel='stylesheet' href='assets/app.css?v=10'>
-<script src="https://telegram.org/js/telegram-web-app.js" defer onerror="window.__TG_LIB_OK=false"></script>
-<!-- lucide vendored locally (v0.462.0, includes brand icons); unpkg@latest dropped brand icons and was unreliable -->
-<script src="assets/vendor/lucide.min.js" onerror="window.__LUCIDE_OK=false"></script>
-<script>if(typeof lucide==="undefined"){var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/lucide@0.462.0/dist/umd/lucide.min.js";s.onload=function(){if(window.refreshIconsFn)refreshIconsFn()};document.head.appendChild(s)}</script>
+<link rel='stylesheet' href='assets/vendor/bootstrap-icons/bootstrap-icons.min.css?v=1132'>
+<link rel='stylesheet' href='assets/app.css?v=24122'>
+<script src="https://telegram.org/js/telegram-web-app.js" async onerror="window.__TG_LIB_OK=false"></script>
 
+<style id="splashCriticalCss">
+.splash{position:fixed;inset:0;z-index:300;background:#0a0a0a;color:#f5f5f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;transition:opacity .5s,visibility .5s}
+body.light .splash{background:#f4f5f7;color:#17181a}
+.splash.done{opacity:0;visibility:hidden;pointer-events:none}
+.splash-brand{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.splash-org{font-size:.94rem;font-weight:700;line-height:1.7}
+.splash-loader{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:240px}
+.splash-progress{position:relative;width:100%;height:7px;background:#181818;border:1px solid #232323;border-radius:999px;overflow:hidden}
+body.light .splash-progress{background:#eef0f3;border-color:#e2e4e8}
+.splash-progress-bar{width:22%;height:100%;background:linear-gradient(90deg,#e6b800,#ffcc00);border-radius:999px;transition:width .35s cubic-bezier(.22,1,.36,1)}
+body.light .splash-progress-bar{background:linear-gradient(90deg,#092a52,#0c3569)}
+.splash-loading-text{font-size:.82rem;color:#8a8a8a;font-weight:500}
+.splash-version{font-size:.74rem;color:#8a8a8a;opacity:.75;font-weight:600}
+</style>
 </head>
 <body>
 
 <div id="splash" class="splash">
-  <img class="splash-logo-img" width="105" height="46" style="width: 105px; max-width: 110px; height: auto; max-height: 48px; object-fit: contain; display: block; margin: 0 auto;" data-logo-dark="assets/logo.png" data-logo-light="assets/logo-black.png" src="assets/logo.png" alt="SSAEE">
-  <div class="splash-spinner"></div>
+  <div class="splash-brand">
+    <img class="splash-logo-img" width="105" height="46" style="width: 105px; max-width: 110px; height: auto; max-height: 48px; object-fit: contain; display: block; margin: 0 auto;" data-logo-dark="assets/logo.png" data-logo-light="assets/logo-black.png" src="assets/logo.png" alt="انجمن علمی مهندسی برق علوم و تحقیقات">
+    <div class="splash-org">انجمن علمی مهندسی برق علوم و تحقیقات</div>
+  </div>
+  <div class="splash-loader" id="splashLoader">
+    <div class="splash-progress"><div class="splash-progress-bar" id="splashProgressBar"></div></div>
+    <div class="splash-loading-text">در حال بارگذاری...</div>
+    <div class="splash-version" dir="ltr">v2.4.120</div>
+  </div>
   <div id="splashError" class="splash-error hidden">
-    <i data-lucide="alert-triangle"></i>
+    <i class="bi bi-exclamation-triangle-fill"></i>
     <b>خطا در بارگذاری پنل</b>
     <p id="splashErrorMsg"></p>
     <button id="splashRetry" class="btn btn-primary" type="button">تلاش مجدد</button>
@@ -33,7 +52,7 @@
 </div>
 <script>
   (function(){
-    var isLight = localStorage.getItem('ssaee_theme') === 'light';
+    var isLight = localStorage.getItem('panel_theme') === 'light';
     var splashImg = document.querySelector('.splash-logo-img');
     if (splashImg && isLight) {
       splashImg.src = splashImg.getAttribute('data-logo-light') || 'assets/logo-black.png';
@@ -44,8 +63,8 @@
 <!-- ==================== AUTH (overlay — optional) ==================== -->
 <div id="authView" class="auth-wrap hidden">
   <div class="auth-card">
-    <button id="authClose" class="icon-btn auth-close" type="button" aria-label="بستن"><i data-lucide="x"></i></button>
-    <div class="auth-logo">SSAEE</div>
+    <button id="authClose" class="icon-btn auth-close" type="button" aria-label="بستن"><i class="bi bi-x-lg"></i></button>
+    <div class="auth-logo">انجمن علمی مهندسی برق علوم و تحقیقات</div>
     <div class="auth-sub">ورود / ثبت‌نام با شماره موبایل</div>
     <p class="muted" style="text-align:center;margin-bottom:16px;font-size:.78rem">
       با ساخت حساب، پروفایل، گواهینامه‌ها و امتیازهای شما همیشه در دسترس خواهد بود
@@ -61,14 +80,14 @@
       <label>شماره موبایل<input name="phone" inputmode="tel" required placeholder="۰۹xxxxxxxxx"></label>
       <label>رمز عبور<input name="password" type="password" required></label>
       <button class="btn btn-primary" type="submit">ورود</button>
-      <button class="btn btn-tg" type="button" id="tgQuickLogin"><i data-lucide="send"></i> ورود سریع با تلگرام (اشتراک شماره با ربات)</button>
+      <button class="btn btn-tg" type="button" id="tgQuickLogin"><i class="bi bi-telegram"></i> ورود سریع با حساب تلگرام</button>
       <button class="btn-link" type="button" id="forgotBtn">فراموشی رمز عبور</button>
     </form>
 
     <form id="registerForm" class="form hidden">
       <input type="hidden" name="website" value="">
       <div class="notice-box">
-        <i data-lucide="shield-check"></i>
+        <i class="bi bi-shield-fill-check"></i>
         <span>اطلاعاتی که وارد می‌کنید (نام، کد ملی و شماره دانشجویی) <b>صرفاً برای استعلام گواهینامه‌ها و امتیازها</b> استفاده می‌شود و به‌صورت ایمن و رمزنگاری‌شده ذخیره می‌گردد.</span>
       </div>
       <div class="form-row">
@@ -89,15 +108,15 @@
 
   <header class="header">
     <button id="logoBtn" class="header-logo-btn" data-goto="home" type="button" aria-label="صفحه اصلی">
-      <img data-logo-dark="assets/logo.png" data-logo-light="assets/logo-black.png" src="assets/logo.png" alt="SSAEE" onerror="this.remove()">
+      <img data-logo-dark="assets/logo.png" data-logo-light="assets/logo-black.png" src="assets/logo.png" alt="انجمن علمی مهندسی برق علوم و تحقیقات" onerror="this.remove()">
     </button>
     <div class="header-actions">
-      <button id="themeToggle" class="icon-btn" type="button" aria-label="تغییر تم"><i data-lucide="moon"></i></button>
-      <button class="icon-btn" data-modal="modalAbout" type="button" aria-label="درباره انجمن"><i data-lucide="info"></i></button>
-      <button class="icon-btn" data-modal="modalHelp" type="button" aria-label="راهنما"><i data-lucide="circle-help"></i></button>
-      <a id="supportBtn" class="icon-btn" href="https://t.me/saee_admin" target="_blank" rel="noopener" aria-label="پشتیبانی"><i data-lucide="life-buoy"></i></a>
-      <button id="logoutBtn" class="icon-btn hidden" type="button" aria-label="خروج از حساب"><i data-lucide="log-out"></i></button>
-      <button id="authBtn" class="icon-btn auth-cta" type="button" aria-label="ورود / ثبت‌نام"><i data-lucide="log-in"></i></button>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="تغییر تم"><i class="bi bi-moon-stars-fill"></i></button>
+      <button class="icon-btn" data-modal="modalAbout" type="button" aria-label="درباره انجمن"><i class="bi bi-info-circle-fill"></i></button>
+      <button class="icon-btn" data-modal="modalHelp" type="button" aria-label="راهنما"><i class="bi bi-question-circle-fill"></i></button>
+      <a id="supportBtn" class="icon-btn" href="https://t.me/saee_admin" target="_blank" rel="noopener" aria-label="پشتیبانی"><i class="bi bi-life-preserver"></i></a>
+      <button id="logoutBtn" class="icon-btn hidden" type="button" aria-label="خروج از حساب"><i class="bi bi-box-arrow-right"></i></button>
+      <button id="authBtn" class="icon-btn auth-cta" type="button" aria-label="ورود / ثبت‌نام"><i class="bi bi-box-arrow-in-left"></i></button>
     </div>
   </header>
 
@@ -115,29 +134,30 @@
       <div id="bannersDots" class="banners-dots hidden"></div>
 
       <div class="quick-grid">
-        <button class="qcard" data-goto="members" type="button"><i data-lucide="id-card" class="qi"></i><i data-lucide="id-card" class="qi-bg"></i><span>عضویت در انجمن</span></button>
-        <button class="qcard" data-goto="workshops" type="button"><i data-lucide="bot" class="qi"></i><i data-lucide="bot" class="qi-bg"></i><span>کارگاه‌ها و دوره‌ها</span></button>
-        <button class="qcard" data-goto="classes" type="button"><i data-lucide="book-copy" class="qi"></i><i data-lucide="book-copy" class="qi-bg"></i><span>گروه‌های درسی ترم جاری</span></button>
-        <button class="qcard" data-goto="certificates" type="button"><i data-lucide="award" class="qi"></i><i data-lucide="award" class="qi-bg"></i><span>استعلام گواهینامه</span></button>
-        <button class="qcard" data-modal="modalActivities" type="button"><i data-lucide="activity" class="qi"></i><i data-lucide="activity" class="qi-bg"></i><span>گزارش فعالیت‌ها</span></button>
-        <button class="qcard" data-modal="modalMemberStats" type="button"><i data-lucide="bar-chart-3" class="qi"></i><i data-lucide="bar-chart-3" class="qi-bg"></i><span>آمار اعضا</span></button>
-        <button class="qcard" data-goto="collab" type="button"><i data-lucide="handshake" class="qi"></i><i data-lucide="handshake" class="qi-bg"></i><span>همکاری با ما</span></button>
-        <button class="qcard" data-goto="contact" type="button"><i data-lucide="message-circle" class="qi"></i><i data-lucide="message-circle" class="qi-bg"></i><span>انتقادات و پیشنهادات</span></button>
-        <button class="qcard" data-goto="profile" type="button"><i data-lucide="user" class="qi"></i><i data-lucide="user" class="qi-bg"></i><span>پروفایل من</span></button>
-        <button class="qcard qcard-gold" data-goto="sponsor" type="button"><i data-lucide="gem" class="qi"></i><i data-lucide="gem" class="qi-bg"></i><span>اسپانسرشیپ 💎</span></button>
+        <button class="qcard" data-goto="members" type="button"><span class="qi-3d-wrap"><img src="assets/icons/3d/shield.png" alt="" class="qi-3d" loading="lazy" onerror="this.parentElement.classList.add('is-fallback')"><i class="bi bi-person-vcard-fill qi-fallback"></i></span><img src="assets/icons/3d/shield.png" alt="" class="qi-3d-bg" aria-hidden="true" loading="lazy" onerror="this.remove()"><span>عضویت در انجمن</span></button>
+        <button class="qcard" data-goto="workshops" type="button"><span class="qi-3d-wrap"><img src="assets/icons/3d/computer.png" alt="" class="qi-3d" loading="lazy" onerror="this.parentElement.classList.add('is-fallback')"><i class="bi bi-robot qi-fallback"></i></span><img src="assets/icons/3d/computer.png" alt="" class="qi-3d-bg" aria-hidden="true" loading="lazy" onerror="this.remove()"><span>کارگاه‌ها و دوره‌ها</span></button>
+        <button class="qcard" data-goto="classes" type="button"><span class="qi-3d-wrap"><img src="assets/icons/3d/notebook.png" alt="" class="qi-3d" loading="lazy" onerror="this.parentElement.classList.add('is-fallback')"><i class="bi bi-journals qi-fallback"></i></span><img src="assets/icons/3d/notebook.png" alt="" class="qi-3d-bg" aria-hidden="true" loading="lazy" onerror="this.remove()"><span>گروه‌های درسی ترم جاری</span></button>
+        <button class="qcard" data-goto="certificates" type="button"><span class="qi-3d-wrap"><img src="assets/icons/3d/medal.png" alt="" class="qi-3d" loading="lazy" onerror="this.parentElement.classList.add('is-fallback')"><i class="bi bi-award-fill qi-fallback"></i></span><img src="assets/icons/3d/medal.png" alt="" class="qi-3d-bg" aria-hidden="true" loading="lazy" onerror="this.remove()"><span>استعلام گواهینامه</span></button>
+        <button class="qcard" data-modal="modalActivities" type="button"><span class="qi-3d-wrap"><img src="assets/icons/3d/rocket.png" alt="" class="qi-3d" loading="lazy" onerror="this.parentElement.classList.add('is-fallback')"><i class="bi bi-rocket-takeoff-fill qi-fallback"></i></span><img src="assets/icons/3d/rocket.png" alt="" class="qi-3d-bg" aria-hidden="true" loading="lazy" onerror="this.remove()"><span>گزارش فعالیت‌ها</span></button>
+        <button class="qcard" data-modal="modalMemberStats" type="button"><span class="qi-3d-wrap"><img src="assets/icons/3d/chart.png" alt="" class="qi-3d" loading="lazy" onerror="this.parentElement.classList.add('is-fallback')"><i class="bi bi-bar-chart-fill qi-fallback"></i></span><img src="assets/icons/3d/chart.png" alt="" class="qi-3d-bg" aria-hidden="true" loading="lazy" onerror="this.remove()"><span>آمار اعضا</span></button>
+        <button class="qcard" data-goto="collab" type="button"><span class="qi-3d-wrap"><img src="assets/icons/3d/puzzle.png" alt="" class="qi-3d" loading="lazy" onerror="this.parentElement.classList.add('is-fallback')"><i class="bi bi-people-fill qi-fallback"></i></span><img src="assets/icons/3d/puzzle.png" alt="" class="qi-3d-bg" aria-hidden="true" loading="lazy" onerror="this.remove()"><span>همکاری با ما</span></button>
+        <button class="qcard" data-goto="contact" type="button"><span class="qi-3d-wrap"><img src="assets/icons/3d/chat.png" alt="" class="qi-3d" loading="lazy" onerror="this.parentElement.classList.add('is-fallback')"><i class="bi bi-chat-dots-fill qi-fallback"></i></span><img src="assets/icons/3d/chat.png" alt="" class="qi-3d-bg" aria-hidden="true" loading="lazy" onerror="this.remove()"><span>انتقادات و پیشنهادات</span></button>
+        <button class="qcard" data-goto="profile" type="button"><span class="qi-3d-wrap"><img src="assets/icons/3d/boy.png" alt="" class="qi-3d" loading="lazy" onerror="this.parentElement.classList.add('is-fallback')"><i class="bi bi-person-fill qi-fallback"></i></span><img src="assets/icons/3d/boy.png" alt="" class="qi-3d-bg" aria-hidden="true" loading="lazy" onerror="this.remove()"><span>پروفایل من</span></button>
+        <button class="qcard qcard-gold" data-goto="sponsor" type="button"><span class="qi-3d-wrap"><img src="assets/icons/3d/trophy.png" alt="" class="qi-3d" loading="lazy" onerror="this.parentElement.classList.add('is-fallback')"><i class="bi bi-gem qi-fallback"></i></span><img src="assets/icons/3d/trophy.png" alt="" class="qi-3d-bg" aria-hidden="true" loading="lazy" onerror="this.remove()"><span>اسپانسرشیپ</span></button>
       </div>
+      <div class="site-version-footer">انجمن علمی مهندسی برق علوم و تحقیقات · <span dir="ltr">v2.4.120</span></div>
     </section>
 
     <section class="view" id="view-members">
-      <h2 class="view-title"><i data-lucide="id-card"></i> عضویت در انجمن</h2>
+      <h2 class="view-title"><i class="bi bi-person-vcard-fill"></i> عضویت در انجمن</h2>
 
       <div id="memberStatus" class="status-box neutral">
-        <i data-lucide="loader-circle"></i>
+        <i class="bi bi-arrow-repeat bi-spin"></i>
         <span>در حال بررسی وضعیت عضویت…</span>
       </div>
 
       <div class="card" id="joinCard">
-        <h3><i data-lucide="user-plus"></i> درخواست عضویت</h3>
+        <h3><i class="bi bi-person-plus-fill"></i> درخواست عضویت</h3>
         <form id="memberReqForm" class="form" data-prefill="1">
           <input type="hidden" name="website" value="">
           <label>نام و نام خانوادگی<input name="Name" data-pf="full_name" data-name="fa" required minlength="3"></label>
@@ -152,15 +172,15 @@
     </section>
 
     <section class="view" id="view-workshops">
-      <h2 class="view-title"><i data-lucide="bot"></i> کارگاه‌ها و دوره‌ها</h2>
+      <h2 class="view-title"><i class="bi bi-robot"></i> کارگاه‌ها و دوره‌ها</h2>
       <div id="wsCards" class="ws-list"></div>
-    <button class="btn btn-outline" data-goto="classes" type="button" style="width:100%;margin-bottom:14px"><i data-lucide="book-copy"></i> گروه‌های درسی ترم جاری</button>
+    <button class="btn btn-outline" data-goto="classes" type="button" style="width:100%;margin-bottom:14px"><i class="bi bi-journals"></i> گروه‌های درسی ترم جاری</button>
 
       <div class="card collab-acc">
         <button class="collab-acc-head" type="button" data-acc="acc-ws">
-          <i data-lucide="graduation-cap"></i>
+          <i class="bi bi-mortarboard-fill"></i>
           <span>درخواست برگزاری کارگاه</span>
-          <i data-lucide="chevron-down" class="acc-chev"></i>
+          <i class="bi bi-chevron-down acc-chev"></i>
         </button>
         <div class="collab-acc-body" id="acc-ws">
           <form id="workshopReqForm" data-prefill="1" class="form">
@@ -177,9 +197,9 @@
 
       <div class="card collab-acc">
         <button class="collab-acc-head" type="button" data-acc="acc-cls">
-          <i data-lucide="book-open"></i>
+          <i class="bi bi-book-fill"></i>
           <span>درخواست برگزاری کلاس حل تمرین</span>
-          <i data-lucide="chevron-down" class="acc-chev"></i>
+          <i class="bi bi-chevron-down acc-chev"></i>
         </button>
         <div class="collab-acc-body" id="acc-cls">
           <form id="classReqForm" data-prefill="1" class="form">
@@ -198,15 +218,15 @@
     <section class="view" id="view-certificates">
       <div class="cls-page-head">
         <div>
-          <h1 class="cls-page-title"><i data-lucide="award"></i> استعلام گواهینامه</h1>
+          <h1 class="cls-page-title"><i class="bi bi-award-fill"></i> استعلام گواهینامه</h1>
           <p class="cls-page-sub">اعتبار گواهینامه‌های صادره انجمن را با کد آن‌ها استعلام کنید</p>
         </div>
       </div>
 
       <div class="card">
-        <h3><i data-lucide="search"></i> استعلام با کد گواهینامه
+        <h3><i class="bi bi-search"></i> استعلام با کد گواهینامه
           <span class="has-tip cert-help-wrap">
-            <button class="icon-btn cert-help-tip" data-modal="modalCertHelp" type="button" aria-label="راهنمای جست‌وجوی گواهی‌نامه"><i data-lucide="circle-help"></i></button>
+            <button class="icon-btn cert-help-tip" data-modal="modalCertHelp" type="button" aria-label="راهنمای جست‌وجوی گواهی‌نامه"><i class="bi bi-question-circle-fill"></i></button>
             <span class="tip">راهنمای جست‌وجو: کد کامل با خط‌تیره، کد کامل بدون خط‌تیره، یا فقط سریال. برای دیدن تصویر نمونه کلیک کنید.</span>
           </span>
         </h3>
@@ -218,18 +238,18 @@
       </div>
 
       <div class="card">
-        <h3><i data-lucide="folder-check"></i> گواهینامه‌های من</h3>
+        <h3><i class="bi bi-folder-check"></i> گواهینامه‌های من</h3>
         <p class="muted">گواهینامه‌های ثبت‌شده برای پروفایل شما — برای نمایش، دکمه زیر را بزنید.</p>
-        <button id="myCertsBtn" class="btn btn-outline" type="button"><i data-lucide="eye"></i> نمایش گواهینامه‌های من</button>
+        <button id="myCertsBtn" class="btn btn-outline" type="button"><i class="bi bi-eye-fill"></i> نمایش گواهینامه‌های من</button>
         <div id="myCertsList" class="cert-list hidden"></div>
       </div>
     </section>
 
     <section class="view" id="view-myworkshops">
       <div class="cls-page-head">
-        <button class="icon-btn" data-goto="profile" type="button" aria-label="بازگشت"><i data-lucide="arrow-right"></i></button>
+        <button class="icon-btn" data-goto="profile" type="button" aria-label="بازگشت"><i class="bi bi-arrow-right-circle-fill"></i></button>
         <div>
-          <h1 class="cls-page-title"><i data-lucide="bot"></i> کارگاه‌های من</h1>
+          <h1 class="cls-page-title"><i class="bi bi-robot"></i> کارگاه‌های من</h1>
           <p class="cls-page-sub">لیست کامل ثبت‌نام‌های شما در کارگاه‌ها</p>
         </div>
       </div>
@@ -237,41 +257,42 @@
     </section>
 
     <section class="view" id="view-profile">
-      <h2 class="view-title"><i data-lucide="user"></i> پروفایل من</h2>
+      <h2 class="view-title"><i class="bi bi-person-fill"></i> پروفایل من</h2>
       <div id="profileBox" class="card"></div>
 
       <div id="tgConnectCard" class="card tg-connect hidden">
-        <h3><i data-lucide="send"></i> اتصال با تلگرام</h3>
+        <h3><i class="bi bi-send-fill"></i> اتصال با تلگرام</h3>
         <p class="muted">با اتصال حساب، این مزایا فعال می‌شود:</p>
         <ul class="benefits">
-          <li><i data-lucide="megaphone"></i> دریافت اطلاعیه‌های اعضا</li>
-          <li><i data-lucide="award"></i> اطلاعیه صدور گواهینامه برای شما</li>
-          <li><i data-lucide="rocket"></i> اطلاعیه آغاز ثبت‌نام کارگاه جدید</li>
-          <li><i data-lucide="link"></i> ارسال خودکار لینک کارگاه بعد از ثبت‌نام</li>
+          <li><i class="bi bi-megaphone-fill"></i> دریافت اطلاعیه‌های اعضا</li>
+          <li><i class="bi bi-award-fill"></i> اطلاعیه صدور گواهینامه برای شما</li>
+          <li><i class="bi bi-rocket-takeoff-fill"></i> اطلاعیه آغاز ثبت‌نام کارگاه جدید</li>
+          <li><i class="bi bi-link-45deg"></i> ارسال خودکار لینک کارگاه بعد از ثبت‌نام</li>
         </ul>
         <button id="tgConnectBtn" class="btn btn-primary" type="button">اتصال حساب با تلگرام</button>
       </div>
 
       <div class="card">
-        <h3><i data-lucide="bot"></i> کارگاه‌های من</h3>
+        <h3><i class="bi bi-robot"></i> کارگاه‌های من</h3>
         <div id="myWorkshops" class="mini-list"><p class="muted">—</p></div>
       </div>
       <div class="card">
-        <h3><i data-lucide="award"></i> گواهینامه‌های من</h3>
+        <h3><i class="bi bi-award-fill"></i> گواهینامه‌های من</h3>
         <div id="myCertsMini" class="mini-list"><p class="muted">—</p></div>
       </div>
 
       <div class="card danger-zone hidden" id="privacyCard">
-        <h3><i data-lucide="shield-alert"></i> حریم خصوصی و حذف حساب</h3>
+        <h3><i class="bi bi-shield-fill-exclamation"></i> حریم خصوصی و حذف حساب</h3>
         <p class="muted" style="font-size:.78rem;line-height:1.9">می‌توانید حساب کاربری خود را از وب‌سایت حذف کنید. <b>گواهینامه‌ها، سوابق ثبت‌نام و اطلاعات عضویت شما حذف نمی‌شوند.</b></p>
         <button id="accountDeleteBtn" class="btn btn-danger-outline" type="button">
-          <i data-lucide="trash-2"></i> درخواست حذف حساب کاربری سایت
+          <i class="bi bi-trash3-fill"></i> درخواست حذف حساب کاربری سایت
         </button>
       </div>
+      <div class="site-version-footer">نسخه سامانه: <span dir="ltr">v2.4.120</span></div>
     </section>
 
     <section class="view" id="view-contact">
-      <h2 class="view-title"><i data-lucide="message-circle"></i> انتقادات و پیشنهادات</h2>
+      <h2 class="view-title"><i class="bi bi-chat-dots-fill"></i> انتقادات و پیشنهادات</h2>
       <div class="card">
         <form id="feedbackForm" data-prefill="1" class="form">
           <input type="hidden" name="website" value="">
@@ -283,14 +304,14 @@
         </form>
       </div>
       <div class="card social-card">
-        <h3><i data-lucide="at-sign"></i> راه‌های ارتباطی</h3>
-        <a class="social-row" href="https://t.me/saee_admin" target="_blank" rel="noopener"><i data-lucide="send"></i> پشتیبانی تلگرام</a>
-        <a class="social-row" href="https://ble.ir/mhdr_shpr" target="_blank" rel="noopener"><i data-lucide="message-square"></i> بله (Ble)</a>
+        <h3><i class="bi bi-at"></i> راه‌های ارتباطی</h3>
+        <a class="social-row" href="https://t.me/saee_admin" target="_blank" rel="noopener"><i class="bi bi-send-fill"></i> پشتیبانی تلگرام</a>
+        <a class="social-row" href="https://ble.ir/mhdr_shpr" target="_blank" rel="noopener"><i class="bi bi-chat-right-text-fill"></i> بله (Ble)</a>
       </div>
     </section>
 
     <section class="view" id="view-collab">
-    <h2 class="view-title"><i data-lucide="handshake"></i> همکاری با ما</h2>
+    <h2 class="view-title"><i class="bi bi-people-fill"></i> همکاری با ما</h2>
 
     <div class="collab-tabs">
       <button class="tab-btn active" data-tab="tab-assoc" type="button">انجمن‌ها</button>
@@ -300,7 +321,7 @@
 
     <div class="tab-pane active" id="tab-assoc">
       <div class="card">
-        <h3><i data-lucide="building-2"></i> درخواست همکاری انجمن علمی</h3>
+        <h3><i class="bi bi-buildings-fill"></i> درخواست همکاری انجمن علمی</h3>
         <form id="assocForm" data-prefill="1" class="form">
           <input type="hidden" name="website" value="">
           <input type="hidden" name="type" value="association">
@@ -316,7 +337,7 @@
 
     <div class="tab-pane" id="tab-teachers">
       <div class="card">
-        <h3><i data-lucide="person-standing"></i> همکاری اساتید محترم</h3>
+        <h3><i class="bi bi-person-workspace"></i> همکاری اساتید محترم</h3>
         <form id="teacherForm" data-prefill="1" class="form">
           <input type="hidden" name="website" value="">
           <input type="hidden" name="type" value="teacher">
@@ -332,7 +353,7 @@
 
     <div class="tab-pane" id="tab-companies">
       <div class="card">
-        <h3><i data-lucide="briefcase"></i> همکاری شرکت‌ها</h3>
+        <h3><i class="bi bi-briefcase-fill"></i> همکاری شرکت‌ها</h3>
         <form id="companyForm" data-prefill="1" class="form">
           <input type="hidden" name="website" value="">
           <input type="hidden" name="type" value="company">
@@ -347,20 +368,20 @@
 
     <section class="view" id="view-classes">
       <div class="cls-page-head">
-        <button class="icon-btn" data-goto="home" type="button" aria-label="بازگشت"><i data-lucide="arrow-right"></i></button>
+        <button class="icon-btn" data-goto="home" type="button" aria-label="بازگشت"><i class="bi bi-arrow-right-circle-fill"></i></button>
         <div>
-          <h1 class="cls-page-title"><i data-lucide="book-copy"></i> گروه‌های درسی ترم جاری</h1>
+          <h1 class="cls-page-title"><i class="bi bi-journals"></i> گروه‌های درسی ترم جاری</h1>
           <p class="cls-page-sub">لینک گروه‌های تلگرامی درس‌ها — درس یا استاد خود را جستجو کنید</p>
         </div>
       </div>
 
       <div class="cls-notice-card" style="background:rgba(255,193,7,0.1);border:1px solid rgba(255,193,7,0.35);border-radius:12px;padding:12px 16px;margin:12px 0 16px;display:flex;align-items:flex-start;gap:10px;color:var(--text);font-size:0.83rem;line-height:1.8;">
-        <i data-lucide="info" style="color:#ffc107;flex-shrink:0;width:18px;height:18px;margin-top:2px;"></i>
+        <i class="bi bi-info-circle-fill" style="color:#ffc107;flex-shrink:0;width:18px;height:18px;margin-top:2px;"></i>
         <span>ثبت لینک گروه‌های درسی در ترم، خارج از مسئولیت‌های انجمن علمی می‌باشد و تنها در صورتی که لینک گروه‌ها در پنل قرار می‌گیرد که گروه آموزشی دانشکده، درخواست آن را به انجمن بدهد.</span>
       </div>
 
       <div class="search-box cls-search">
-        <i data-lucide="search"></i>
+        <i class="bi bi-search"></i>
         <input type="search" id="classSearch" placeholder="جستجوی نام درس یا استاد…" autocomplete="off">
       </div>
 
@@ -369,16 +390,16 @@
       </div>
 
       <div id="noResult" class="card hidden" style="text-align:center;padding:34px">
-        <i data-lucide="search-x" style="width:38px;height:38px;color:var(--accent)"></i>
+        <i class="bi bi-x-octagon-fill" style="width:38px;height:38px;color:var(--accent)"></i>
         <p class="muted" style="margin-top:10px">کلاسی با این مشخصات یافت نشد</p>
       </div>
     </section>
 
     <section class="view" id="view-sponsor">
       <div class="cls-page-head">
-        <button class="icon-btn" data-goto="home" type="button" aria-label="بازگشت"><i data-lucide="arrow-right"></i></button>
+        <button class="icon-btn" data-goto="home" type="button" aria-label="بازگشت"><i class="bi bi-arrow-right-circle-fill"></i></button>
         <div>
-          <h1 class="cls-page-title"><i data-lucide="gem"></i> پیشنهاد اسپانسرشیپ</h1>
+          <h1 class="cls-page-title"><i class="bi bi-gem"></i> پیشنهاد اسپانسرشیپ</h1>
           <p class="cls-page-sub">فرم زیر را تکمیل کنید؛ کارشناسان انجمن با شما تماس می‌گیرند</p>
         </div>
       </div>
@@ -417,11 +438,11 @@
   </main>
 
   <nav class="tabbar">
-    <button class="tab active" data-goto="home" type="button"><i data-lucide="house"></i><span>خانه</span></button>
-    <button class="tab" data-goto="members" type="button"><i data-lucide="id-card"></i><span>عضویت</span></button>
-    <button class="tab" data-goto="workshops" type="button"><i data-lucide="bot"></i><span>کارگاه</span></button>
-    <button class="tab" data-goto="certificates" type="button"><i data-lucide="award"></i><span>گواهی</span></button>
-    <button class="tab" data-goto="profile" type="button"><i data-lucide="user"></i><span>پروفایل</span></button>
+    <button class="tab active" data-goto="home" type="button"><i class="bi bi-house-door-fill"></i><span>خانه</span></button>
+    <button class="tab" data-goto="members" type="button"><i class="bi bi-person-vcard-fill"></i><span>عضویت</span></button>
+    <button class="tab" data-goto="workshops" type="button"><i class="bi bi-robot"></i><span>کارگاه</span></button>
+    <button class="tab" data-goto="certificates" type="button"><i class="bi bi-award-fill"></i><span>گواهی</span></button>
+    <button class="tab" data-goto="profile" type="button"><i class="bi bi-person-fill"></i><span>پروفایل</span></button>
   </nav>
 </div>
 
@@ -429,8 +450,8 @@
 <div class="modal-bg" id="modalWorkshop">
   <div class="modal">
     <div class="modal-head">
-      <h3><i data-lucide="bot"></i> ثبت‌نام کارگاه</h3>
-      <button class="icon-btn" data-close type="button"><i data-lucide="x"></i></button>
+      <h3><i class="bi bi-robot"></i> ثبت‌نام کارگاه</h3>
+      <button class="icon-btn" data-close type="button"><i class="bi bi-x-lg"></i></button>
     </div>
     <p id="wsModalTitle" style="margin-bottom:12px;font-size:1.05rem;font-weight:800;color:var(--accent);text-align:center;line-height:1.8"></p>
     <form id="workshopRegForm" data-prefill="1" class="form">
@@ -454,8 +475,8 @@
 <div class="modal-bg" id="modalActivities">
   <div class="modal modal-lg">
     <div class="modal-head">
-      <h3><i data-lucide="activity"></i> گزارش فعالیت‌های انجام شده</h3>
-      <button class="icon-btn" data-close type="button"><i data-lucide="x"></i></button>
+      <h3><i class="bi bi-activity"></i> گزارش فعالیت‌های انجام شده</h3>
+      <button class="icon-btn" data-close type="button"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="stats-row" id="activitiesStats"></div>
     <div id="activitiesList" class="act-list"><div class="loading">در حال بارگذاری…</div></div>
@@ -465,8 +486,8 @@
 <div class="modal-bg" id="modalMemberStats">
   <div class="modal">
     <div class="modal-head">
-      <h3><i data-lucide="users"></i> آمار اعضا</h3>
-      <button class="icon-btn" data-close type="button"><i data-lucide="x"></i></button>
+      <h3><i class="bi bi-people-fill"></i> آمار اعضا</h3>
+      <button class="icon-btn" data-close type="button"><i class="bi bi-x-lg"></i></button>
     </div>
     <div id="memberStatsBox" class="stats-row"><div class="loading">در حال بارگذاری…</div></div>
   </div>
@@ -475,8 +496,8 @@
 <div class="modal-bg" id="modalCertHelp">
   <div class="modal">
     <div class="modal-head">
-      <h3><i data-lucide="search"></i> جست‌وجوی گواهی‌نامه</h3>
-      <button class="icon-btn" data-close type="button"><i data-lucide="x"></i></button>
+      <h3><i class="bi bi-search"></i> جست‌وجوی گواهی‌نامه</h3>
+      <button class="icon-btn" data-close type="button"><i class="bi bi-x-lg"></i></button>
     </div>
     <p class="muted" style="font-size:.82rem;line-height:2;margin-bottom:10px">
       شمارهٔ گواهی‌نامه‌ها از الگوی <b dir="ltr">YYYYMM-xxxxx</b> پیروی می‌کند (سال و ماهِ صدور + شمارهٔ سریال). برای استعلام، وارد کردن هر یک از سه حالت زیر کافی است:
@@ -490,7 +511,7 @@
       <img src="assets/cert-example.png" alt="نمونهٔ سه حالت جست‌وجو در کد گواهی‌نامه" loading="lazy">
     </div>
     <p class="muted" style="font-size:.78rem;line-height:2;margin-top:12px">
-      <i data-lucide="history"></i> تعداد حروف یا اعداد سریال گواهی ممکن است 4،5 یا 6 رقمی باشد. اگر چند گواهی با یک سریال پیدا شود، فهرست آن‌ها نمایش داده می‌شود تا دقیق‌تر انتخاب کنید.
+      <i class="bi bi-clock-history"></i> تعداد حروف یا اعداد سریال گواهی ممکن است 4،5 یا 6 رقمی باشد. اگر چند گواهی با یک سریال پیدا شود، فهرست آن‌ها نمایش داده می‌شود تا دقیق‌تر انتخاب کنید.
     </p>
   </div>
 </div>
@@ -498,15 +519,15 @@
 <div class="modal-bg" id="modalTgConnect">
   <div class="modal">
     <div class="modal-head">
-      <h3><i data-lucide="send"></i> اتصال با تلگرام</h3>
-      <button class="icon-btn" data-close type="button"><i data-lucide="x"></i></button>
+      <h3><i class="bi bi-send-fill"></i> اتصال با تلگرام</h3>
+      <button class="icon-btn" data-close type="button"><i class="bi bi-x-lg"></i></button>
     </div>
     <p class="muted" style="margin-bottom:10px">با اتصال حساب، این مزایا فعال می‌شود:</p>
     <ul class="benefits card-like">
-      <li><i data-lucide="megaphone"></i> دریافت اطلاعیه‌های اعضا</li>
-      <li><i data-lucide="award"></i> اطلاعیه صدور گواهینامه برای شما</li>
-      <li><i data-lucide="rocket"></i> اطلاعیه آغاز ثبت‌نام کارگاه جدید</li>
-      <li><i data-lucide="link"></i> ارسال خودکار لینک کارگاه بعد از ثبت‌نام</li>
+      <li><i class="bi bi-megaphone-fill"></i> دریافت اطلاعیه‌های اعضا</li>
+      <li><i class="bi bi-award-fill"></i> اطلاعیه صدور گواهینامه برای شما</li>
+      <li><i class="bi bi-rocket-takeoff-fill"></i> اطلاعیه آغاز ثبت‌نام کارگاه جدید</li>
+      <li><i class="bi bi-link-45deg"></i> ارسال خودکار لینک کارگاه بعد از ثبت‌نام</li>
     </ul>
     <div id="tgConnectSteps"></div>
   </div>
@@ -515,8 +536,8 @@
 <div class="modal-bg" id="modalProfileEdit">
   <div class="modal">
     <div class="modal-head">
-      <h3><i data-lucide="user-pen"></i> ویرایش پروفایل</h3>
-      <button class="icon-btn" data-close type="button"><i data-lucide="x"></i></button>
+      <h3><i class="bi bi-person-fill-gear"></i> ویرایش پروفایل</h3>
+      <button class="icon-btn" data-close type="button"><i class="bi bi-x-lg"></i></button>
     </div>
     <form id="profileEditForm" class="form">
       <div class="form-row">
@@ -534,8 +555,8 @@
 <div class="modal-bg" id="modalForgot">
   <div class="modal">
     <div class="modal-head">
-      <h3><i data-lucide="key-round"></i> بازیابی رمز عبور</h3>
-      <button class="icon-btn" data-close type="button"><i data-lucide="x"></i></button>
+      <h3><i class="bi bi-key-fill"></i> بازیابی رمز عبور</h3>
+      <button class="icon-btn" data-close type="button"><i class="bi bi-x-lg"></i></button>
     </div>
     <p class="muted" style="margin-bottom:10px">لینک بازیابی از طریق ربات تلگرام برای شما ارسال می‌شود (حساب باید به تلگرام متصل باشد).</p>
     <form id="forgotForm" class="form">
@@ -554,45 +575,45 @@
 <div class="modal-bg" id="modalTgWait">
   <div class="modal" style="max-width:380px">
     <div class="modal-head">
-      <h3><i data-lucide="send"></i> ورود سریع با تلگرام</h3>
+      <h3><i class="bi bi-send-fill"></i> ورود سریع با تلگرام</h3>
     </div>
-    <p class="muted" style="line-height:2;margin-bottom:6px">در ربات تلگرام، دکمهٔ «📱 ارسال شماره تلفن و ورود به سایت» را بزنید تا ورود شما بر اساس شماره تماس تأیید شود.</p>
+    <p class="muted" style="line-height:2;margin-bottom:6px">در ربات تلگرام روی Start بزنید. در صورتی که قبلاً شماره خود را ثبت کرده باشید، ورود بلافاصله انجام می‌شود.</p>
     <div class="tg-wl-count" id="tgWlCount" dir="ltr">60</div>
     <p class="tg-wl-msg muted" id="tgWlMsg">در انتظار پاسخ از تلگرام…</p>
-    <button class="btn btn-outline" style="width:100%;margin-top:12px" type="button" id="tgWlCancel"><i data-lucide="x"></i> لغو</button>
+    <button class="btn btn-outline" style="width:100%;margin-top:12px" type="button" id="tgWlCancel"><i class="bi bi-x-lg"></i> لغو</button>
   </div>
 </div>
 
 <div class="modal-bg" id="modalAbout">
   <div class="modal">
     <div class="modal-head">
-      <h3><i data-lucide="info"></i> درباره انجمن</h3>
-      <button class="icon-btn" data-close type="button"><i data-lucide="x"></i></button>
+      <h3><i class="bi bi-info-circle-fill"></i> درباره انجمن</h3>
+      <button class="icon-btn" data-close type="button"><i class="bi bi-x-lg"></i></button>
     </div>
 
     <div class="about-block">
-      <p class="about-text">انجمن علمی مهندسی برق علوم و تحقیقات (SSAEE) با هدف ارتقای سطح علمی، برگزاری کارگاه‌ها و دوره‌های تخصصی، و ایجاد پل ارتباطی میان دانشجویان، اساتید و صنعت فعالیت می‌کند.</p>
+      <p class="about-text">انجمن علمی مهندسی برق علوم و تحقیقات با هدف ارتقای سطح علمی، برگزاری کارگاه‌ها و دوره‌های تخصصی، و ایجاد پل ارتباطی میان دانشجویان، اساتید و صنعت فعالیت می‌کند.</p>
     </div>
 
-    <h4 class="about-sub"><i data-lucide="share-2"></i> شبکه‌های اجتماعی انجمن</h4>
+    <h4 class="about-sub"><i class="bi bi-share-fill"></i> شبکه‌های اجتماعی انجمن</h4>
     <div class="about-social">
-      <a class="social-row" href="https://t.me/srbiausaee" target="_blank" rel="noopener"><i data-lucide="send"></i> تلگرام</a>
-      <a class="social-row" href="https://ble.ir/mhdr_shpr" target="_blank" rel="noopener"><i data-lucide="message-square"></i> بله (Ble)</a>
-      <a class="social-row" href="https://instagram.com/srbiaussaee" target="_blank" rel="noopener"><i data-lucide="instagram"></i> اینستاگرام</a>
-      <a class="social-row" href="https://linkedin.com/company/srbiausaee" target="_blank" rel="noopener"><i data-lucide="linkedin"></i> لینکدین</a>
+      <a class="social-row" href="https://t.me/srbiausaee" target="_blank" rel="noopener"><i class="bi bi-send-fill"></i> تلگرام</a>
+      <a class="social-row" href="https://ble.ir/mhdr_shpr" target="_blank" rel="noopener"><i class="bi bi-chat-right-text-fill"></i> بله (Ble)</a>
+      <a class="social-row" href="https://instagram.com/srbiaussaee" target="_blank" rel="noopener"><i class="bi bi-instagram"></i> اینستاگرام</a>
+      <a class="social-row" href="https://linkedin.com/company/srbiausaee" target="_blank" rel="noopener"><i class="bi bi-linkedin"></i> لینکدین</a>
     </div>
 
-    <h4 class="about-sub"><i data-lucide="users-round"></i> اعضای هیئت مدیره</h4>
-    <button class="btn btn-outline" style="width:100%" type="button" data-modal="modalBoard"><i data-lucide="presentation"></i> مشاهده اعضای هیئت مدیره</button>
-    <div class="dev-credit">Developed By <b>MAHDYAR SHAHPARI</b></div>
+    <h4 class="about-sub"><i class="bi bi-people-fill"></i> اعضای هیئت مدیره</h4>
+    <button class="btn btn-outline" style="width:100%" type="button" data-modal="modalBoard"><i class="bi bi-easel2-fill"></i> مشاهده اعضای هیئت مدیره</button>
+    <div class="dev-credit">Developed By <b>MAHDYAR SHAHPARI</b> · <span class="app-ver-pill" dir="ltr">v2.4.120</span></div>
   </div>
 </div>
 
 <div class="modal-bg" id="modalBoard">
   <div class="modal modal-lg">
     <div class="modal-head">
-      <h3><i data-lucide="users-round"></i> هیئت مدیره انجمن</h3>
-      <button class="icon-btn" data-close type="button"><i data-lucide="x"></i></button>
+      <h3><i class="bi bi-people-fill"></i> هیئت مدیره انجمن</h3>
+      <button class="icon-btn" data-close type="button"><i class="bi bi-x-lg"></i></button>
     </div>
 
     <div id="boardTerms" class="board-terms"></div>
@@ -610,16 +631,16 @@
 <div class="modal-bg" id="modalAcctDelete">
   <div class="modal">
     <div class="modal-head">
-      <h3><i data-lucide="shield-alert"></i> حذف حساب کاربری سایت</h3>
-      <button class="icon-btn" data-close type="button"><i data-lucide="x"></i></button>
+      <h3><i class="bi bi-shield-fill-exclamation"></i> حذف حساب کاربری سایت</h3>
+      <button class="icon-btn" data-close type="button"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="del-info">
-      <div class="del-row ok"><i data-lucide="check"></i> حذف خواهد شد: حساب کاربری وب‌سایت و نشست‌های ورود شما</div>
-      <div class="del-row keep"><i data-lucide="shield"></i> محفوظ می‌ماند: گواهینامه‌ها، سوابق ثبت‌نام کارگاه‌ها، اطلاعات عضویت و امتیازها</div>
+      <div class="del-row ok"><i class="bi bi-check-lg"></i> حذف خواهد شد: حساب کاربری وب‌سایت و نشست‌های ورود شما</div>
+      <div class="del-row keep"><i class="bi bi-shield-fill"></i> محفوظ می‌ماند: گواهینامه‌ها، سوابق ثبت‌نام کارگاه‌ها، اطلاعات عضویت و امتیازها</div>
     </div>
     <p class="muted" style="font-size:.78rem;line-height:1.9;margin:12px 0">برای تأیید، یک کد به ربات تلگرام ارسال می‌شود. اگر بعداً خواستید اطلاعات بالا (گواهینامه/عضویت و…) هم حذف شود، باید به پشتیبانی پیام دهید.</p>
     <div class="modal-actions">
-      <button class="btn btn-danger" id="acctDelSendCode" type="button"><i data-lucide="send"></i> ارسال کد تأیید به تلگرام</button>
+      <button class="btn btn-danger" id="acctDelSendCode" type="button"><i class="bi bi-send-fill"></i> ارسال کد تأیید به تلگرام</button>
       <button class="btn btn-outline" type="button" data-close>انصراف</button>
     </div>
   </div>
@@ -629,14 +650,14 @@
 <div class="modal-bg" id="modalAcctDeleteCode">
   <div class="modal">
     <div class="modal-head">
-      <h3><i data-lucide="key-round"></i> کد تأیید حذف حساب</h3>
-      <button class="icon-btn" data-close type="button"><i data-lucide="x"></i></button>
+      <h3><i class="bi bi-key-fill"></i> کد تأیید حذف حساب</h3>
+      <button class="icon-btn" data-close type="button"><i class="bi bi-x-lg"></i></button>
     </div>
     <p class="muted" style="font-size:.8rem;margin-bottom:12px">کد ۶ رقمی ارسال‌شده به ربات تلگرام را وارد کنید (۵ دقیقه اعتبار).</p>
     <form id="acctDelCodeForm" class="form">
       <label>کد تأیید<input name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required style="direction:ltr;text-align:center;letter-spacing:6px;font-size:1.1rem"></label>
       <div class="modal-actions">
-        <button class="btn btn-danger" type="submit"><i data-lucide="trash-2"></i> حذف قطعی حساب من</button>
+        <button class="btn btn-danger" type="submit"><i class="bi bi-trash3-fill"></i> حذف قطعی حساب من</button>
         <button class="btn btn-outline" type="button" data-close>انصراف</button>
       </div>
     </form>
@@ -646,14 +667,14 @@
 <!-- ===== Workshop registration success (auto-join countdown) ===== -->
 <div class="modal-bg" id="modalWsJoined">
   <div class="modal ws-joined-modal">
-    <div class="ws-joined-icon"><i data-lucide="check-circle-2"></i></div>
+    <div class="ws-joined-icon"><i class="bi bi-check-circle-fill"></i></div>
     <h3 class="ws-joined-title">ثبت‌نام شما انجام شد! 🎉</h3>
     <p class="muted" id="wsJoinedTitle" style="font-size:.85rem"></p>
     <div class="reg-success-id" style="margin:10px 0">🆔 کد ثبت‌نام: <code id="wsJoinedRegId"></code></div>
         <div id="wsJoinedLinkWrap" class="ws-joined-link-wrap">
       <p class="muted" style="font-size:.78rem;line-height:1.9">یا با زدن دکمه‌ی زیر وارد گروه شوید، یا لینک آن را در چت خود با ربات مشاهده کنید.</p>
       <a class="btn btn-primary ws-joined-btn" id="wsJoinedLink" href="#" target="_blank" rel="noopener" style="margin-top:8px">
-        <i data-lucide="send"></i> ورود به گروه
+        <i class="bi bi-send-fill"></i> ورود به گروه
       </a>
     </div>
     <div id="wsJoinedNoLink" class="muted hidden" style="font-size:.8rem;margin-top:8px">لینک گروه هنوز صادر نشده است؛ پس از ارسال، در چت ربات در اختیارتان قرار می‌گیرد.</div>
@@ -667,8 +688,8 @@
 <div class="modal-bg" id="modalHelp">
   <div class="modal modal-lg">
     <div class="modal-head">
-      <h3><i data-lucide="circle-help"></i> راهنمای پنل</h3>
-      <button class="icon-btn" data-close type="button"><i data-lucide="x"></i></button>
+      <h3><i class="bi bi-question-circle-fill"></i> راهنمای پنل</h3>
+      <button class="icon-btn" data-close type="button"><i class="bi bi-x-lg"></i></button>
     </div>
 
     <p class="muted" style="font-size:.78rem;margin-bottom:10px">هر بخش را باز کنید تا توضیح آن را ببینید.</p>
@@ -679,7 +700,28 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=16"></script>
+<!-- ===== Optional phone prompt for first-time Telegram users ===== -->
+<div class="modal-bg" id="modalPhonePrompt">
+  <div class="modal" style="max-width:410px">
+    <div class="modal-head">
+      <h3><i class="bi bi-telephone-fill"></i> تکمیل شماره تماس</h3>
+    </div>
+    <p class="muted" style="font-size:.83rem;line-height:2;margin-bottom:14px">
+      برای تسهیل فعالیت‌ها، مشاهده خودکار گواهینامه‌ها، امتیازهای عضویت و کارگاه‌های ثبت‌نامی، شماره موبایل خود را یک‌بار وارد کنید.
+    </p>
+    <form id="phonePromptForm" class="form">
+      <label>شماره موبایل
+        <input name="phone" id="phonePromptInput" inputmode="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹" required>
+      </label>
+      <div class="modal-actions" style="margin-top:10px">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check-circle-fill"></i> ثبت شماره تماس</button>
+        <button class="btn btn-outline" type="button" id="phonePromptSkip">فعلاً نمی‌خوام</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="assets/app.js?v=24123"></script>
 
 </body>
 </html>

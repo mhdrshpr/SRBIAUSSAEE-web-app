@@ -1,6 +1,6 @@
 <?php
 /* ============================================================
-   SSAEE Panel — MAIN SITE
+   پنل انجمن علمی مهندسی برق علوم و تحقیقات — MAIN SITE
    All public-site PHP functions + API dispatcher.
    Entry: public/index.php (?api=<action>)
    ============================================================ */
@@ -32,6 +32,7 @@ function site_api_handle(): void
             case 'login':             site_login(req_input()); break;
             case 'register':          site_register(req_input()); break;
             case 'telegram_login':    site_telegram_login(req_input()); break;
+            case 'phone_link':        site_phone_link(req_input()); break;
             case 'logout':            site_logout(); break;
             case 'me':                site_me(); break;
             case 'profile_update':    site_update_profile(req_input()); break;
@@ -136,7 +137,7 @@ function site_help(): void
 
 /* Health check used by the app splash + manual debugging */
 function site_ping(): void
-{    $diag = ['time' => now(), 'db' => false, 'missing_tables' => [], 'jwt_ok' => false, 'issues' => [], 'err' => null];
+{    $diag = ['time' => now(), 'version' => defined('APP_VERSION') ? APP_VERSION : '2.4.120', 'db' => false, 'missing_tables' => [], 'jwt_ok' => false, 'issues' => [], 'err' => null];
 
     try {
         db_val('SELECT 1');
@@ -193,7 +194,7 @@ function site_bot_link(): void
    Authentication
    ============================================================ */
 
-function site_create_session(int|string $telegramId): array
+function site_create_session(int|string $telegramId, ?string $phone = null): array
 {
     db_exec("DELETE FROM user_sessions WHERE TelegramID = ? AND ExpiresAt < NOW()", [$telegramId]);
     $token = bin2hex(random_bytes(32));
@@ -202,10 +203,26 @@ function site_create_session(int|string $telegramId): array
         "INSERT INTO user_sessions (TelegramID, Token, IP, UserAgent, ExpiresAt) VALUES (?, ?, ?, ?, ?)",
         [$telegramId, $token, client_ip(), client_ua(), $expiresAt]
     );
+    $payload = ['tg' => (int)$telegramId, 'sid' => $token];
+    if ($phone !== null && $phone !== '') {
+        $payload['phone'] = phone_normalize($phone);
+    }
     return [
-        'token'      => jwt_sign(['tg' => (int)$telegramId, 'sid' => $token], 60 * 60 * 24 * 30),
+        'token'      => jwt_sign($payload, 60 * 60 * 24 * 30),
         'expires_at' => $expiresAt,
     ];
+}
+
+function site_extract_init_data(?array $in = null): string
+{
+    $in = $in ?? req_input();
+    $val = req_str($in, 'initData')
+        ?: (req_str($in, 'init_data')
+        ?: (req_str($_POST, 'initData')
+        ?: (req_str($_POST, 'init_data')
+        ?: (req_str($_GET, 'initData')
+        ?: trim((string)($_SERVER['HTTP_X_TELEGRAM_INIT_DATA'] ?? ''))))));
+    return $val;
 }
 
 function site_current_user(): ?array
@@ -246,7 +263,7 @@ function site_current_user(): ?array
         return null;
     }
 
-    $initData = req_str(req_input(), 'initData') ?: (string)($_GET['initData'] ?? '');
+    $initData = site_extract_init_data();
     if ($initData !== '') {
         $tgUser = tg_verify_init_data($initData);
         if ($tgUser !== null) {
@@ -285,10 +302,13 @@ function site_profile_payload(array $profile): array
     );
 
     $connected = false;
-    $initData = req_str(req_input(), 'initData') ?: (string)($_GET['initData'] ?? '');
+    $initData = site_extract_init_data();
     if ($initData !== '' && tg_verify_init_data($initData) !== null) {
         $connected = true;
     } elseif ($wu !== null && !empty($wu['telegram_id'])) {
+        $connected = true;
+    } elseif ($tgId > 0 && $tgId < 900000000000) {
+        // Real Telegram user IDs (as opposed to synthetic 989... or 97... web-only IDs)
         $connected = true;
     }
 
@@ -420,7 +440,7 @@ function site_register(array $in): void
     if ($wu !== null) {
         tg_send((int)$wu['telegram_id'],
             "🎉 <b>{$firstName} {$lastName} عزیز، خوش آمدید!</b>\n\n" .
-            "حساب شما در پنل SSAEE ساخته شد.\n" .
+            "حساب شما در پنل انجمن علمی مهندسی برق علوم و تحقیقات ساخته شد.\n" .
             "از این پس گواهینامه‌ها، امتیازها و کارگاه‌های خود را اینجا دنبال کنید.");
     }
 
@@ -437,64 +457,94 @@ function site_telegram_login(array $in): void
 {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_err('متد مجاز نیست', 405);
 
-    $initData = req_str($in, 'initData') ?: (req_str($in, 'init_data') ?: (req_str($_POST, 'initData') ?: (req_str($_POST, 'init_data') ?: req_str($_GET, 'initData'))));
-    if ($initData === '') json_err('داده تلگرام یافت نشد');
+    $initData = site_extract_init_data($in);
+    if ($initData === '') json_err('داده تلگرام یافت نشد', 400);
 
     $tgUser = tg_verify_init_data($initData);
-    if ($tgUser === null) json_err('اعتبارسنجی تلگرام ناموفق بود', 401);
+    if ($tgUser === null) json_err('احراز هویت تلگرام ناموفق بود', 401);
 
     $tgId = (int)$tgUser['id'];
     $firstName = clean_str((string)($tgUser['first_name'] ?? ''));
     $lastName = clean_str((string)($tgUser['last_name'] ?? ''));
     $username = clean_str((string)($tgUser['username'] ?? ''));
 
-    // ۱) جستجوی پروفایل متصل در user_profiles (با اولویت پروفایل دارای اطلاعات هویتی کامل)
-    $profile = db_one(
-        "SELECT * FROM user_profiles 
-         WHERE TelegramID = ? 
-         ORDER BY (NationalID IS NOT NULL AND NationalID != '') DESC,
-                  (StudentID IS NOT NULL AND StudentID != '') DESC,
-                  (Phone IS NOT NULL AND Phone != '') DESC,
-                  ID DESC LIMIT 1",
-        [$tgId]
-    );
+    // ۱) گردآوری تمام پروفایل‌ها و حساب‌های وب مرتبط با این TelegramID
+    $candidates = [];
+    foreach (db_all("SELECT * FROM user_profiles WHERE TelegramID = ?", [$tgId]) as $row) {
+        $candidates[(int)$row['ID']] = $row;
+    }
 
-    // ۲) بررسی حساب متصل در web_users بر اساس telegram_id
     $wu = db_one("SELECT * FROM web_users WHERE telegram_id = ? LIMIT 1", [$tgId]);
-    if ($wu !== null && !empty($wu['profile_id'])) {
-        $profByWu = db_one("SELECT * FROM user_profiles WHERE ID = ? LIMIT 1", [(int)$wu['profile_id']]);
-        if ($profByWu !== null) {
-            // اگر پروفایلی پیدا نشده بود یا پروفایل وب اطلاعات کامل‌تری دارد
-            if ($profile === null || (empty($profile['NationalID']) && !empty($profByWu['NationalID']))) {
-                // اگر پروفایل خالی مجزایی با این TelegramID وجود داشته، حذف یا بازآرایی شود تا تکراری نماند
-                if ($profile !== null && (int)$profile['ID'] !== (int)$profByWu['ID'] && empty($profile['NationalID']) && empty($profile['StudentID'])) {
-                    db_exec("UPDATE web_users SET profile_id = ? WHERE profile_id = ?", [(int)$profByWu['ID'], (int)$profile['ID']]);
-                    db_exec("DELETE FROM user_profiles WHERE ID = ?", [(int)$profile['ID']]);
-                }
-                // ابتدا TelegramID را از سایر رکوردها آزاد کن
-                db_exec("UPDATE user_profiles SET TelegramID = 0 - ID WHERE TelegramID = ? AND ID != ?", [$tgId, (int)$profByWu['ID']]);
-                $profile = $profByWu;
-                db_exec("UPDATE user_profiles SET TelegramID = ? WHERE ID = ?", [$tgId, (int)$profile['ID']]);
+    if ($wu !== null) {
+        if (!empty($wu['profile_id'])) {
+            $pByWu = db_one("SELECT * FROM user_profiles WHERE ID = ? LIMIT 1", [(int)$wu['profile_id']]);
+            if ($pByWu !== null) $candidates[(int)$pByWu['ID']] = $pByWu;
+        }
+        if (!empty($wu['phone'])) {
+            $normWuPh = phone_normalize((string)$wu['phone']);
+            $intlWuPh = phone_to_intl($normWuPh);
+            foreach (db_all("SELECT * FROM user_profiles WHERE Phone IN (?, ?)", [$normWuPh, $intlWuPh]) as $pByPh) {
+                $candidates[(int)$pByPh['ID']] = $pByPh;
             }
         }
     }
 
-    // ۳) اگر کاربر شماره تماس دارد ولی هنوز به web_users وصل نشده، اتصال را با ایمنی کلید یکتا برقرار کنیم
-    if ($profile !== null && !empty($profile['Phone'])) {
-        $normPhone = phone_normalize($profile['Phone']);
-        $intlPhone = phone_to_intl($profile['Phone']);
-        $wuByPhone = db_one("SELECT id, telegram_id, profile_id FROM web_users WHERE phone IN (?, ?) LIMIT 1", [$normPhone, $intlPhone]);
-        if ($wuByPhone !== null) {
-            // اول تلگرام آیدی را از هر رکورد وب دیگری آزاد کن
-            db_exec("UPDATE web_users SET telegram_id = NULL WHERE telegram_id = ? AND id != ?", [$tgId, (int)$wuByPhone['id']]);
-            db_exec("UPDATE web_users SET telegram_id = ?, profile_id = ? WHERE id = ?", [$tgId, (int)$profile['ID'], (int)$wuByPhone['id']]);
+    // بررسی جدول members اگر قبلاً با همین TelegramID عضو انجمن بوده باشد
+    $memberByTg = db_one("SELECT NameFa, NationalID, StudentID, Phone FROM members WHERE TelegramID = ? LIMIT 1", [$tgId]);
+    if ($memberByTg !== null && !empty($memberByTg['Phone'])) {
+        $mPh = phone_normalize((string)$memberByTg['Phone']);
+        foreach (db_all("SELECT * FROM user_profiles WHERE Phone IN (?, ?)", [$mPh, phone_to_intl($mPh)]) as $pByMem) {
+            $candidates[(int)$pByMem['ID']] = $pByMem;
         }
     }
 
-    if ($profile !== null) {
-        // به‌روزرسانی زمان آخرین ورود و نام‌ها در صورت خالی بودن
-        $updates = ["LastLogin = NOW()", "TelegramID = ?"];
+    $profile = null;
+    if (!empty($candidates)) {
+        $list = array_values($candidates);
+        usort($list, static function (array $a, array $b): int {
+            $sa = (!empty($a['NationalID']) ? 10 : 0) + (!empty($a['StudentID']) ? 8 : 0) + (!empty($a['Phone']) ? 5 : 0) + ((int)($a['IsProfileComplete'] ?? 0) ? 2 : 0);
+            $sb = (!empty($b['NationalID']) ? 10 : 0) + (!empty($b['StudentID']) ? 8 : 0) + (!empty($b['Phone']) ? 5 : 0) + ((int)($b['IsProfileComplete'] ?? 0) ? 2 : 0);
+            return $sb !== $sa ? ($sb <=> $sa) : ((int)$a['ID'] <=> (int)$b['ID']);
+        });
+        $profile = $list[0];
+        $keepId = (int)$profile['ID'];
+
+        // پاک‌سازی رکوردهای ناقص تکراری و آزادسازی TelegramID
+        foreach ($list as $cand) {
+            $cid = (int)$cand['ID'];
+            if ($cid === $keepId) continue;
+            if (empty($cand['NationalID']) && empty($cand['StudentID'])) {
+                db_exec("UPDATE web_users SET profile_id = ? WHERE profile_id = ?", [$keepId, $cid]);
+                db_exec("DELETE FROM user_profiles WHERE ID = ?", [$cid]);
+            }
+        }
+        db_exec("UPDATE user_profiles SET TelegramID = 0 - ID WHERE TelegramID = ? AND ID != ?", [$tgId, $keepId]);
+
+        $knownPhone = !empty($profile['Phone'])
+            ? phone_normalize((string)$profile['Phone'])
+            : (!empty($wu['phone']) ? phone_normalize((string)$wu['phone']) : (!empty($memberByTg['Phone']) ? phone_normalize((string)$memberByTg['Phone']) : ''));
+
+        $updates = ["TelegramID = ?", "LastLogin = NOW()"];
         $params = [$tgId];
+
+        if (empty($profile['Phone']) && $knownPhone !== '' && phone_valid($knownPhone)) {
+            $updates[] = "Phone = ?";
+            $params[] = $knownPhone;
+        }
+        if (empty($profile['NationalID']) && !empty($memberByTg['NationalID'])) {
+            $dupNid = db_one("SELECT ID FROM user_profiles WHERE NationalID = ? AND ID != ? LIMIT 1", [$memberByTg['NationalID'], $keepId]);
+            if ($dupNid === null) {
+                $updates[] = "NationalID = ?";
+                $params[] = $memberByTg['NationalID'];
+            }
+        }
+        if (empty($profile['StudentID']) && !empty($memberByTg['StudentID'])) {
+            $dupSid = db_one("SELECT ID FROM user_profiles WHERE StudentID = ? AND ID != ? LIMIT 1", [$memberByTg['StudentID'], $keepId]);
+            if ($dupSid === null) {
+                $updates[] = "StudentID = ?";
+                $params[] = $memberByTg['StudentID'];
+            }
+        }
         if (empty($profile['FirstName']) && $firstName !== '') {
             $updates[] = "FirstName = ?";
             $params[] = $firstName;
@@ -503,35 +553,131 @@ function site_telegram_login(array $in): void
             $updates[] = "LastName = ?";
             $params[] = $lastName;
         }
-        if (empty($profile['FullName']) && ($firstName !== '' || $lastName !== '')) {
+        if (empty($profile['FullName']) && ($firstName !== '' || $lastName !== '' || !empty($memberByTg['NameFa']))) {
             $updates[] = "FullName = ?";
-            $params[] = trim($firstName . ' ' . $lastName);
+            $params[] = !empty($memberByTg['NameFa']) ? $memberByTg['NameFa'] : trim($firstName . ' ' . $lastName);
         }
-        $params[] = (int)$profile['ID'];
-        // آزاد کردن تکراری‌ها قبل از آپدیت
-        db_exec("UPDATE user_profiles SET TelegramID = 0 - ID WHERE TelegramID = ? AND ID != ?", [$tgId, (int)$profile['ID']]);
+
+        $params[] = $keepId;
         db_exec("UPDATE user_profiles SET " . implode(', ', $updates) . " WHERE ID = ?", $params);
-        $profile = db_one("SELECT * FROM user_profiles WHERE ID = ? LIMIT 1", [(int)$profile['ID']]);
+        $profile = db_one("SELECT * FROM user_profiles WHERE ID = ? LIMIT 1", [$keepId]);
     } else {
-        // ۴) اگر کاربر واقعاً جدید است و هیچ رکوردی از قبل نداشته:
-        $fullName = trim($firstName . ' ' . $lastName) ?: null;
+        // کاربر جدید در مینی‌اپ
+        $fullName = (!empty($memberByTg['NameFa']) ? $memberByTg['NameFa'] : trim($firstName . ' ' . $lastName)) ?: null;
+        $initPhone = (!empty($memberByTg['Phone']) && phone_valid(phone_normalize((string)$memberByTg['Phone'])))
+            ? phone_normalize((string)$memberByTg['Phone']) : null;
         db_exec("UPDATE user_profiles SET TelegramID = 0 - ID WHERE TelegramID = ?", [$tgId]);
         db_exec(
-            "INSERT INTO user_profiles (TelegramID, FirstName, LastName, FullName, IsProfileComplete, LastLogin)
-             VALUES (?, ?, ?, ?, 0, NOW())
+            "INSERT INTO user_profiles (TelegramID, Phone, FirstName, LastName, FullName, IsProfileComplete, LastLogin)
+             VALUES (?, ?, ?, ?, ?, 0, NOW())
              ON DUPLICATE KEY UPDATE LastLogin = NOW()",
-            [$tgId, $firstName, $lastName, $fullName]
+            [$tgId, $initPhone, $firstName, $lastName, $fullName]
         );
         $profile = db_one("SELECT * FROM user_profiles WHERE TelegramID = ? LIMIT 1", [$tgId]);
-        tg_notify_admin("👤 کاربر جدید Mini App:\n{$firstName} {$lastName}\nID: {$tgId}" . ($username ? "\n@{$username}" : ""));
+        tg_notify_admin("👤 کاربر جدید مینی‌اپ:
+{$firstName} {$lastName}
+ID: {$tgId}" . ($username ? "
+@{$username}" : ""));
     }
 
-    $session = site_create_session($tgId);
+    // همگام‌سازی رکورد web_users در صورتی که شماره تلفن موجود است
+    if ($profile !== null && !empty($profile['Phone'])) {
+        $normPh = phone_normalize((string)$profile['Phone']);
+        $intlPh = phone_to_intl($normPh);
+        $wuMatch = db_one("SELECT id FROM web_users WHERE telegram_id = ? OR phone IN (?, ?) ORDER BY (telegram_id = ?) DESC LIMIT 1", [$tgId, $normPh, $intlPh, $tgId]);
+        if ($wuMatch !== null) {
+            db_exec("UPDATE web_users SET telegram_id = NULL WHERE telegram_id = ? AND id != ?", [$tgId, (int)$wuMatch['id']]);
+            db_exec("UPDATE web_users SET telegram_id = ?, profile_id = ?, last_login = NOW() WHERE id = ?", [$tgId, (int)$profile['ID'], (int)$wuMatch['id']]);
+        } else {
+            $dummyHash = password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
+            db_exec(
+                "INSERT IGNORE INTO web_users (phone, password_hash, profile_id, telegram_id, is_active, last_login) VALUES (?, ?, ?, ?, 1, NOW())",
+                [$normPh, $dummyHash, (int)$profile['ID'], $tgId]
+            );
+        }
+    }
+
+    $hasPhone = !empty($profile['Phone']);
+    $session = site_create_session($tgId, $hasPhone ? (string)$profile['Phone'] : null);
     json_ok(['data' => [
-        'token'      => $session['token'],
-        'expires_at' => $session['expires_at'],
-        'profile'    => site_profile_payload($profile),
+        'token'       => $session['token'],
+        'expires_at'  => $session['expires_at'],
+        'profile'     => site_profile_payload($profile),
+        'needs_phone' => !$hasPhone,
     ]], 'ورود موفق');
+}
+
+/** ثبت و همگام‌سازی اختیاری شماره تماس برای کاربران واردشده با تلگرام (دارای گزینه رد کردن در فرانت‌اند) */
+function site_phone_link(array $in): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_err('متد مجاز نیست', 405);
+    $curr = site_current_user();
+    if ($curr === null) json_err('احراز هویت لازم است', 401);
+
+    $tgId = (int)$curr['TelegramID'];
+    $phone = phone_normalize(req_str($in, 'phone'));
+    if (!phone_valid($phone)) json_err('شماره موبایل معتبر نیست (مثال: ۰۹۱۲۳۴۵۶۷۸۹)');
+    $intl = phone_to_intl($phone);
+
+    // بررسی اینکه آیا این شماره به حساب تلگرام واقعیِ دیگری متصل است یا خیر
+    $existingWu = db_one("SELECT * FROM web_users WHERE phone IN (?, ?) LIMIT 1", [$phone, $intl]);
+    if ($existingWu !== null && !empty($existingWu['telegram_id']) && (int)$existingWu['telegram_id'] !== $tgId && (int)$existingWu['telegram_id'] < 900000000000) {
+        json_err('این شماره موبایل قبلاً به حساب تلگرام دیگری متصل شده است', 409);
+    }
+
+    $existingProf = db_one(
+        "SELECT * FROM user_profiles WHERE Phone IN (?, ?) AND ID != ? ORDER BY (NationalID IS NOT NULL AND NationalID != '') DESC LIMIT 1",
+        [$phone, $intl, (int)$curr['ID']]
+    );
+    if ($existingProf !== null && (int)$existingProf['TelegramID'] > 0 && (int)$existingProf['TelegramID'] < 900000000000 && (int)$existingProf['TelegramID'] !== $tgId) {
+        json_err('این شماره موبایل قبلاً به حساب تلگرام دیگری متصل شده است', 409);
+    }
+
+    $targetId = (int)$curr['ID'];
+    if ($existingProf !== null) {
+        // ادغام با پروفایل قبلی وب کاربر (تا کد ملی، دانشجویی و سوابق قبلی او حفظ شود!)
+        $targetId = (int)$existingProf['ID'];
+        if (empty($curr['NationalID']) && empty($curr['StudentID'])) {
+            db_exec("UPDATE web_users SET profile_id = ? WHERE profile_id = ?", [$targetId, (int)$curr['ID']]);
+            db_exec("DELETE FROM user_profiles WHERE ID = ?", [(int)$curr['ID']]);
+        } else {
+            db_exec("UPDATE user_profiles SET TelegramID = 0 - ID WHERE ID = ?", [(int)$curr['ID']]);
+        }
+        db_exec("UPDATE user_profiles SET TelegramID = 0 - ID WHERE TelegramID = ? AND ID != ?", [$tgId, $targetId]);
+        db_exec(
+            "UPDATE user_profiles
+             SET TelegramID = ?, Phone = ?,
+                 FirstName = COALESCE(NULLIF(FirstName,''), ?),
+                 LastName = COALESCE(NULLIF(LastName,''), ?),
+                 FullName = COALESCE(NULLIF(FullName,''), ?),
+                 LastLogin = NOW()
+             WHERE ID = ?",
+            [$tgId, $phone, $curr['FirstName'] ?? '', $curr['LastName'] ?? '', $curr['FullName'] ?? '', $targetId]
+        );
+    } else {
+        db_exec("UPDATE user_profiles SET Phone = ?, UpdatedAt = NOW() WHERE ID = ?", [$phone, $targetId]);
+    }
+
+    db_exec("UPDATE web_users SET telegram_id = NULL WHERE telegram_id = ?", [$tgId]);
+    if ($existingWu !== null) {
+        db_exec("UPDATE web_users SET phone = ?, telegram_id = ?, profile_id = ?, last_login = NOW() WHERE id = ?", [$phone, $tgId, $targetId, (int)$existingWu['id']]);
+    } else {
+        $dummyHash = password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
+        db_exec(
+            "INSERT INTO web_users (phone, password_hash, profile_id, telegram_id, is_active, last_login) VALUES (?, ?, ?, ?, 1, NOW())",
+            [$phone, $dummyHash, $targetId, $tgId]
+        );
+    }
+
+    $updatedProfile = db_one("SELECT * FROM user_profiles WHERE ID = ? LIMIT 1", [$targetId]);
+    $session = site_create_session($tgId, $phone);
+
+    json_ok(['data' => [
+        'token'       => $session['token'],
+        'expires_at'  => $session['expires_at'],
+        'profile'     => site_profile_payload($updatedProfile),
+        'needs_phone' => false,
+    ]], 'شماره تماس با موفقیت ثبت و به حساب شما لینک شد');
 }
 
 function site_logout(): void
@@ -1269,7 +1415,7 @@ function site_member_card(): void
     header('Content-Length: ' . filesize($path));
     header('Cache-Control: private, max-age=3600');
     header('X-Content-Type-Options: nosniff');
-    header('Content-Disposition: attachment; filename="SSAEE-Member-Card-' . preg_replace('/[^0-9A-Za-z]/', '', $nationalId) . '.png"');
+    header('Content-Disposition: attachment; filename="Member-Card-' . preg_replace('/[^0-9A-Za-z]/', '', $nationalId) . '.png"');
     readfile($path);
     exit;
 }
@@ -1596,7 +1742,7 @@ function site_stats(): void
 
 function site_connected_telegram_id(array $profile): ?int
 {
-    $initData = req_str(req_input(), 'initData') ?: (string)($_GET['initData'] ?? '');
+    $initData = site_extract_init_data();
     if ($initData !== '') {
         $u = tg_verify_init_data($initData);
         if ($u !== null) return (int)$u['id'];
@@ -1755,7 +1901,7 @@ function site_tg_connect_direct(array $in): void
 
     db_exec("UPDATE web_users SET telegram_id = ?, profile_id = ?, link_code = NULL, link_expires = NULL WHERE id = ?", [$realTgId, $keepId, $wu['id']]);
 
-    tg_send($realTgId, "✅ حساب شما با موفقیت به پنل SSAEE متصل شد.\nاز این پس اطلاعیه‌ها را دریافت می‌کنید.");
+    tg_send($realTgId, "✅ حساب شما با موفقیت به پنل انجمن علمی مهندسی برق علوم و تحقیقات متصل شد.\nاز این پس اطلاعیه‌ها را دریافت می‌کنید.");
     json_ok([], 'حساب شما به تلگرام متصل شد');
 }
 
@@ -1778,7 +1924,7 @@ function site_reset_request(array $in): void
             [$phone, hash('sha256', $token)]
         );
         $url = rtrim((string)Env::get('APP_URL', ''), '/') . '/#reset=' . $token;
-        tg_send((int)$wu['telegram_id'], "🔑 بازیابی رمز عبور پنل SSAEE\n\nلینک (۳۰ دقیقه اعتبار):\n{$url}\n\nاگر این درخواست از طرف شما نبوده، نادیده بگیرید.");
+        tg_send((int)$wu['telegram_id'], "🔑 بازیابی رمز عبور پنل انجمن علمی مهندسی برق علوم و تحقیقات\n\nلینک (۳۰ دقیقه اعتبار):\n{$url}\n\nاگر این درخواست از طرف شما نبوده، نادیده بگیرید.");
     }
 
     json_ok([], 'اگر شماره شما متصل به تلگرام باشد، لینک بازیابی ارسال می‌شود');
@@ -1849,7 +1995,7 @@ function site_bot_selftest(): void
 
     $adminChat = (int)Env::get('TELEGRAM_ADMIN_CHAT_ID', '0');
     if ($adminChat > 0) {
-        $res = tg_send($adminChat, "🔬 <b>تست داخلی وب‌هوک SSAEE</b>\nزمان: " . now());
+        $res = tg_send($adminChat, "🔬 <b>تست داخلی وب‌هوک انجمن علمی مهندسی برق علوم و تحقیقات</b>\nزمان: " . now());
         $diag['send_test'] = ($res['ok'] ?? false) ? 'ارسال شد ✓' : ('خطا: ' . ($res['description'] ?? ''));
     } else {
         $diag['send_test'] = 'TELEGRAM_ADMIN_CHAT_ID تنظیم نشده';

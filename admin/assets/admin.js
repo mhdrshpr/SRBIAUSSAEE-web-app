@@ -1,5 +1,5 @@
 /* ============================================================
-   پنل مدیریت انجمن علمی مهندسی برق علوم و تحقیقات — SPA logic (v2.5.121)
+   پنل مدیریت انجمن علمی مهندسی برق علوم و تحقیقات — SPA logic (v2.5.122)
    Theme (dark/light) · Charts · PDF export · Live search
    Multi-role · Responsive
    ============================================================ */
@@ -29,7 +29,7 @@
 
   /* ---------------- helpers ---------------- */
 
-  const APP_VERSION = window.ADMIN?.version || '2.5.121';
+  const APP_VERSION = window.ADMIN?.version || '2.5.122';
   const BI_MAP = {'1': '1-circle-fill', '2': '2-circle-fill', '3': '3-circle-fill', 'activity': 'activity', 'alert-circle': 'exclamation-circle-fill', 'alert-octagon': 'exclamation-octagon-fill', 'alert-triangle': 'exclamation-triangle-fill', 'arrow-right': 'arrow-right-circle-fill', 'at-sign': 'at', 'award': 'award-fill', 'badge-check': 'patch-check-fill', 'ban': 'slash-circle-fill', 'bar-chart-3': 'bar-chart-fill', 'bell': 'bell-fill', 'bell-off': 'bell-slash-fill', 'bell-ring': 'bell-fill', 'book-copy': 'journals', 'book-open': 'book-fill', 'bot': 'robot', 'braces': 'braces', 'briefcase': 'briefcase-fill', 'bug': 'bug-fill', 'building-2': 'buildings-fill', 'calendar': 'calendar-fill', 'calendar-check': 'calendar-check-fill', 'calendar-clock': 'calendar-event-fill', 'calendar-x': 'calendar-x-fill', 'check': 'check-lg', 'check-circle': 'check-circle-fill', 'check-circle-2': 'check-circle-fill', 'chevron-down': 'chevron-down', 'chevron-left': 'chevron-left', 'chevron-right': 'chevron-right', 'circle-help': 'question-circle-fill', 'circle-slash': 'slash-circle-fill', 'clipboard-check': 'clipboard-check-fill', 'clipboard-list': 'clipboard-data-fill', 'clock': 'clock-fill', 'coins': 'coin', 'construction': 'cone-striped', 'copy': 'copy', 'credit-card': 'credit-card-fill', 'crown': 'trophy-fill', 'database': 'database-fill', 'database-backup': 'database-fill-gear', 'database-off': 'database-fill-x', 'download': 'cloud-arrow-down-fill', 'eye': 'eye-fill', 'eye-off': 'eye-slash-fill', 'file-down': 'file-earmark-arrow-down-fill', 'file-image': 'file-earmark-image-fill', 'file-question': 'file-earmark-medical-fill', 'file-search': 'file-earmark-richtext-fill', 'file-spreadsheet': 'file-earmark-spreadsheet-fill', 'file-text': 'file-earmark-text-fill', 'file-warning': 'file-earmark-excel-fill', 'file-x': 'file-earmark-x-fill', 'flame': 'fire', 'flask-conical': 'eyedropper', 'folder-check': 'folder-check', 'folder-lock': 'folder-fill', 'gauge': 'speedometer', 'gem': 'gem', 'globe': 'globe2', 'graduation-cap': 'mortarboard-fill', 'grid-3x3': 'grid-3x3-gap-fill', 'hammer': 'hammer', 'handshake': 'people-fill', 'hard-drive': 'hdd-fill', 'hash': 'hash', 'history': 'clock-history', 'house': 'house-door-fill', 'id-card': 'person-vcard-fill', 'image': 'image-fill', 'image-off': 'file-earmark-x-fill', 'image-up': 'file-earmark-image-fill', 'info': 'info-circle-fill', 'instagram': 'instagram', 'key-round': 'key-fill', 'key-square': 'key-fill', 'layout-dashboard': 'grid-1x2-fill', 'life-buoy': 'life-preserver', 'lightbulb': 'lightbulb-fill', 'link': 'link-45deg', 'linkedin': 'linkedin', 'list': 'list-ul', 'list-filter': 'funnel-fill', 'loader-circle': 'arrow-repeat', 'lock': 'lock-fill', 'log-in': 'box-arrow-in-left', 'log-out': 'box-arrow-right', 'login': 'box-arrow-in-left', 'mail-check': 'envelope-check-fill', 'mail-warning': 'envelope-exclamation-fill', 'megaphone': 'megaphone-fill', 'megaphone-off': 'megaphone-fill', 'menu': 'list', 'message-circle': 'chat-dots-fill', 'message-square': 'chat-right-text-fill', 'monitor-off': 'display', 'monitor-smartphone': 'phone-fill', 'monitor-x': 'display', 'moon': 'moon-stars-fill', 'mouse-pointer-click': 'cursor-fill', 'panel-right-close': 'layout-sidebar-inset-reverse', 'panel-right-open': 'layout-sidebar-reverse', 'pen-tool': 'vector-pen', 'pencil': 'pencil-fill', 'person-standing': 'person-workspace', 'phone': 'telephone-fill', 'phone-call': 'telephone-outbound-fill', 'pie-chart': 'pie-chart-fill', 'plus': 'plus-circle-fill', 'power': 'power', 'presentation': 'easel2-fill', 'receipt': 'receipt', 'refresh': 'arrow-clockwise', 'refresh-cw': 'arrow-clockwise', 'refresh-rotate': 'arrow-clockwise', 'rocket': 'rocket-takeoff-fill', 'satellite-dish': 'broadcast-pin', 'save': 'floppy-fill', 'school': 'buildings-fill', 'scroll-text': 'journal-text', 'search': 'search', 'search-x': 'x-octagon-fill', 'send': 'send-fill', 'server-crash': 'hdd-network-fill', 'settings': 'gear-fill', 'share-2': 'share-fill', 'shield': 'shield-fill', 'shield-alert': 'shield-fill-exclamation', 'shield-check': 'shield-fill-check', 'shield-off': 'shield-slash-fill', 'skull': 'exclamation-octagon-fill', 'sparkles': 'stars', 'stamp': 'patch-check-fill', 'star': 'star-fill', 'sun': 'sun-fill', 'table': 'table', 'tags': 'tags-fill', 'target': 'bullseye', 'timer': 'stopwatch-fill', 'timer-off': 'stopwatch-fill', 'traffic-cone': 'cone-striped', 'trash-2': 'trash3-fill', 'trending-down': 'graph-down-arrow', 'trending-up': 'graph-up-arrow', 'trophy': 'trophy-fill', 'type': 'fonts', 'undo-2': 'arrow-counterclockwise', 'unplug': 'plug-fill', 'upload': 'cloud-arrow-up-fill', 'user': 'person-fill', 'user-check': 'person-check-fill', 'user-circle-2': 'person-circle', 'user-pen': 'person-fill-gear', 'user-plus': 'person-plus-fill', 'user-round': 'person-fill', 'user-x': 'person-x-fill', 'users': 'people-fill', 'users-round': 'people-fill', 'wallet': 'wallet-fill', 'wand-sparkles': 'magic', 'wifi-off': 'wifi-off', 'wrench': 'wrench-adjustable-circle-fill', 'x': 'x-lg', 'zap': 'lightning-charge-fill'};
   function biName(name) {
     const clean = String(name || 'info-circle-fill').trim().replace(/^bi-/, '');
@@ -104,9 +104,18 @@
       body = JSON.stringify(body);
     }
 
+    let qs = '';
+    if (opts.query && typeof opts.query === 'object') {
+      const sp = new URLSearchParams();
+      Object.entries(opts.query).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== '') sp.set(k, String(v));
+      });
+      qs = sp.toString();
+    }
+
     let res;
     try {
-      res = await fetch(endpoint(name), {
+      res = await fetch(endpoint(name, qs), {
         method: opts.method || 'GET',
         headers,
         body: opts.method === 'GET' ? undefined : body,
@@ -472,6 +481,28 @@
         }
       }
     });
+    syncEntityTabAlerts();
+  }
+
+  function syncEntityTabAlerts() {
+    const byEnt = state.alerts?.by_entity || {};
+    $$('#content .tabs .tab-btn[data-ent]').forEach(btn => {
+      btn.querySelector('.alert-dot')?.remove();
+      const cnt = Number(byEnt[btn.dataset.ent] || 0);
+      if (cnt > 0) {
+        const dot = document.createElement('span');
+        dot.className = 'alert-dot';
+        dot.title = 'موارد بررسی‌نشده';
+        btn.appendChild(dot);
+      }
+    });
+  }
+
+  async function refreshLiveAlerts() {
+    const res = await apiTry('alerts', {}, true);
+    if (res?.data?.alerts) {
+      syncSidebarAlerts(res.data.alerts);
+    }
   }
 
   function syncActivityAlerts(count) {
@@ -768,6 +799,18 @@
 
     const sec = state.meta.sections.find(s => s.key === key);
     if (!sec) return;
+
+    const rolesBadge = $('#pageRolesBadge');
+    if (rolesBadge) {
+      const roles = Array.isArray(sec.roles) ? sec.roles : [];
+      if (roles.length) {
+        const summary = roles.length <= 2 ? roles.join('، ') : `${roles.slice(0, 2).join('، ')} +${faNum(roles.length - 2)}`;
+        rolesBadge.innerHTML = `<i class="bi bi-info-circle-fill"></i><span>دسترسی: ${esc(summary)}</span><span class="page-roles-tip"><strong>سطوح دارای دسترسی به این صفحه:</strong><br>${roles.map(r => `• ${esc(r)}`).join('<br>')}</span>`;
+        rolesBadge.classList.remove('hidden');
+      } else {
+        rolesBadge.classList.add('hidden');
+      }
+    }
 
     if (sec.type === 'dashboard') { renderDashboard(); return; }
     if (sec.type === 'settings') { renderSettings(); return; }
@@ -2315,10 +2358,12 @@
 
   function renderTabbedEntities(sec) {
     $('#pageTitle').textContent = sec.title;
+    const byEnt = state.alerts?.by_entity || {};
     $('#content').innerHTML = `
-      <div class="tabs">${sec.entities.map((e, i) =>
-        `<button class="tab-btn ${i === 0 ? 'active' : ''}" data-ent="${esc(e)}" type="button">${esc(state.meta.entities[e].title)}</button>`
-      ).join('')}</div>
+      <div class="tabs">${sec.entities.map((e, i) => {
+        const cnt = Number(byEnt[e] || 0);
+        return `<button class="tab-btn ${i === 0 ? 'active' : ''}" data-ent="${esc(e)}" type="button">${esc(state.meta.entities[e].title)}${cnt > 0 ? '<span class="alert-dot" title="موارد بررسی‌نشده"></span>' : ''}</button>`;
+      }).join('')}</div>
       <div id="entityContainer"></div>`;
 
     $$('#content .tab-btn').forEach(btn => {
@@ -2546,9 +2591,9 @@
           } else if (col === '_reg_status') {
             const cls = { 'باز است': 'badge-green', 'به‌زودی': 'badge-yellow', 'بسته است': 'badge-red', 'غیرفعال': 'badge-gray' }[val] || 'badge-gray';
             val = '<span class="badge ' + cls + '">' + esc(val) + '</span>';
-          } else if (['NEW', 'PENDING'].includes(val)) {
+          } else if (['NEW', 'PENDING', 'در حال بررسی', 'در انتظار'].includes(val)) {
             val = '<span class="badge badge-yellow">' + esc(statusFa(val)) + '</span>';
-          } else if (['CONFIRMED', 'تایید شده', 'فعال'].includes(val)) {
+          } else if (['CONFIRMED', 'تایید شده', 'تأیید شده', 'فعال'].includes(val)) {
             val = '<span class="badge badge-green">' + esc(statusFa(val)) + '</span>';
           } else if (['REJECTED', 'رد شده', 'غیرفعال'].includes(val)) {
             val = '<span class="badge badge-red">' + esc(statusFa(val)) + '</span>';
@@ -2624,6 +2669,7 @@
         if (res) {
           toast(res.message || 'حذف شد');
           loadEntityRows(container, entityKey);
+          refreshLiveAlerts();
         }
       });
     });
@@ -2670,6 +2716,7 @@
         if (res) {
           toast(res.message || 'انجام شد');
           loadEntityRows(container, entityKey);
+          refreshLiveAlerts();
         }
       });
     });
@@ -2677,8 +2724,10 @@
 
   function statusFa(s) {
     return ({
-      NEW: 'جدید', PENDING: 'در انتظار', CONFIRMED: 'تأیید شده',
-      REJECTED: 'رد شده', CANCELLED: 'لغو شده', 'تایید شده': 'تأیید شده',
+      NEW: 'جدید', PENDING: 'در حال بررسی', 'در انتظار': 'در حال بررسی', 'در حال بررسی': 'در حال بررسی',
+      CONFIRMED: 'تایید شده', 'تایید شده': 'تایید شده', 'تأیید شده': 'تایید شده',
+      REJECTED: 'رد شده', 'رد شده': 'رد شده', 'پایان یافته': 'رد شده',
+      CANCELLED: 'لغو شده',
     })[s] || s;
   }
 
@@ -2904,6 +2953,7 @@
           syncActivityAlerts(state.alerts.activities);
         }
         loadEntityRows(container, entityKey);
+        refreshLiveAlerts();
       }
     };
 
@@ -3370,8 +3420,8 @@
     const content = $('#content');
     content.innerHTML = `
       <div class="panel">
-        <div class="toolbar">
-          <div class="tabs-bar" id="ticketStatusTabs" style="margin-bottom:0">
+        <div class="tickets-toolbar">
+          <div class="tabs" id="ticketStatusTabs" style="margin-bottom:0">
             <button class="tab-btn active" data-tstatus="open" type="button"><i class="bi bi-envelope-exclamation-fill"></i> باز</button>
             <button class="tab-btn" data-tstatus="closed" type="button"><i class="bi bi-check-circle-fill"></i> بسته</button>
             <button class="tab-btn" data-tstatus="all" type="button"><i class="bi bi-list-ul"></i> همه</button>
@@ -3416,7 +3466,13 @@
                   <td><strong>${esc(t.user_name || 'کاربر تلگرام')}</strong></td>
                   <td dir="ltr"><code>${esc(String(t.user_telegram_id || ''))}</code></td>
                   <td class="muted">${esc(String(t.last_message || '—').slice(0, 50))}</td>
-                  <td>${t.status === 'open' ? '<span class="badge badge-yellow">باز</span>' : '<span class="badge badge-green">بسته</span>'}</td>
+                  <td>
+                    <span class="ticket-status-cell">
+                      ${t.status === 'open'
+                        ? `<span class="badge badge-yellow">باز</span><button class="btn btn-danger btn-xs ticket-quick-close" data-tid="${esc(String(t.id))}" type="button" title="بستن تیکت"><i class="bi bi-x-lg"></i></button>`
+                        : '<span class="badge badge-green">بسته</span>'}
+                    </span>
+                  </td>
                   <td dir="ltr" class="muted">${esc(t.created_jalali || t.created_at || '')}</td>
                   <td>
                     <button class="btn btn-primary btn-xs ticket-open-btn" data-tid="${esc(String(t.id))}" type="button">
@@ -3432,6 +3488,19 @@
       box.querySelectorAll('.ticket-open-btn').forEach(btn => {
         btn.addEventListener('click', () => openTicketThread(Number(btn.dataset.tid)));
       });
+      box.querySelectorAll('.ticket-quick-close').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const tid = Number(btn.dataset.tid);
+          const ok = await uiConfirm(`آیا از بستن تیکت #${faNum(tid)} مطمئن هستید؟`, { okLabel: 'بستن تیکت' });
+          if (!ok) return;
+          const r = await apiTry('tickets', { method: 'POST', body: { sub: 'close', id: tid } });
+          if (r) {
+            toast(r.message || 'تیکت بسته شد');
+            await loadList();
+            refreshLiveAlerts();
+          }
+        });
+      });
     };
 
     const openTicketThread = async (tid) => {
@@ -3441,61 +3510,98 @@
         modal.id = 'ticketThreadModal';
         modal.className = 'modal-bg';
         modal.innerHTML = `
-          <div class="modal modal-lg">
-            <div class="modal-head">
-              <h3 id="ttTitle"><i class="bi bi-chat-right-text-fill"></i> تیکت پشتیبانی</h3>
-              <button class="icon-btn" data-close type="button"><i class="bi bi-x-lg"></i></button>
+          <div class="modal modal-lg modal-ticket">
+            <div class="tt-head">
+              <div class="tt-head-info">
+                <div class="tt-avatar"><i class="bi bi-headset"></i></div>
+                <div>
+                  <h3 id="ttTitle">تیکت پشتیبانی</h3>
+                  <div id="ttSub" class="tt-sub muted">در حال بارگذاری…</div>
+                </div>
+              </div>
+              <div class="tt-head-actions">
+                <span id="ttStatusBadge"></span>
+                <button class="icon-btn" data-close type="button" aria-label="بستن"><i class="bi bi-x-lg"></i></button>
+              </div>
             </div>
-            <div id="ttBody"><div class="loading">در حال بارگذاری…</div></div>
+            <div id="ttBody" class="tt-body"><div class="loading">در حال بارگذاری…</div></div>
           </div>`;
         document.body.appendChild(modal);
       }
       modal.classList.add('open');
       const body = $('#ttBody', modal);
-      body.innerHTML = '<div class="loading">در حال بارگذاری…</div>';
+      $('#ttSub', modal).textContent = 'در حال بارگذاری…';
+      $('#ttStatusBadge', modal).innerHTML = '';
+      body.innerHTML = '<div class="loading" style="padding:36px">در حال بارگذاری…</div>';
 
       const res = await apiTry('tickets', { query: { sub: 'thread', id: tid } });
       const ticket = res?.data?.session || res?.data?.ticket;
       if (!ticket) {
-        body.innerHTML = '<div class="empty">تیکت یافت نشد</div>';
+        $('#ttTitle', modal).textContent = 'تیکت یافت نشد';
+        $('#ttSub', modal).textContent = '';
+        body.innerHTML = '<div class="empty" style="padding:36px"><i class="bi bi-exclamation-circle-fill"></i><p>تیکت مورد نظر یافت نشد.</p></div>';
+        refreshIcons();
         return;
       }
+
       const messages = res.data.messages || [];
-      $('#ttTitle', modal).innerHTML = `<i class="bi bi-chat-right-text-fill"></i> تیکت #${faNum(ticket.id)} — ${esc(ticket.user_name || 'کاربر')} ${ticket.status === 'open' ? '<span class="badge badge-yellow">باز</span>' : '<span class="badge badge-green">بسته</span>'}`;
+      const isOpen = ticket.status === 'open';
+      $('#ttTitle', modal).textContent = `تیکت #${faNum(ticket.id)} — ${ticket.user_name || 'کاربر تلگرام'}`;
+      $('#ttSub', modal).innerHTML = `آیدی تلگرام: <code dir="ltr">${esc(String(ticket.user_telegram_id || '—'))}</code> · ${faNum(messages.length)} پیام`;
+      $('#ttStatusBadge', modal).innerHTML = isOpen
+        ? '<span class="badge badge-yellow">باز</span>'
+        : '<span class="badge badge-green">بسته</span>';
 
       body.innerHTML = `
-        <div class="ticket-thread">
+        <div class="tt-thread" id="ttThreadScroll">
           ${messages.length ? messages.map(m => {
             const isAdmin = m.direction === 'admin_to_user';
             return `
-            <div class="ticket-msg ${isAdmin ? 'ticket-msg-admin' : 'ticket-msg-user'}">
-              <div class="ticket-msg-meta">${isAdmin ? 'پشتیبانی' : esc(ticket.user_name || 'کاربر')} · <span dir="ltr">${esc(m.time_jalali || m.created_at || '')}</span></div>
-              <div class="ticket-msg-text">${esc(m.message || '')}</div>
+            <div class="tt-bubble ${isAdmin ? 'tt-bubble-admin' : 'tt-bubble-user'}">
+              <div class="tt-bubble-head">
+                <span class="tt-sender"><i class="bi bi-${isAdmin ? 'shield-fill-check' : 'person-fill'}"></i> ${isAdmin ? 'پشتیبانی فنی' : esc(ticket.user_name || 'کاربر')}</span>
+                <span class="tt-time" dir="ltr">${esc(m.time_jalali || m.created_at || '')}</span>
+              </div>
+              <div class="tt-bubble-text">${esc(m.message || '')}</div>
             </div>`;
-          }).join('') : '<div class="muted" style="text-align:center;padding:16px">پیامی ثبت نشده است.</div>'}
+          }).join('') : '<div class="empty" style="padding:28px"><i class="bi bi-chat-dots"></i><p>هنوز پیامی در این گفتگو ثبت نشده است.</p></div>'}
         </div>
-        <form id="ttReplyForm" class="form-grid" style="margin-top:12px">
-          <div class="form-field full">
-            <label>پاسخ به کاربر (ارسال مستقیم در ربات تلگرام)</label>
-            <textarea id="ttReplyText" rows="3" placeholder="متن پاسخ را بنویسید…" required></textarea>
-          </div>
-          <div class="modal-actions full" style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap">
-            ${ticket.status === 'open' ? `<button class="btn btn-danger btn-sm" id="ttCloseBtn" type="button"><i class="bi bi-x-circle-fill"></i> بستن تیکت</button>` : '<span></span>'}
-            <button class="btn btn-primary" type="submit"><i class="bi bi-send-fill"></i> ارسال پاسخ</button>
+        <form id="ttReplyForm" class="tt-composer">
+          <textarea id="ttReplyText" rows="3" placeholder="پاسخ خود را بنویسید… (ارسال مستقیم به ربات تلگرام کاربر)" required></textarea>
+          <div class="tt-composer-bar">
+            <div class="tt-composer-left">
+              ${isOpen ? `<button class="btn btn-danger btn-sm" id="ttCloseBtn" type="button"><i class="bi bi-x-circle-fill"></i> بستن تیکت</button>` : '<span class="muted" style="font-size:.76rem"><i class="bi bi-info-circle-fill"></i> این تیکت بسته شده است (با ارسال پاسخ جدید، پیام به کاربر ارسال می‌شود).</span>'}
+            </div>
+            <div class="tt-composer-right">
+              <button class="btn btn-outline btn-sm" data-close type="button">بستن پنجره</button>
+              <button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-send-fill"></i> ارسال پاسخ</button>
+            </div>
           </div>
         </form>`;
       refreshIcons();
 
+      const threadEl = $('#ttThreadScroll', modal);
+      if (threadEl) threadEl.scrollTop = threadEl.scrollHeight;
+
+      const replyInput = $('#ttReplyText', modal);
+      replyInput?.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          $('#ttReplyForm', modal)?.requestSubmit();
+        }
+      });
+
       $('#ttReplyForm', modal)?.addEventListener('submit', async e => {
         e.preventDefault();
-        const msg = $('#ttReplyText', modal).value.trim();
+        const msg = replyInput.value.trim();
         if (!msg) return;
         const btn = e.target.querySelector('button[type="submit"]');
         const r = await apiTry('tickets', { method: 'POST', body: { sub: 'reply', id: tid, message: msg } }, btn);
         if (r) {
           toast(r.message || 'پاسخ ارسال شد');
-          openTicketThread(tid);
-          loadList();
+          await openTicketThread(tid);
+          await loadList();
+          refreshLiveAlerts();
         }
       });
 
@@ -3506,7 +3612,8 @@
         if (r) {
           toast(r.message || 'تیکت بسته شد');
           modal.classList.remove('open');
-          loadList();
+          await loadList();
+          refreshLiveAlerts();
         }
       });
     };

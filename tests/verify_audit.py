@@ -220,13 +220,13 @@ def test_v25_updates():
     assert 'function linkedInCertUrl(' in app_js and 'linkedin.com/profile/add' in app_js, 'Missing LinkedIn cert helper'
     assert 'گواهی فارسی' in app_js and 'گواهی انگلیسی' in app_js, 'Missing dual-language cert buttons'
     assert 'function loadNotifications(' in app_js, 'Missing loadNotifications()'
-    assert "APP_VERSION = '2.5.121'" in app_js, 'app.js version not bumped to 2.5.121'
+    assert "APP_VERSION = '2.5.122'" in app_js, 'app.js version not bumped to 2.5.122'
 
     with open('app.html', 'r', encoding='utf-8') as f:
         app_html = f.read()
     assert 'id="notifBtn"' in app_html and 'id="modalNotifications"' in app_html, 'Missing notification bell/modal in app.html'
     assert "rel='manifest' href='manifest.json'" in app_html, 'Missing manifest link in app.html'
-    assert 'v2.5.121' in app_html, 'app.html version not bumped to v2.5.121'
+    assert 'v2.5.122' in app_html, 'app.html version not bumped to v2.5.122'
 
     # 3. PWA manifest & service worker
     assert os.path.exists('manifest.json') and os.path.exists('sw.js'), 'Missing manifest.json or sw.js'
@@ -245,11 +245,17 @@ def test_v25_updates():
     for role in ["'tech_admin'", "'superadmin'", "'associations_admin'"]:
         assert role in adm, f'Missing role {role}'
 
+    assert 'function admin_action_alerts(' in adm and "case 'alerts':" in adm, 'Missing live alerts endpoint in admin.php'
+    assert 'در حال بررسی' in adm and 'تایید شده' in adm and 'رد شده' in adm, 'Missing updated status labels in admin.php'
+    assert 'function admin_section_roles(' in adm, 'Missing admin_section_roles in admin.php'
+
     with open('admin/assets/admin.js', 'r', encoding='utf-8') as f:
         adm_js = f.read()
     assert 'function renderTicketsSection(' in adm_js, 'Missing tickets UI in admin.js'
-    assert 'function syncSidebarAlerts(' in adm_js, 'Missing sidebar alerts sync in admin.js'
-    assert "2.5.121" in adm_js, 'admin.js version not bumped to 2.5.121'
+    assert 'opts.query' in adm_js and 'ticket-quick-close' in adm_js, 'Missing tickets query support or quick close in admin.js'
+    assert 'function syncSidebarAlerts(' in adm_js and 'function refreshLiveAlerts(' in adm_js, 'Missing live sidebar alerts in admin.js'
+    assert 'pageRolesBadge' in adm_js, 'Missing pageRolesBadge in admin.js'
+    assert "2.5.122" in adm_js, 'admin.js version not bumped to 2.5.122'
 
     with open('admin/assets/admin.css', 'r', encoding='utf-8') as f:
         adm_css = f.read()
@@ -257,7 +263,8 @@ def test_v25_updates():
 
     with open('admin/app.html', 'r', encoding='utf-8') as f:
         adm_html = f.read()
-    assert 'v2.5.121' in adm_html, 'admin/app.html version not bumped to v2.5.121'
+    assert 'id="pageRolesBadge"' in adm_html, 'Missing pageRolesBadge in admin/app.html'
+    assert 'v2.5.122' in adm_html, 'admin/app.html version not bumped to v2.5.122'
 
     # 5. GITHUB Repo parity for v2.5.121 files
     if os.path.exists('GITHUB Repo'):

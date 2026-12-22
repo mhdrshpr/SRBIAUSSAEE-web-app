@@ -1,9 +1,9 @@
-const CACHE_NAME = 'ssaee-panel-v2.5.121';
+const CACHE_NAME = 'ssaee-panel-v2.5.122';
 const STATIC_ASSETS = [
   '/',
   '/app.html',
-  '/assets/app.css?v=25121',
-  '/assets/app.js?v=25121',
+  '/assets/app.css?v=25122',
+  '/assets/app.js?v=25122',
   '/assets/logo.png',
   '/assets/logo-black.png',
   '/assets/favicon.svg',

@@ -203,6 +203,7 @@ function admin_api_handle(): void
                 break;
             case 'logout':        admin_do_logout(); json_ok([], 'خروج انجام شد'); break;
             case 'meta':          admin_meta($admin); break;
+            case 'alerts':        admin_action_alerts($admin); break;
             case 'stats':         admin_stats($admin); break;
             case 'list':          admin_action_list($admin); break;
             case 'save':          admin_action_save($admin); break;
@@ -501,7 +502,7 @@ function admin_entities(): array
                 ['Course', 'عنوان دوره', 'text', true],
                 ['Teacher', 'مدرس', 'text', true],
                 ['Phone', 'موبایل', 'text', false],
-                ['Status', 'وضعیت', 'select', false, ['NEW' => 'جدید', 'در انتظار' => 'در انتظار', 'تکمیل شده' => 'تکمیل شده']],
+                ['Status', 'وضعیت', 'select', false, ['NEW' => 'جدید', 'در حال بررسی' => 'در حال بررسی', 'تایید شده' => 'تایید شده', 'رد شده' => 'رد شده']],
             ],
         ],
 
@@ -517,7 +518,7 @@ function admin_entities(): array
                 ['Course', 'عنوان درس', 'text', true],
                 ['Teacher', 'استاد', 'text', true],
                 ['Phone', 'موبایل', 'text', false],
-                ['Status', 'وضعیت', 'select', false, ['NEW' => 'جدید', 'در انتظار' => 'در انتظار', 'تکمیل شده' => 'تکمیل شده']],
+                ['Status', 'وضعیت', 'select', false, ['NEW' => 'جدید', 'در حال بررسی' => 'در حال بررسی', 'تایید شده' => 'تایید شده', 'رد شده' => 'رد شده']],
             ],
         ],
 
@@ -585,7 +586,7 @@ function admin_entities(): array
                 ['Field', 'رشته', 'text', false],
                 ['Course', 'دوره', 'text', false],
                 ['Phone', 'تلفن', 'text', false],
-                ['Status', 'وضعیت', 'select', false, ['NEW' => 'جدید', 'فعال' => 'فعال', 'غیرفعال' => 'غیرفعال']],
+                ['Status', 'وضعیت', 'select', false, ['NEW' => 'جدید', 'در حال بررسی' => 'در حال بررسی', 'تایید شده' => 'تایید شده', 'رد شده' => 'رد شده']],
             ],
         ],
 
@@ -601,7 +602,7 @@ function admin_entities(): array
                 ['AcRank', 'مرتبه علمی', 'text', false],
                 ['Course', 'درس/تخصص', 'text', false],
                 ['Phone', 'تلفن', 'text', false],
-                ['Status', 'وضعیت', 'select', false, ['NEW' => 'جدید', 'فعال' => 'فعال', 'غیرفعال' => 'غیرفعال']],
+                ['Status', 'وضعیت', 'select', false, ['NEW' => 'جدید', 'در حال بررسی' => 'در حال بررسی', 'تایید شده' => 'تایید شده', 'رد شده' => 'رد شده']],
             ],
         ],
 
@@ -614,7 +615,7 @@ function admin_entities(): array
             'fields' => [
                 ['Name', 'نام شرکت', 'text', true],
                 ['Phone', 'تلفن', 'text', false],
-                ['Status', 'وضعیت', 'select', false, ['NEW' => 'جدید', 'فعال' => 'فعال', 'غیرفعال' => 'غیرفعال']],
+                ['Status', 'وضعیت', 'select', false, ['NEW' => 'جدید', 'در حال بررسی' => 'در حال بررسی', 'تایید شده' => 'تایید شده', 'رد شده' => 'رد شده']],
                 ['Note', 'توضیحات', 'textarea', false],
             ],
         ],
@@ -746,13 +747,46 @@ function admin_entities(): array
     ];
 }
 
+function admin_section_roles(array $sec): array
+{
+    $type = $sec['type'] ?? '';
+    if ($type === 'dashboard') {
+        return array_values(ADMIN_ROLES);
+    }
+    $roleTables = admin_role_tables();
+    $entities = admin_entities();
+    $labels = [];
+    foreach (ADMIN_ROLES as $roleKey => $roleLabel) {
+        if (!empty($sec['entities'])) {
+            $perms = $roleTables[$roleKey] ?? [];
+            foreach ($sec['entities'] as $e) {
+                $p = $entities[$e]['perm'] ?? $e;
+                if ($roleKey === 'tech_admin' || in_array($p, $perms, true)) {
+                    $labels[] = $roleLabel;
+                    break;
+                }
+            }
+        } elseif (in_array($type, ['certtpl', 'cardtpl', 'dup_users', 'errorcodes'], true)) {
+            if ($roleKey === 'tech_admin') $labels[] = $roleLabel;
+        } elseif (in_array($type, ['helpeditor', 'trash'], true)) {
+            if (in_array($roleKey, ['tech_admin', 'superadmin'], true)) $labels[] = $roleLabel;
+        } elseif ($type === 'tickets') {
+            if (in_array($roleKey, ['tech_admin', 'superadmin', 'associations_admin'], true)) $labels[] = $roleLabel;
+        } elseif ($type === 'settings') {
+            if (in_array($roleKey, ['tech_admin', 'superadmin'], true)) $labels[] = $roleLabel;
+        }
+    }
+    return $labels;
+}
+
 function admin_sections(array $admin): array
 {
     $sections = [
         ['key' => 'dashboard',     'title' => 'داشبورد',           'icon' => 'layout-dashboard', 'type' => 'dashboard'],
         ['key' => 'certificates',  'title' => 'گواهینامه‌ها',       'icon' => 'award',            'entities' => ['certificates']],
         ['key' => 'members',       'title' => 'اعضا',              'icon' => 'users',            'entities' => ['members', 'membersreq']],
-        ['key' => 'cardtpl',       'title' => 'قالب کارت عضویت',  'icon' => 'id-card',          'type' => 'cardtpl'],        ['key' => 'requests',      'title' => 'کارگاه و کلاس',     'icon' => 'graduation-cap',   'entities' => ['workshopreq', 'classreq']],
+        ['key' => 'cardtpl',       'title' => 'قالب کارت عضویت',  'icon' => 'id-card',          'type' => 'cardtpl'],
+        ['key' => 'requests',      'title' => 'کارگاه و کلاس',     'icon' => 'graduation-cap',   'entities' => ['workshopreq', 'classreq']],
         ['key' => 'registrations', 'title' => 'ثبت‌نام کارگاه',    'icon' => 'clipboard-list',   'entities' => ['registrations']],
         ['key' => 'banners',       'title' => 'لیست کارگاه‌ها',     'icon' => 'image',            'entities' => ['banners']],
         ['key' => 'classes',       'title' => 'لینک کلاس‌ها',      'icon' => 'book-copy',        'entities' => ['class_links']],
@@ -774,6 +808,7 @@ function admin_sections(array $admin): array
 
     $out = [];
     foreach ($sections as $sec) {
+        $sec['roles'] = admin_section_roles($sec);
         if (!empty($sec['entities'])) {
             $visible = array_filter($sec['entities'], fn($e) => admin_can($admin, admin_entities()[$e]['perm']));
             if (!$visible) continue;
@@ -858,40 +893,7 @@ function admin_meta(array $admin): void
         $sections = [['key' => 'dashboard', 'title' => 'داشبورد', 'icon' => 'layout-dashboard', 'type' => 'dashboard']];
     }
 
-    $alerts = [
-        'members'    => 0,
-        'requests'   => 0,
-        'academy'    => $certUntranslated,
-        'collab'     => 0,
-        'tickets'    => 0,
-        'activities' => 0,
-    ];
-    try {
-        if (admin_can($admin, 'membersreq')) {
-            $alerts['members'] = (int)db_val("SELECT COUNT(*) FROM membersreq WHERE Status = 'NEW'");
-        }
-        if (admin_can($admin, 'workshopreq')) {
-            $alerts['requests'] += (int)db_val("SELECT COUNT(*) FROM workshopreq WHERE Status = 'NEW'");
-        }
-        if (admin_can($admin, 'classreq')) {
-            $alerts['requests'] += (int)db_val("SELECT COUNT(*) FROM classreq WHERE Status = 'NEW'");
-        }
-        if (admin_can($admin, 'associations')) {
-            $alerts['collab'] += (int)db_val("SELECT COUNT(*) FROM associations WHERE Status = 'NEW'");
-        }
-        if (admin_can($admin, 'teachers')) {
-            $alerts['collab'] += (int)db_val("SELECT COUNT(*) FROM teachers WHERE Status = 'NEW'");
-        }
-        if (admin_can($admin, 'companies')) {
-            $alerts['collab'] += (int)db_val("SELECT COUNT(*) FROM companies WHERE Status = 'NEW'");
-        }
-        if (admin_can($admin, 'tickets')) {
-            $alerts['tickets'] = (int)db_val("SELECT COUNT(*) FROM bot_support_sessions WHERE status = 'open'");
-        }
-        if (admin_can($admin, 'activities')) {
-            $alerts['activities'] = (int)db_val("SELECT COUNT(*) FROM activities WHERE needs_review = 1");
-        }
-    } catch (Throwable $ex) {}
+    $alerts = admin_compute_alerts($admin, $certUntranslated);
 
     json_ok(['data' => [
         'entities'          => $out,
@@ -900,6 +902,77 @@ function admin_meta(array $admin): void
         'cert_untranslated' => $certUntranslated,
         'alerts'            => $alerts,
     ]]);
+}
+
+function admin_compute_alerts(array $admin, int $certUntranslated = -1): array
+{
+    if ($certUntranslated < 0 && admin_can($admin, 'certificates')) {
+        try {
+            cert_schema_ready();
+            $cols = array_column(db_all("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+                    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'certificates'"), 'COLUMN_NAME');
+            if ($cols && in_array('CourseEn', $cols, true)) {
+                $certUntranslated = (int)db_val("SELECT COUNT(*) FROM certificates WHERE (NameEn IS NULL OR NameEn = '') OR (CourseEn IS NULL OR CourseEn = '')");
+            } elseif ($cols) {
+                $certUntranslated = (int)db_val("SELECT COUNT(*) FROM certificates WHERE (NameEn IS NULL OR NameEn = '')");
+            }
+        } catch (Throwable $ex) {
+            $certUntranslated = 0;
+        }
+    }
+    $certUntranslated = max(0, $certUntranslated);
+    $byEntity = [
+        'membersreq'   => 0,
+        'workshopreq'  => 0,
+        'classreq'     => 0,
+        'associations' => 0,
+        'teachers'     => 0,
+        'companies'    => 0,
+        'certificates' => $certUntranslated,
+        'tickets'      => 0,
+        'activities'   => 0,
+    ];
+    try {
+        if (admin_can($admin, 'membersreq')) {
+            $byEntity['membersreq'] = (int)db_val("SELECT COUNT(*) FROM membersreq WHERE Status = 'NEW'");
+        }
+        if (admin_can($admin, 'workshopreq')) {
+            $byEntity['workshopreq'] = (int)db_val("SELECT COUNT(*) FROM workshopreq WHERE Status IN ('NEW', 'در حال بررسی', 'در انتظار')");
+        }
+        if (admin_can($admin, 'classreq')) {
+            $byEntity['classreq'] = (int)db_val("SELECT COUNT(*) FROM classreq WHERE Status IN ('NEW', 'در حال بررسی', 'در انتظار')");
+        }
+        if (admin_can($admin, 'associations')) {
+            $byEntity['associations'] = (int)db_val("SELECT COUNT(*) FROM associations WHERE Status IN ('NEW', 'در حال بررسی', 'در انتظار')");
+        }
+        if (admin_can($admin, 'teachers')) {
+            $byEntity['teachers'] = (int)db_val("SELECT COUNT(*) FROM teachers WHERE Status IN ('NEW', 'در حال بررسی', 'در انتظار')");
+        }
+        if (admin_can($admin, 'companies')) {
+            $byEntity['companies'] = (int)db_val("SELECT COUNT(*) FROM companies WHERE Status IN ('NEW', 'در حال بررسی', 'در انتظار')");
+        }
+        if (admin_can($admin, 'tickets')) {
+            $byEntity['tickets'] = (int)db_val("SELECT COUNT(*) FROM bot_support_sessions WHERE status = 'open'");
+        }
+        if (admin_can($admin, 'activities')) {
+            $byEntity['activities'] = (int)db_val("SELECT COUNT(*) FROM activities WHERE needs_review = 1");
+        }
+    } catch (Throwable $ex) {}
+
+    return [
+        'members'    => $byEntity['membersreq'],
+        'requests'   => $byEntity['workshopreq'] + $byEntity['classreq'],
+        'academy'    => $certUntranslated,
+        'collab'     => $byEntity['associations'] + $byEntity['teachers'] + $byEntity['companies'],
+        'tickets'    => $byEntity['tickets'],
+        'activities' => $byEntity['activities'],
+        'by_entity'  => $byEntity,
+    ];
+}
+
+function admin_action_alerts(array $admin): void
+{
+    json_ok(['data' => ['alerts' => admin_compute_alerts($admin)]]);
 }
 
 /* ============================================================

@@ -1,0 +1,25 @@
+{
+  "name": "پنل هوشمند انجمن علمی مهندسی برق علوم و تحقیقات",
+  "short_name": "انجمن برق",
+  "description": "سامانه هوشمند و جامع انجمن علمی مهندسی برق علوم و تحقیقات — گواهینامه‌ها، کارگاه‌ها و خدمات دانشجویی.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "fa",
+  "theme_color": "#0a0a0a",
+  "background_color": "#0a0a0a",
+  "icons": [
+    {
+      "src": "assets/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

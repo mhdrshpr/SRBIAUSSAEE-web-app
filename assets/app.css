@@ -63,17 +63,97 @@ body { font-family: 'YekanBakh', Tahoma, sans-serif; background: var(--bg); colo
 i[data-lucide], svg.lucide { width: 1.1em; height: 1.1em; vertical-align: -0.15em; }
 
 /* ---------- Splash ---------- */
-.splash { position: fixed; inset: 0; z-index: 300; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; transition: opacity .5s, visibility .5s; padding: 24px; }
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  transition: opacity .45s ease, visibility .45s ease;
+  padding: 24px;
+  overflow: hidden;
+}
 .splash.done { opacity: 0; visibility: hidden; pointer-events: none; }
-.splash-logo { font-size: 2rem; font-weight: 800; letter-spacing: 4px; color: var(--accent); }
+.splash-ambient {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 68%);
+  pointer-events: none;
+  filter: blur(18px);
+}
+.splash-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 320px;
+  background: color-mix(in srgb, var(--bg-2) 90%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  padding: 32px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, .42);
+  animation: splashIn .45s cubic-bezier(.22, 1, .36, 1);
+}
+@supports (corner-shape: squircle) {
+  .splash-card { corner-shape: squircle; border-radius: 34px; }
+}
+@keyframes splashIn {
+  from { opacity: 0; transform: translateY(12px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
 .splash-brand { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
-.splash-logo-img { width: 108px; max-width: 112px; height: auto; max-height: 50px; object-fit: contain; display: block; margin: 0 auto; }
-.splash-org { font-size: .94rem; font-weight: 700; color: var(--text); letter-spacing: 0; line-height: 1.7; }
-.splash-loader { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 240px; }
-.splash-progress { position: relative; width: 100%; height: 7px; background: var(--bg-3); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
-.splash-progress-bar { width: 22%; height: 100%; background: linear-gradient(90deg, var(--accent-dark), var(--accent)); border-radius: 999px; transition: width .35s cubic-bezier(.22, 1, .36, 1); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 45%, transparent); }
-.splash-loading-text { font-size: .82rem; color: var(--muted); font-weight: 500; }
-.splash-version { font-size: .74rem; color: var(--muted); opacity: .75; margin-top: 2px; font-weight: 600; }
+.splash-logo-img { width: 112px; max-width: 118px; height: auto; max-height: 52px; object-fit: contain; display: block; margin: 0 auto; }
+.splash-org { font-size: .92rem; font-weight: 800; color: var(--text); line-height: 1.75; }
+.splash-loader { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.splash-progress {
+  position: relative;
+  width: 100%;
+  height: 8px;
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.splash-progress-bar {
+  position: relative;
+  width: 24%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-dark), var(--accent));
+  border-radius: 999px;
+  transition: width .35s cubic-bezier(.22, 1, .36, 1);
+  overflow: hidden;
+}
+.splash-progress-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent);
+  animation: splashSweep 1.3s ease-in-out infinite;
+}
+@keyframes splashSweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+.splash-loading-text { font-size: .8rem; color: var(--muted); font-weight: 600; }
+.splash-version {
+  font-size: .72rem;
+  color: var(--muted);
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-weight: 600;
+  opacity: .85;
+}
 .splash-error { display: flex; flex-direction: column; align-items: center; gap: 10px; background: var(--bg-2); border: 1px solid var(--danger); border-radius: var(--radius); padding: 20px 24px; max-width: 380px; text-align: center; }
 .splash-error i, .splash-error svg { width: 32px; height: 32px; color: var(--danger); }
 .splash-error p { color: var(--muted); font-size: .85rem; line-height: 1.9; }
@@ -923,4 +1003,77 @@ i.bi {
   color: var(--accent);
   font-weight: 700;
   font-size: .7rem;
+}
+
+/* Notification Bell & List */
+.notif-btn { position: relative; }
+.notif-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger, #ff5d5d);
+  box-shadow: 0 0 0 2px var(--bg);
+  animation: notifPulse 1.5s infinite;
+}
+@keyframes notifPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: .75; }
+}
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.notif-item {
+  padding: 12px 14px;
+  border-radius: 14px;
+  corner-shape: squircle;
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color .2s;
+}
+.notif-item.unread {
+  border-color: var(--accent);
+  background: rgba(255, 204, 0, .06);
+}
+.notif-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: .85rem;
+}
+.notif-item-body {
+  font-size: .8rem;
+  color: var(--muted);
+  line-height: 1.8;
+  margin: 0;
+}
+
+/* Dual-Language Cert & LinkedIn Buttons */
+.cert-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.btn-linkedin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #0a66c2;
+  color: #fff !important;
+  border: 1px solid #0a66c2;
+}
+.btn-linkedin:hover {
+  background: #004182;
+  border-color: #004182;
 }

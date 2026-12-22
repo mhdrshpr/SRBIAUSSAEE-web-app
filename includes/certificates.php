@@ -1,6 +1,6 @@
 <?php
 /* ============================================================
-   SSAEE — Certificate PNG renderer (image master output)
+   انجمن علمی مهندسی برق علوم و تحقیقات — Certificate PNG renderer (EN & FA)
    -----------------------------------------------------------
    Text pipeline per field:
      database UTF-8 (logical order)
@@ -142,18 +142,84 @@ function cert_schema_ready(): bool
     return $ready;
 }
 
-/** Hide a template field (kept in DB, excluded from render + editor). */
-function cert_hide_field(string $key): bool
+function cert_lang(string $lang): string
+{
+    return strtolower(trim($lang)) === 'fa' ? 'fa' : 'en';
+}
+
+function cert_create_gd_image(string $path, ?string $mime = null)
+{
+    if ($mime === null) {
+        $info = @getimagesize($path);
+        $mime = $info['mime'] ?? '';
+    }
+    return match ($mime) {
+        'image/jpeg' => @imagecreatefromjpeg($path),
+        'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($path) : false,
+        default      => @imagecreatefrompng($path),
+    };
+}
+
+function cert_fa_default_fields(): array
+{
+    return [
+        ['field_key' => 'name_fa',     'label' => 'نام فارسی',           'x_pos' => 1100, 'y_pos' => 420, 'font_size' => 40, 'width' => 0,   'font_color' => '#111111', 'align' => 'right',  'enabled' => 1],
+        ['field_key' => 'national_id', 'label' => 'کد ملی',              'x_pos' => 1100, 'y_pos' => 480, 'font_size' => 24, 'width' => 0,   'font_color' => '#333333', 'align' => 'right',  'enabled' => 1],
+        ['field_key' => 'course',      'label' => 'عنوان دوره (فارسی)',  'x_pos' => 1100, 'y_pos' => 560, 'font_size' => 30, 'width' => 0,   'font_color' => '#111111', 'align' => 'right',  'enabled' => 1],
+        ['field_key' => 'custom_text', 'label' => 'نوع گواهی / توضیح',   'x_pos' => 1100, 'y_pos' => 620, 'font_size' => 24, 'width' => 0,   'font_color' => '#333333', 'align' => 'right',  'enabled' => 1],
+        ['field_key' => 'cert_id',     'label' => 'شماره گواهینامه',     'x_pos' => 360,  'y_pos' => 860, 'font_size' => 20, 'width' => 0,   'font_color' => '#444444', 'align' => 'left',   'enabled' => 1],
+        ['field_key' => 'issue_date',  'label' => 'تاریخ صدور',          'x_pos' => 360,  'y_pos' => 900, 'font_size' => 20, 'width' => 0,   'font_color' => '#444444', 'align' => 'left',   'enabled' => 1],
+        ['field_key' => 'print_date',  'label' => 'تاریخ چاپ',           'x_pos' => 360,  'y_pos' => 940, 'font_size' => 20, 'width' => 0,   'font_color' => '#444444', 'align' => 'left',   'enabled' => 1],
+        ['field_key' => 'president',   'label' => 'نام دبیر انجمن',      'x_pos' => 900,  'y_pos' => 760, 'font_size' => 26, 'width' => 0,   'font_color' => '#1a1a1a', 'align' => 'right',  'enabled' => 1],
+        ['field_key' => 'signature',   'label' => 'مهر / امضای دبیر',    'x_pos' => 900,  'y_pos' => 520, 'font_size' => 0,  'width' => 260, 'font_color' => '#000000', 'align' => 'center', 'enabled' => 1],
+    ];
+}
+
+function cert_fa_all_fields(): array
+{
+    $raw = json_decode((string)setting('cert_template_fields_fa', '[]'), true);
+    if (!is_array($raw) || !$raw) {
+        return cert_fa_default_fields();
+    }
+    $out = [];
+    foreach ($raw as $f) {
+        if (!is_array($f) || empty($f['field_key'])) continue;
+        $out[] = [
+            'field_key'  => (string)$f['field_key'],
+            'label'      => (string)($f['label'] ?? $f['field_key']),
+            'x_pos'      => (int)($f['x_pos'] ?? 0),
+            'y_pos'      => (int)($f['y_pos'] ?? 0),
+            'font_size'  => (int)($f['font_size'] ?? 24),
+            'width'      => (int)($f['width'] ?? 0),
+            'font_color' => (string)($f['font_color'] ?? '#000000'),
+            'align'      => (string)($f['align'] ?? 'right'),
+            'enabled'    => isset($f['enabled']) ? (int)$f['enabled'] : 1,
+        ];
+    }
+    return $out ?: cert_fa_default_fields();
+}
+
+/** Hide a template field (kept in DB/settings, excluded from render + editor). */
+function cert_hide_field(string $key, string $lang = 'en'): bool
 {
     $key = preg_replace('/[^a-z0-9_]/', '', strtolower(trim($key)));
     if ($key === '') return false;
+    if (cert_lang($lang) === 'fa') {
+        $fields = cert_fa_all_fields();
+        $found = false;
+        foreach ($fields as &$f) {
+            if ($f['field_key'] === $key) { $f['enabled'] = 0; $found = true; }
+        }
+        unset($f);
+        if ($found) setting_set('cert_template_fields_fa', json_encode($fields, JSON_UNESCAPED_UNICODE));
+        return $found;
+    }
     cert_schema_ready();
     try {
         if (in_array('enabled', cert_columns('cert_template_fields'), true)) {
             db_exec("UPDATE `cert_template_fields` SET `enabled` = 0 WHERE `field_key` = ?", [$key]);
             return true;
         }
-        // no enabled column (missing grants): delete the row (defaults re-seed later)
         db_exec("DELETE FROM `cert_template_fields` WHERE `field_key` = ?", [$key]);
         return true;
     } catch (Throwable $ex) {
@@ -163,10 +229,20 @@ function cert_hide_field(string $key): bool
 }
 
 /** Restore one hidden field (by key). */
-function cert_show_field(string $key): bool
+function cert_show_field(string $key, string $lang = 'en'): bool
 {
     $key = preg_replace('/[^a-z0-9_]/', '', strtolower(trim($key)));
     if ($key === '') return false;
+    if (cert_lang($lang) === 'fa') {
+        $fields = cert_fa_all_fields();
+        $found = false;
+        foreach ($fields as &$f) {
+            if ($f['field_key'] === $key) { $f['enabled'] = 1; $found = true; }
+        }
+        unset($f);
+        if ($found) setting_set('cert_template_fields_fa', json_encode($fields, JSON_UNESCAPED_UNICODE));
+        return $found;
+    }
     cert_schema_ready();
     if (!in_array('enabled', cert_columns('cert_template_fields'), true)) return false;
     try {
@@ -179,16 +255,35 @@ function cert_show_field(string $key): bool
 }
 
 /** Restore every hidden field. */
-function cert_show_all_fields(): int
+function cert_show_all_fields(string $lang = 'en'): int
 {
+    if (cert_lang($lang) === 'fa') {
+        $fields = cert_fa_all_fields();
+        $n = 0;
+        foreach ($fields as &$f) {
+            if ((int)($f['enabled'] ?? 1) === 0) { $f['enabled'] = 1; $n++; }
+        }
+        unset($f);
+        if ($n > 0) setting_set('cert_template_fields_fa', json_encode($fields, JSON_UNESCAPED_UNICODE));
+        return $n;
+    }
     cert_schema_ready();
     if (!in_array('enabled', cert_columns('cert_template_fields'), true)) return 0;
     try { return db_exec("UPDATE `cert_template_fields` SET `enabled` = 1 WHERE `enabled` = 0"); } catch (Throwable $ex) { return 0; }
 }
 
 /** Keys/labels of currently hidden fields (for the restore UI). */
-function cert_hidden_fields(): array
+function cert_hidden_fields(string $lang = 'en'): array
 {
+    if (cert_lang($lang) === 'fa') {
+        $out = [];
+        foreach (cert_fa_all_fields() as $f) {
+            if ((int)($f['enabled'] ?? 1) === 0) {
+                $out[] = ['field_key' => $f['field_key'], 'label' => $f['label']];
+            }
+        }
+        return $out;
+    }
     cert_schema_ready();
     if (!in_array('enabled', cert_columns('cert_template_fields'), true)) return [];
     try {
@@ -544,22 +639,33 @@ function cert_secretary(): ?array
     return $sec === false ? null : $sec;
 }
 
-/** President name for documents (English-first). */
-function cert_president_name(): string
+/** President name for documents (EN-first for EN, FA-first for FA). */
+function cert_president_name(string $lang = 'en'): string
 {
     $s = cert_secretary();
     if ($s !== null) {
-        $en = trim((string)($s['name_en'] ?? ''));
-        if ($en !== '') return $en;
         $fa = trim((string)($s['name'] ?? ''));
-        if ($fa !== '') return $fa;
+        $en = trim((string)($s['name_en'] ?? ''));
+        if (cert_lang($lang) === 'fa') {
+            if ($fa !== '') return $fa;
+            if ($en !== '') return $en;
+        } else {
+            if ($en !== '') return $en;
+            if ($fa !== '') return $fa;
+        }
     }
-    return trim((string)setting('cert_president', 'Secretary'));
+    return trim((string)setting('cert_president', cert_lang($lang) === 'fa' ? 'دبیر انجمن' : 'Secretary'));
 }
 
-/** Signature/stamp file path of the secretary (auto) or legacy global upload. */
-function cert_signature_path(): string
+/** Signature/stamp file path of the secretary (auto) or per-language upload. */
+function cert_signature_path(string $lang = 'en'): string
 {
+    if (cert_lang($lang) === 'fa') {
+        $relFa = (string)setting('cert_signature_file_fa', '');
+        if ($relFa !== '' && is_file(BASE_PATH . '/' . ltrim($relFa, '/'))) {
+            return BASE_PATH . '/' . ltrim($relFa, '/');
+        }
+    }
     $s = cert_secretary();
     if ($s !== null) {
         $rel = trim((string)($s['signature'] ?? ''));
@@ -590,7 +696,7 @@ function cert_paste_centered($img, string $srcPath, int $cx, int $cy, int $side)
 {
     $si = @getimagesize($srcPath);
     if (!$si || $side <= 0) return false;
-    $sig = $si['mime'] === 'image/jpeg' ? @imagecreatefromjpeg($srcPath) : @imagecreatefrompng($srcPath);
+    $sig = cert_create_gd_image($srcPath, $si['mime'] ?? null);
     if (!$sig) return false;
     $sw = imagesx($sig); $sh = imagesy($sig);
     if ($sw <= 0 || $sh <= 0) { imagedestroy($sig); return false; }
@@ -685,7 +791,7 @@ function card_render_png(array $member, ?string &$error = null): ?string
     if ($tpl === '') { $error = 'قالب کارت عضویت هنوز آپلود نشده است'; return null; }
     $info = @getimagesize($tpl);
     if (!$info) { $error = 'قالب کارت قابل خواندن نیست'; return null; }
-    $img = $info['mime'] === 'image/jpeg' ? @imagecreatefromjpeg($tpl) : @imagecreatefrompng($tpl);
+    $img = cert_create_gd_image($tpl, $info['mime'] ?? null);
     if (!$img) { $error = 'پردازش قالب کارت ناموفق بود'; return null; }
     imagealphablending($img, true);
     imagesavealpha($img, true);
@@ -761,17 +867,22 @@ function cert_fonts_usable(): array
    Renderer (certificates)
    ------------------------------------------------------------ */
 
-function cert_template_path(): string
+function cert_template_path(string $lang = 'en'): string
 {
-    $rel = (string)setting('cert_template_file', '');
+    $key = cert_lang($lang) === 'fa' ? 'cert_template_file_fa' : 'cert_template_file';
+    $rel = (string)setting($key, '');
     return $rel !== '' && is_file(BASE_PATH . '/' . ltrim($rel, '/')) ? BASE_PATH . '/' . ltrim($rel, '/') : '';
 }
 /**
  * Template field rows. $onlyEnabled=true → active fields (renderer);
  * false → every field incl. hidden ones (editor shows them faded).
  */
-function cert_template_fields(bool $onlyEnabled = true): array
+function cert_template_fields(bool $onlyEnabled = true, string $lang = 'en'): array
 {
+    if (cert_lang($lang) === 'fa') {
+        $rows = cert_fa_all_fields();
+        return $onlyEnabled ? array_values(array_filter($rows, static fn($r) => (int)($r['enabled'] ?? 1) === 1)) : $rows;
+    }
     cert_schema_ready();
     // Tolerate missing optional columns (align/width/enabled) on servers without ALTER grants.
     $cols = cert_columns('cert_template_fields');
@@ -802,11 +913,12 @@ function cert_hex_rgb(string $hex): array
     return [(int)($c[0] ?? 0), (int)($c[1] ?? 0), (int)($c[2] ?? 0)];
 }
 
-function cert_render_png(array $cert, ?string &$error = null): ?string
+function cert_render_png(array $cert, ?string &$error = null, string $lang = 'en'): ?string
 {
     $error = null;
+    $lang = cert_lang($lang);
     if (!function_exists('imagettftext')) { $error = cert_fail('FreeType روی سرور فعال نیست (GD بدون پشتیبانی TTF)'); return null; }
-    $tpl = cert_template_path();
+    $tpl = cert_template_path($lang);
     if ($tpl === '') { $error = cert_fail('قالب گواهینامه هنوز آپلود نشده است'); return null; }
     $info = @getimagesize($tpl);
     if (!$info) { $error = cert_fail('قالب قابل خواندن نیست: ' . basename($tpl)); return null; }
@@ -844,27 +956,41 @@ function cert_render_png(array $cert, ?string &$error = null): ?string
         error_log('[cert] note: rendering with a non-shaping font (fine for English text): ' . basename((string)$fonts['bold']));
     }
 
-    // English document texts (template language = English).
     $courseEn = trim((string)($cert['CourseEn'] ?? ''));
-    $data = [
-        'name_fa'     => trim((string)($cert['NameFa'] ?? '')),
-        'name_en'     => trim((string)($cert['NameEn'] ?? '')) ?: trim((string)($cert['NameFa'] ?? '')),
-        'national_id' => trim((string)($cert['NationalID'] ?? '')),
-        'cert_id'     => trim((string)($cert['ID'] ?? '')),
-        'course'      => $courseEn !== '' ? $courseEn : trim((string)($cert['Course'] ?? '')),
-        'issue_date'  => cert_en_date($cert['IssueDate'] ?? null) ?: cert_en_date(date('Y-m-d')),
-        'print_date'  => cert_en_date(date('Y-m-d')),
-        'exp_date'    => cert_en_date($cert['ExpDate'] ?? null) ?: 'Permanent',
-        'president'   => cert_president_name(),
-        'custom_text' => trim((string)($cert['CertType'] ?? '')),
-    ];
-    $sigPath = cert_signature_path();
+    $courseFa = trim((string)($cert['Course'] ?? ''));
+    if ($lang === 'fa') {
+        $data = [
+            'name_fa'     => trim((string)($cert['NameFa'] ?? '')),
+            'name_en'     => trim((string)($cert['NameEn'] ?? '')) ?: trim((string)($cert['NameFa'] ?? '')),
+            'national_id' => trim((string)($cert['NationalID'] ?? '')),
+            'cert_id'     => trim((string)($cert['ID'] ?? '')),
+            'course'      => $courseFa !== '' ? $courseFa : $courseEn,
+            'issue_date'  => date_jalali($cert['IssueDate'] ?? date('Y-m-d')),
+            'print_date'  => date_jalali(date('Y-m-d')),
+            'exp_date'    => !empty($cert['ExpDate']) ? date_jalali($cert['ExpDate']) : 'دائمی',
+            'president'   => cert_president_name('fa'),
+            'custom_text' => trim((string)($cert['CertType'] ?? '')),
+        ];
+    } else {
+        $data = [
+            'name_fa'     => trim((string)($cert['NameFa'] ?? '')),
+            'name_en'     => trim((string)($cert['NameEn'] ?? '')) ?: trim((string)($cert['NameFa'] ?? '')),
+            'national_id' => trim((string)($cert['NationalID'] ?? '')),
+            'cert_id'     => trim((string)($cert['ID'] ?? '')),
+            'course'      => $courseEn !== '' ? $courseEn : $courseFa,
+            'issue_date'  => cert_en_date($cert['IssueDate'] ?? null) ?: cert_en_date(date('Y-m-d')),
+            'print_date'  => cert_en_date(date('Y-m-d')),
+            'exp_date'    => cert_en_date($cert['ExpDate'] ?? null) ?: 'Permanent',
+            'president'   => cert_president_name('en'),
+            'custom_text' => trim((string)($cert['CertType'] ?? '')),
+        ];
+    }
+    $sigPath = cert_signature_path($lang);
 
     $okCount = 0; $fail = 0;
-    foreach (cert_template_fields() as $f) {
+    foreach (cert_template_fields(true, $lang) as $f) {
         $key = (string)$f['field_key'];
         if ($key === 'signature') {
-            // x_pos/y_pos = CENTER of the square; width = side length
             if ($sigPath === '') continue;
             $side = max(24, (int)($f['width'] ?? 260));
             if (cert_paste_centered($img, $sigPath, (int)$f['x_pos'], (int)$f['y_pos'], $side)) $okCount++;
@@ -872,13 +998,16 @@ function cert_render_png(array $cert, ?string &$error = null): ?string
         }
         $val = $data[$key] ?? '';
         if ($val === '') continue;
-        // English documents: left-aligned by default (x_pos = LEFT edge)
         $font = in_array($key, ['name_fa', 'name_en'], true) ? $fonts['bold'] : $fonts['reg'];
         $px = max(16, (int)($f['font_size'] ?: 32));
         $rgb = cert_hex_rgb((string)($f['font_color'] ?: '#000000'));
         $col = imagecolorallocate($img, $rgb[0], $rgb[1], $rgb[2]);
         $align = strtolower((string)($f['align'] ?? ''));
-        if ($align !== 'center' && $align !== 'right') $align = 'left';
+        if ($lang === 'fa') {
+            if ($align !== 'center' && $align !== 'left') $align = 'right';
+        } else {
+            if ($align !== 'center' && $align !== 'right') $align = 'left';
+        }
         $drawn = PersianGd::draw($img, $val, (string)$font, $px, (int)$col, (int)$f['x_pos'], (int)$f['y_pos'], $align);
         $drawn ? $okCount++ : $fail++;
         if (!$drawn) error_log('[cert] draw failed for ' . $key);
@@ -916,14 +1045,15 @@ function cert_certificate_row(string $certId): ?array
     return $row;
 }
 
-function cert_stream_png(string $certId, bool $attachment): void
+function cert_stream_png(string $certId, bool $attachment, string $lang = 'en'): void
 {
+    $lang = cert_lang($lang);
     cert_schema_ready();
     $row = cert_certificate_row($certId);
     if ($row === null) json_err('گواهینامه‌ای با این کد یافت نشد', 404);
     $err = null;
     try {
-        $png = cert_render_png($row, $err);
+        $png = cert_render_png($row, $err, $lang);
     } catch (Throwable $ex) {
         error_log('[cert_stream] ' . $ex->getMessage());
         json_err('تولید تصویر ناموفق بود — ' . mb_substr($ex->getMessage(), 0, 120), 503);
@@ -934,7 +1064,7 @@ function cert_stream_png(string $certId, bool $attachment): void
     header('Content-Length: ' . strlen($png));
     header('Cache-Control: no-store, max-age=0');
     header('X-Content-Type-Options: nosniff');
-    header('Content-Disposition: ' . ($attachment ? 'attachment' : 'inline') . '; filename="certificate-' . $safe . '.png"');
+    header('Content-Disposition: ' . ($attachment ? 'attachment' : 'inline') . '; filename="certificate-' . $safe . '-' . $lang . '.png"');
     echo $png;
     exit;
 }
@@ -943,7 +1073,7 @@ function cert_stream_png(string $certId, bool $attachment): void
    Admin status + sample + selftest/glyph sheet (diagnostics)
    ------------------------------------------------------------ */
 
-function cert_render_status(): array
+function cert_render_status(string $lang = 'en'): array
 {
     $cap = cert_fonts_capable();
     $missing = [];
@@ -964,7 +1094,7 @@ function cert_render_status(): array
         'shaping_ok' => $shapingOk,
         'missing'    => $missing,
         'font_error' => cert_font_last_error(),
-        'template'   => cert_template_path() !== '',
+        'template'   => cert_template_path($lang) !== '',
         'freetype'   => function_exists('imagettftext'),
         'note'       => $shapingOk
             ? 'فونت لوکال با گلیف‌های اتصال فعال است (assets/fonts)'
@@ -972,15 +1102,16 @@ function cert_render_status(): array
     ];
 }
 
-function cert_sample_png(?string &$error = null): ?string
+function cert_sample_png(?string &$error = null, string $lang = 'en'): ?string
 {
     $error = null;
+    $lang = cert_lang($lang);
     return cert_render_png([
         'ID' => 'CRT-SAMPLE', 'NameFa' => 'علی محمدی', 'NameEn' => 'Ali Mohammadi',
         'NationalID' => '0012345678', 'Course' => 'مهندسی برق', 'CourseEn' => 'Electrical Engineering',
-        'CertType' => 'Attendance Certificate',
+        'CertType' => $lang === 'fa' ? 'گواهی حضور در دوره' : 'Attendance Certificate',
         'IssueDate' => date('Y-m-d'), 'ExpDate' => null,
-    ], $error);
+    ], $error, $lang);
 }
 
 /** sheet of the mandatory test corpus through the real pipeline */

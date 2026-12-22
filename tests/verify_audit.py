@@ -200,6 +200,78 @@ def test_v24_updates():
 
     print("[OK] PASS: Local Bootstrap Icons, blur maintenance mode, and duplicate users wizard verified.")
 
+def test_v25_updates():
+    import json
+
+    # 1. Dual-language certificate engine
+    with open('includes/certificates.php', 'r', encoding='utf-8') as f:
+        certs = f.read()
+    assert 'cert_fa_default_fields(' in certs, 'Missing Persian cert default fields'
+    assert 'cert_create_gd_image(' in certs and 'imagecreatefromwebp' in certs, 'Missing WebP-aware GD loader'
+
+    # 2. LinkedIn + Dual-lang + Notifications in site.php & app.js & app.html
+    with open('includes/site.php', 'r', encoding='utf-8') as f:
+        site = f.read()
+    assert "case 'notifications':" in site and "case 'notifications_read':" in site, 'Missing notifications API routes'
+    assert 'function site_notifications(' in site and 'function site_notifications_read(' in site, 'Missing notifications handlers'
+
+    with open('assets/app.js', 'r', encoding='utf-8') as f:
+        app_js = f.read()
+    assert 'function linkedInCertUrl(' in app_js and 'linkedin.com/profile/add' in app_js, 'Missing LinkedIn cert helper'
+    assert 'گواهی فارسی' in app_js and 'گواهی انگلیسی' in app_js, 'Missing dual-language cert buttons'
+    assert 'function loadNotifications(' in app_js, 'Missing loadNotifications()'
+    assert "APP_VERSION = '2.5.121'" in app_js, 'app.js version not bumped to 2.5.121'
+
+    with open('app.html', 'r', encoding='utf-8') as f:
+        app_html = f.read()
+    assert 'id="notifBtn"' in app_html and 'id="modalNotifications"' in app_html, 'Missing notification bell/modal in app.html'
+    assert "rel='manifest' href='manifest.json'" in app_html, 'Missing manifest link in app.html'
+    assert 'v2.5.121' in app_html, 'app.html version not bumped to v2.5.121'
+
+    # 3. PWA manifest & service worker
+    assert os.path.exists('manifest.json') and os.path.exists('sw.js'), 'Missing manifest.json or sw.js'
+    with open('manifest.json', 'r', encoding='utf-8') as f:
+        mf = json.load(f)
+    assert mf.get('display') == 'standalone' and mf.get('dir') == 'rtl', 'Invalid PWA manifest.json'
+    with open('sw.js', 'r', encoding='utf-8') as f:
+        sw = f.read()
+    assert "url.searchParams.has('api')" in sw and "url.pathname.startsWith('/admin')" in sw, 'sw.js must bypass API and /admin'
+
+    # 4. Admin tickets, WebP converter, alerts, squircle CSS, version 2.5.121
+    with open('includes/admin.php', 'r', encoding='utf-8') as f:
+        adm = f.read()
+    assert 'function admin_convert_to_webp(' in adm, 'Missing WebP converter in admin.php'
+    assert 'function admin_action_tickets(' in adm and "case 'tickets':" in adm, 'Missing tickets handler in admin.php'
+    for role in ["'tech_admin'", "'superadmin'", "'associations_admin'"]:
+        assert role in adm, f'Missing role {role}'
+
+    with open('admin/assets/admin.js', 'r', encoding='utf-8') as f:
+        adm_js = f.read()
+    assert 'function renderTicketsSection(' in adm_js, 'Missing tickets UI in admin.js'
+    assert 'function syncSidebarAlerts(' in adm_js, 'Missing sidebar alerts sync in admin.js'
+    assert "2.5.121" in adm_js, 'admin.js version not bumped to 2.5.121'
+
+    with open('admin/assets/admin.css', 'r', encoding='utf-8') as f:
+        adm_css = f.read()
+    assert 'corner-shape: squircle;' in adm_css and '.ticket-thread' in adm_css, 'Missing squircle or ticket thread styles in admin.css'
+
+    with open('admin/app.html', 'r', encoding='utf-8') as f:
+        adm_html = f.read()
+    assert 'v2.5.121' in adm_html, 'admin/app.html version not bumped to v2.5.121'
+
+    # 5. GITHUB Repo parity for v2.5.121 files
+    if os.path.exists('GITHUB Repo'):
+        for rel in [
+            'manifest.json', 'sw.js', 'app.html', 'assets/app.css', 'assets/app.js',
+            'admin/app.html', 'admin/assets/admin.css', 'admin/assets/admin.js',
+            'includes/certificates.php', 'includes/site.php', 'includes/admin.php',
+        ]:
+            dst = os.path.join('GITHUB Repo', rel)
+            assert os.path.exists(dst), f'Missing in GITHUB Repo: {rel}'
+            assert open(rel, 'rb').read() == open(dst, 'rb').read(), f'GITHUB Repo mismatch: {rel}'
+
+    print("[OK] PASS: v2.5.121 features (dual-lang certs, LinkedIn, notifications, tickets, PWA, WebP, squircle, GITHUB Repo parity) verified.")
+
 if __name__ == '__main__':
     print("=" * 60)
     print("PANEL AUDIT VERIFICATION TEST HARNESS")
@@ -214,6 +286,7 @@ if __name__ == '__main__':
     test_mirror_parity()
     test_floating_navbars()
     test_v24_updates()
+    test_v25_updates()
     print("=" * 60)
     print("ALL VERIFICATION TESTS PASSED SUCCESSFULLY! (100% GREEN)")
     print("=" * 60)

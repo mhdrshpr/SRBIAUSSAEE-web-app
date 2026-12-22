@@ -1,5 +1,5 @@
 /* ============================================================
-   پنل مدیریت انجمن علمی مهندسی برق علوم و تحقیقات — SPA logic (v2.4.120)
+   پنل مدیریت انجمن علمی مهندسی برق علوم و تحقیقات — SPA logic (v2.5.121)
    Theme (dark/light) · Charts · PDF export · Live search
    Multi-role · Responsive
    ============================================================ */
@@ -29,7 +29,7 @@
 
   /* ---------------- helpers ---------------- */
 
-  const APP_VERSION = window.ADMIN?.version || '2.4.120';
+  const APP_VERSION = window.ADMIN?.version || '2.5.121';
   const BI_MAP = {'1': '1-circle-fill', '2': '2-circle-fill', '3': '3-circle-fill', 'activity': 'activity', 'alert-circle': 'exclamation-circle-fill', 'alert-octagon': 'exclamation-octagon-fill', 'alert-triangle': 'exclamation-triangle-fill', 'arrow-right': 'arrow-right-circle-fill', 'at-sign': 'at', 'award': 'award-fill', 'badge-check': 'patch-check-fill', 'ban': 'slash-circle-fill', 'bar-chart-3': 'bar-chart-fill', 'bell': 'bell-fill', 'bell-off': 'bell-slash-fill', 'bell-ring': 'bell-fill', 'book-copy': 'journals', 'book-open': 'book-fill', 'bot': 'robot', 'braces': 'braces', 'briefcase': 'briefcase-fill', 'bug': 'bug-fill', 'building-2': 'buildings-fill', 'calendar': 'calendar-fill', 'calendar-check': 'calendar-check-fill', 'calendar-clock': 'calendar-event-fill', 'calendar-x': 'calendar-x-fill', 'check': 'check-lg', 'check-circle': 'check-circle-fill', 'check-circle-2': 'check-circle-fill', 'chevron-down': 'chevron-down', 'chevron-left': 'chevron-left', 'chevron-right': 'chevron-right', 'circle-help': 'question-circle-fill', 'circle-slash': 'slash-circle-fill', 'clipboard-check': 'clipboard-check-fill', 'clipboard-list': 'clipboard-data-fill', 'clock': 'clock-fill', 'coins': 'coin', 'construction': 'cone-striped', 'copy': 'copy', 'credit-card': 'credit-card-fill', 'crown': 'trophy-fill', 'database': 'database-fill', 'database-backup': 'database-fill-gear', 'database-off': 'database-fill-x', 'download': 'cloud-arrow-down-fill', 'eye': 'eye-fill', 'eye-off': 'eye-slash-fill', 'file-down': 'file-earmark-arrow-down-fill', 'file-image': 'file-earmark-image-fill', 'file-question': 'file-earmark-medical-fill', 'file-search': 'file-earmark-richtext-fill', 'file-spreadsheet': 'file-earmark-spreadsheet-fill', 'file-text': 'file-earmark-text-fill', 'file-warning': 'file-earmark-excel-fill', 'file-x': 'file-earmark-x-fill', 'flame': 'fire', 'flask-conical': 'eyedropper', 'folder-check': 'folder-check', 'folder-lock': 'folder-fill', 'gauge': 'speedometer', 'gem': 'gem', 'globe': 'globe2', 'graduation-cap': 'mortarboard-fill', 'grid-3x3': 'grid-3x3-gap-fill', 'hammer': 'hammer', 'handshake': 'people-fill', 'hard-drive': 'hdd-fill', 'hash': 'hash', 'history': 'clock-history', 'house': 'house-door-fill', 'id-card': 'person-vcard-fill', 'image': 'image-fill', 'image-off': 'file-earmark-x-fill', 'image-up': 'file-earmark-image-fill', 'info': 'info-circle-fill', 'instagram': 'instagram', 'key-round': 'key-fill', 'key-square': 'key-fill', 'layout-dashboard': 'grid-1x2-fill', 'life-buoy': 'life-preserver', 'lightbulb': 'lightbulb-fill', 'link': 'link-45deg', 'linkedin': 'linkedin', 'list': 'list-ul', 'list-filter': 'funnel-fill', 'loader-circle': 'arrow-repeat', 'lock': 'lock-fill', 'log-in': 'box-arrow-in-left', 'log-out': 'box-arrow-right', 'login': 'box-arrow-in-left', 'mail-check': 'envelope-check-fill', 'mail-warning': 'envelope-exclamation-fill', 'megaphone': 'megaphone-fill', 'megaphone-off': 'megaphone-fill', 'menu': 'list', 'message-circle': 'chat-dots-fill', 'message-square': 'chat-right-text-fill', 'monitor-off': 'display', 'monitor-smartphone': 'phone-fill', 'monitor-x': 'display', 'moon': 'moon-stars-fill', 'mouse-pointer-click': 'cursor-fill', 'panel-right-close': 'layout-sidebar-inset-reverse', 'panel-right-open': 'layout-sidebar-reverse', 'pen-tool': 'vector-pen', 'pencil': 'pencil-fill', 'person-standing': 'person-workspace', 'phone': 'telephone-fill', 'phone-call': 'telephone-outbound-fill', 'pie-chart': 'pie-chart-fill', 'plus': 'plus-circle-fill', 'power': 'power', 'presentation': 'easel2-fill', 'receipt': 'receipt', 'refresh': 'arrow-clockwise', 'refresh-cw': 'arrow-clockwise', 'refresh-rotate': 'arrow-clockwise', 'rocket': 'rocket-takeoff-fill', 'satellite-dish': 'broadcast-pin', 'save': 'floppy-fill', 'school': 'buildings-fill', 'scroll-text': 'journal-text', 'search': 'search', 'search-x': 'x-octagon-fill', 'send': 'send-fill', 'server-crash': 'hdd-network-fill', 'settings': 'gear-fill', 'share-2': 'share-fill', 'shield': 'shield-fill', 'shield-alert': 'shield-fill-exclamation', 'shield-check': 'shield-fill-check', 'shield-off': 'shield-slash-fill', 'skull': 'exclamation-octagon-fill', 'sparkles': 'stars', 'stamp': 'patch-check-fill', 'star': 'star-fill', 'sun': 'sun-fill', 'table': 'table', 'tags': 'tags-fill', 'target': 'bullseye', 'timer': 'stopwatch-fill', 'timer-off': 'stopwatch-fill', 'traffic-cone': 'cone-striped', 'trash-2': 'trash3-fill', 'trending-down': 'graph-down-arrow', 'trending-up': 'graph-up-arrow', 'trophy': 'trophy-fill', 'type': 'fonts', 'undo-2': 'arrow-counterclockwise', 'unplug': 'plug-fill', 'upload': 'cloud-arrow-up-fill', 'user': 'person-fill', 'user-check': 'person-check-fill', 'user-circle-2': 'person-circle', 'user-pen': 'person-fill-gear', 'user-plus': 'person-plus-fill', 'user-round': 'person-fill', 'user-x': 'person-x-fill', 'users': 'people-fill', 'users-round': 'people-fill', 'wallet': 'wallet-fill', 'wand-sparkles': 'magic', 'wifi-off': 'wifi-off', 'wrench': 'wrench-adjustable-circle-fill', 'x': 'x-lg', 'zap': 'lightning-charge-fill'};
   function biName(name) {
     const clean = String(name || 'info-circle-fill').trim().replace(/^bi-/, '');
@@ -378,6 +378,7 @@
     const d = res.data ?? res;
     if (!d.entities || !d.sections) throw new Error('meta ناقص است');
     state.meta = d;
+    state.alerts = Object.assign({}, d.alerts || {});
   }
 
   /* ---------------- grouped sidebar (collapsible categories) ---------------- */
@@ -385,9 +386,9 @@
   const NAV_GROUPS = [
     { key: 'general',   title: 'عمومی',      icon: 'layout-dashboard', keys: ['dashboard'] },
     { key: 'members',   title: 'اعضا',       icon: 'id-card',          keys: ['members', 'cardtpl'] },
-    { key: 'workshop',  title: 'کارگاه',     icon: 'rocket',           keys: ['registrations', 'workshops', 'banners'] },
+    { key: 'workshop',  title: 'کارگاه',     icon: 'rocket',           keys: ['registrations', 'workshops', 'requests', 'banners'] },
     { key: 'academy',   title: 'آموزش',      icon: 'graduation-cap',   keys: ['certificates', 'certtpl', 'classes'] },
-    { key: 'people',    title: 'روابط عمومی', icon: 'handshake',       keys: ['collab', 'board', 'activities'] },
+    { key: 'people',    title: 'روابط عمومی', icon: 'handshake',       keys: ['collab', 'tickets', 'board', 'activities'] },
     { key: 'content',   title: 'اطلاع‌رسانی', icon: 'megaphone',     keys: ['announce'] },
     { key: 'system',    title: 'سیستم',      icon: 'settings',         keys: ['bot', 'users', 'errcodes', 'settings', 'helpcontent', 'dup_users', 'audit', 'trash'] },
   ];
@@ -397,44 +398,84 @@
     return g ? g.key : 'general';
   }
 
+  function sectionAlertCount(secKey) {
+    const a = state.alerts || {};
+    if (secKey === 'members') return Number(a.members || 0);
+    if (secKey === 'requests') return Number(a.requests || 0);
+    if (secKey === 'certificates') return Number(a.academy || 0);
+    if (secKey === 'collab') return Number(a.collab || 0);
+    if (secKey === 'tickets') return Number(a.tickets || 0);
+    if (secKey === 'activities') return Number(a.activities || 0);
+    return 0;
+  }
+
+  function groupAlertCount(groupKey) {
+    const a = state.alerts || {};
+    if (groupKey === 'members') return Number(a.members || 0);
+    if (groupKey === 'workshop') return Number(a.requests || 0);
+    if (groupKey === 'academy') return Number(a.academy || 0);
+    if (groupKey === 'people') return Number(a.collab || 0) + Number(a.tickets || 0) + Number(a.activities || 0);
+    return 0;
+  }
+
   function renderGroupedNav() {
     const openGroups = JSON.parse(localStorage.getItem('panel_admin_groups') || '["general"]');
     const visible = state.meta.sections;
-    const pendingActs = state.alerts?.activities ?? 0;
 
     return NAV_GROUPS.map(group => {
       const items = visible.filter(s => group.keys.includes(s.key));
       if (!items.length) return '';
       const isOpen = openGroups.includes(group.key);
-      const groupAlert = group.keys.includes('activities') && pendingActs > 0;
+      const groupAlert = groupAlertCount(group.key) > 0;
       return `
         <div class="nav-group" data-group="${esc(group.key)}">
           <button class="nav-group-head" type="button" data-gtoggle="${esc(group.key)}">
             <i class="bi bi-${esc(biName(group.icon))}"></i>
-            <span class="ng-title">${esc(group.title)}${groupAlert ? '<span class="alert-dot" title="فعالیت‌های نیازمند تکمیل"></span>' : ''}</span>
+            <span class="ng-title">${esc(group.title)}${groupAlert ? '<span class="alert-dot" title="موارد بررسی‌نشده"></span>' : ''}</span>
             <i class="bi bi-chevron-down ng-chev ${isOpen ? 'open' : ''}"></i>
           </button>
           <div class="nav-group-body ${isOpen ? 'open' : ''}">
-            ${items.map(s => `
+            ${items.map(s => {
+              const cnt = sectionAlertCount(s.key);
+              return `
               <button class="side-link" data-section="${esc(s.key)}" type="button" title="${esc(s.title)}">
-                <i class="bi bi-${esc(biName(s.icon))}"></i> <span class="ng-lbl">${esc(s.title)}${(s.key === 'activities' && pendingActs > 0) ? '<span class="alert-dot" title="فعالیت‌های نیازمند تکمیل"></span>' : ''}</span>
-              </button>`).join('')}
+                <i class="bi bi-${esc(biName(s.icon))}"></i> <span class="ng-lbl">${esc(s.title)}${cnt > 0 ? '<span class="alert-dot" title="موارد بررسی‌نشده"></span>' : ''}</span>
+              </button>`;
+            }).join('')}
           </div>
         </div>`;
     }).join('');
   }
 
-  function syncActivityAlerts(count) {
-    state.alerts = state.alerts || {};
-    state.alerts.activities = count;
+  function syncSidebarAlerts(alertsObj = {}) {
+    state.alerts = Object.assign({}, state.alerts || {}, alertsObj);
     $$('#sideNav .alert-dot').forEach(d => d.remove());
-    if (!(count > 0)) return;
-    $$('#sideNav .side-link[data-section="activities"] .ng-lbl, #sideNav .nav-group[data-group="activities"] .ng-title').forEach(el => {
-      const dot = document.createElement('span');
-      dot.className = 'alert-dot';
-      dot.title = 'فعالیت‌های نیازمند تکمیل اطلاعات';
-      el.appendChild(dot);
+    $$('#sideNav .nav-group').forEach(g => {
+      if (groupAlertCount(g.dataset.group) > 0) {
+        const t = g.querySelector('.ng-title');
+        if (t) {
+          const dot = document.createElement('span');
+          dot.className = 'alert-dot';
+          dot.title = 'موارد بررسی‌نشده';
+          t.appendChild(dot);
+        }
+      }
     });
+    $$('#sideNav .side-link').forEach(b => {
+      if (sectionAlertCount(b.dataset.section) > 0) {
+        const lbl = b.querySelector('.ng-lbl');
+        if (lbl) {
+          const dot = document.createElement('span');
+          dot.className = 'alert-dot';
+          dot.title = 'موارد بررسی‌نشده';
+          lbl.appendChild(dot);
+        }
+      }
+    });
+  }
+
+  function syncActivityAlerts(count) {
+    syncSidebarAlerts({ activities: count });
   }
 
   function wireGroupNav() {
@@ -717,6 +758,8 @@
     state.section = key;
     state.page = 1;
     state.search = '';
+    state.filter = '';
+    state.filterCol = '';
 
     $$('#sideNav .side-link').forEach(b => b.classList.toggle('active', b.dataset.section === key));
     $$('#adminTabbar .tab').forEach(b => b.classList.toggle('active', b.dataset.section === key));
@@ -733,6 +776,7 @@
     if (sec.type === 'cardtpl') { renderCardTemplateEditor(); return; }
     if (sec.type === 'helpeditor') { renderHelpEditor(); return; }
     if (sec.type === 'dup_users') { renderDupUsersWizard(); return; }
+    if (sec.type === 'tickets') { renderTicketsSection(); return; }
     if (sec.type === 'trash') { renderTrashbin(); return; }
     if (sec.type === 'snapshots') { renderSnapshots(); return; }
     if (sec.broadcast) { renderBroadcastSection(sec); return; }
@@ -762,7 +806,7 @@
     const canCharts = sections.charts && window.Chart;
     const canMembers = sections.members_stats;
 
-    if (alerts) syncActivityAlerts(alerts.activities ?? 0);
+    if (alerts) syncSidebarAlerts(alerts);
     document.querySelectorAll('#content .stat[data-goto-entity]').forEach(el => el.addEventListener('click', () => openSection(el.dataset.gotoEntity)));
 
     $('#content').innerHTML = `
@@ -1277,11 +1321,14 @@
     refreshIcons();
   }
 
-  /* ---------------- cert template editor (upload + click-to-position) ---------------- */
+  /* ---------------- cert template editor (upload + click-to-position, EN & FA) ---------------- */
 
-  async function renderCertTemplateEditor() {
-    $('#pageTitle').textContent = 'قالب گواهینامه';
-    const res = await apiTry('certtpl&sub=get');
+  let activeCertLang = 'en';
+
+  async function renderCertTemplateEditor(lang = activeCertLang) {
+    activeCertLang = lang === 'fa' ? 'fa' : 'en';
+    $('#pageTitle').textContent = 'قالب گواهینامه (' + (activeCertLang === 'fa' ? 'فارسی' : 'انگلیسی') + ')';
+    const res = await apiTry('certtpl&sub=get&lang=' + activeCertLang);
     const d = res?.data || {};
 
     const templateInfo = d.template || null;
@@ -1309,9 +1356,13 @@
       : '<span class="badge badge-red">موتور تصویر آماده نیست — ' + esc(renderInfo.note || '') + '</span>';
 
     let html = `
+      <div class="tabs" style="margin-bottom:14px">
+        <button class="tab-btn ${activeCertLang === 'en' ? 'active' : ''}" data-cert-lang="en" type="button"><i class="bi bi-globe2"></i> قالب انگلیسی (EN)</button>
+        <button class="tab-btn ${activeCertLang === 'fa' ? 'active' : ''}" data-cert-lang="fa" type="button"><i class="bi bi-translate"></i> قالب فارسی (FA)</button>
+      </div>
       <div class="panel">
-        <h2><i class="bi bi-file-earmark-image-fill"></i> آپلود قالب گواهینامه</h2>
-        <p class="muted" style="margin-bottom:10px;font-size:.8rem">قالب PNG گواهینامه (بدون متن) را آپلود کنید، سپس فیلدها را روی قالب جای‌گذاری کنید. نقطه‌ای که برای فیلدهای متنی انتخاب می‌کنید <b>سمت چپِ متن</b> است (متن‌های انگلیسی چپ‌چین درج می‌شوند) و برای «مهر / امضای دبیر» و «QR» نقطه = مرکز کادر مربع و عرض = ضلع مربع است.</p>
+        <h2><i class="bi bi-file-earmark-image-fill"></i> آپلود قالب گواهینامه (${activeCertLang === 'fa' ? 'فارسی' : 'انگلیسی'})</h2>
+        <p class="muted" style="margin-bottom:10px;font-size:.8rem">قالب گواهینامه (بدون متن) را آپلود کنید (خودکار به WebP تبدیل می‌شود)، سپس فیلدها را روی قالب جای‌گذاری کنید.${activeCertLang === 'fa' ? ' در قالب فارسی متن‌ها به‌صورت راست‌چین و تاریخ‌ها به شمسی درج می‌شوند.' : ' در قالب انگلیسی متن‌ها چپ‌چین درج می‌شوند.'}</p>
 
         <div style="margin-bottom:12px">${renderBadge}</div>
         ${d.secretary ? `<div class="badge badge-green" style="display:block;margin-bottom:10px;font-size:.72rem;line-height:1.9"><i class="bi bi-vector-pen"></i> Secretary: <b>${esc(d.secretary.name_en || d.secretary.name)}</b> · Signature: ${d.secretary.has_signature ? 'auto-loaded from board' : 'NOT uploaded — add it in هیئت مدیره'}</div>` : `<div class="badge badge-red" style="display:block;margin-bottom:10px;font-size:.72rem;line-height:1.9"><i class="bi bi-exclamation-triangle-fill"></i> عضو «دبیر» در دورهٔ فعال تعریف نشده — نام و امضای دبیر خودکار برداشت نمی‌شود</div>`}
@@ -1323,7 +1374,7 @@
             <b>قالب گواهینامه را اینجا رها کنید</b>
             <span>یا کلیک کنید — PNG / JPG (حداکثر ۱۰MB)</span>
           </div>
-          <input type="file" class="cert-file" accept="image/png,image/jpeg" style="display:none">
+          <input type="file" class="cert-file" accept="image/png,image/jpeg,image/webp" style="display:none">
         </div>
         <div style="margin-top:14px">
           <h3 style="font-size:.85rem;margin-bottom:8px"><i class="bi bi-patch-check-fill"></i> مهر / امضای دبیر</h3>
@@ -1456,29 +1507,36 @@
       selectCertField(row.dataset.key);
     }));
 
-    // ✕ on a marker (or a field row) hides that field from the certificate
-    $('#content').addEventListener('click', async (e) => {
-      const x = e.target.closest('.cm-x');
-      if (!x) return;
-      e.stopPropagation();
-      const key = x.dataset.hkey;
-      const ok = await uiConfirm('این فیلد از تصویر گواهی حذف شود؟ آیکن آن به‌صورت کمرنگ در کادر بالای قالب می‌ماند و با کلیک روی آن قابل بازیابی است.', { okLabel: 'حذف' });
-      if (!ok) return;
-      const r = await apiTry('certtpl&sub=hide_field', { method: 'POST', body: { key } });
-      if (r) { toast(r.message || 'حذف شد'); renderCertTemplateEditor(); }
+    $$('#content [data-cert-lang]').forEach(btn => {
+      btn.addEventListener('click', () => renderCertTemplateEditor(btn.dataset.certLang));
     });
+
+    // ✕ on a marker (or a field row) hides that field from the certificate
+    if (!$('#content').dataset.certClickWired) {
+      $('#content').dataset.certClickWired = '1';
+      $('#content').addEventListener('click', async (e) => {
+        const x = e.target.closest('.cm-x');
+        if (!x || state.section !== 'certtpl') return;
+        e.stopPropagation();
+        const key = x.dataset.hkey;
+        const ok = await uiConfirm('این فیلد از تصویر گواهی حذف شود؟ آیکن آن به‌صورت کمرنگ در کادر بالای قالب می‌ماند و با کلیک روی آن قابل بازیابی است.', { okLabel: 'حذف' });
+        if (!ok) return;
+        const r = await apiTry('certtpl&sub=hide_field&lang=' + activeCertLang, { method: 'POST', body: { key, lang: activeCertLang } });
+        if (r) { toast(r.message || 'حذف شد'); renderCertTemplateEditor(activeCertLang); }
+      });
+    }
 
     // faded chips above the template → restore that single field
     $$('#content .cert-chip-hidden').forEach(c => c.addEventListener('click', async () => {
-      const r = await apiTry('certtpl&sub=restore_field', { method: 'POST', body: { key: c.dataset.hkey } });
-      if (r) { toast(r.message || 'بازیابی شد'); renderCertTemplateEditor(); }
+      const r = await apiTry('certtpl&sub=restore_field&lang=' + activeCertLang, { method: 'POST', body: { key: c.dataset.hkey, lang: activeCertLang } });
+      if (r) { toast(r.message || 'بازیابی شد'); renderCertTemplateEditor(activeCertLang); }
     }));
 
     $('#certRestoreBtn')?.addEventListener('click', async function() {
       busy(this, true, '…');
-      const r = await apiTry('certtpl&sub=restore_fields', { method: 'POST', body: {} });
+      const r = await apiTry('certtpl&sub=restore_fields&lang=' + activeCertLang, { method: 'POST', body: { lang: activeCertLang } });
       busy(this, false);
-      if (r) { toast(r.message || 'بازیابی شد'); renderCertTemplateEditor(); }
+      if (r) { toast(r.message || 'بازیابی شد'); renderCertTemplateEditor(activeCertLang); }
     });
 
     // Click on template image to set position
@@ -1520,9 +1578,9 @@
 
     // Save positions button
     $('#certSaveFields')?.addEventListener('click', async () => {
-      const r = await apiTry('certtpl&sub=save_fields', {
+      const r = await apiTry('certtpl&sub=save_fields&lang=' + activeCertLang, {
         method: 'POST',
-        body: { fields }
+        body: { fields, lang: activeCertLang }
       });
       if (r) toast(r.message || 'ذخیره شد');
     });
@@ -1542,7 +1600,7 @@
     $('#certSampleGen')?.addEventListener('click', async function() {
       busy(this, true, 'در حال تولید…');
       try {
-        const r = await api('certtpl&sub=sample', { method: 'POST', body: {} });
+        const r = await api('certtpl&sub=sample&lang=' + activeCertLang, { method: 'POST', body: { lang: activeCertLang } });
         busy(this, false);
         if (r?.data?.png_base64) showPng('نمونه گواهی (داده تست)', r.data.png_base64, 'اگر حروف جدا یا بی‌شکل است، نشان فونت بالا (فونت لوکال YekanBakh و «اتصال حروف: کامل») را بررسی کنید.');
         else toast(r?.message || 'تولید نمونه ناموفق بود', false);
@@ -1581,18 +1639,19 @@
   }
 
   async function uploadCertSignature(file) {
-    if (!['image/png', 'image/jpeg'].includes(file.type)) { toast('فقط PNG یا JPG', false); return; }
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) { toast('فقط PNG / JPG / WebP', false); return; }
     if (file.size > 5 * 1024 * 1024) { toast('حجم بیش از ۵MB', false); return; }
 
     const fd = new FormData();
     fd.append('signature', file);
+    fd.append('lang', activeCertLang);
     const headers = { 'X-CSRF-Token': window.ADMIN.csrf };
     try {
-      const r = await fetch(endpoint('certtpl&sub=upload_signature'), { method: 'POST', headers, body: fd });
+      const r = await fetch(endpoint('certtpl&sub=upload_signature&lang=' + activeCertLang), { method: 'POST', headers, body: fd });
       const j = await r.json();
       if (j.status === 'success') {
         toast('امضای دبیر آپلود شد');
-        renderCertTemplateEditor();
+        renderCertTemplateEditor(activeCertLang);
       } else {
         toast(j.message || 'آپلود ناموفق', false);
       }
@@ -1630,18 +1689,19 @@
   }
 
   async function uploadCertTemplate(file) {
-    if (!['image/png', 'image/jpeg'].includes(file.type)) { toast('فقط PNG یا JPG', false); return; }
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) { toast('فقط PNG / JPG / WebP', false); return; }
     if (file.size > 10 * 1024 * 1024) { toast('حجم بیش از ۱۰MB', false); return; }
 
     const fd = new FormData();
     fd.append('template', file);
+    fd.append('lang', activeCertLang);
     const headers = { 'X-CSRF-Token': window.ADMIN.csrf };
     try {
-      const r = await fetch(endpoint('certtpl&sub=upload'), { method: 'POST', headers, body: fd });
+      const r = await fetch(endpoint('certtpl&sub=upload&lang=' + activeCertLang), { method: 'POST', headers, body: fd });
       const j = await r.json();
       if (j.status === 'success') {
         toast('قالب آپلود شد');
-        renderCertTemplateEditor();
+        renderCertTemplateEditor(activeCertLang);
       } else {
         toast(j.message || 'آپلود ناموفق', false);
       }
@@ -2511,6 +2571,7 @@
         if (entityKey === 'banners' && r.TargetTag) {
           actions.push(`<button class="btn btn-outline btn-sm ent-sessions-row" data-tag="${esc(r.TargetTag)}" data-title="${esc(r.Title)}" type="button" title="جلسات"><i class="bi bi-calendar-event-fill"></i></button>`);
           actions.push(`<button class="btn btn-outline btn-sm ent-ws-broadcast" data-tag="${esc(r.TargetTag)}" data-title="${esc(r.Title)}" type="button" title="ارسال پیام به ثبت‌نامی‌های این کارگاه"><i class="bi bi-megaphone-fill"></i></button>`);
+          actions.push(`<button class="btn btn-outline btn-sm ent-ws-print" data-tag="${esc(r.TargetTag)}" data-title="${esc(r.Title)}" type="button" title="چاپ سریع لیست ثبت‌نامی‌های این کارگاه"><i class="bi bi-printer-fill"></i></button>`);
         }
         if (entityKey === 'members') {
           actions.push(`<button class="btn btn-outline btn-sm ent-card-gen" data-id="${esc(String(id))}" type="button" title="تولید کارت عضویت"><i class="bi bi-person-vcard-fill"></i></button>`);
@@ -2589,6 +2650,11 @@
     // Targeted workshop broadcast — reuse the chunked broadcast queue
     wrap.querySelectorAll('.ent-ws-broadcast').forEach(btn => {
       btn.addEventListener('click', () => openWsBroadcastModal(btn.dataset.tag, btn.dataset.title));
+    });
+
+    // Quick print registrations list for this workshop
+    wrap.querySelectorAll('.ent-ws-print').forEach(btn => {
+      btn.addEventListener('click', () => printWorkshopRegistrations(btn.dataset.tag, btn.dataset.title, btn));
     });
 
     wrap.querySelectorAll('.row-action').forEach(btn => {
@@ -2671,6 +2737,94 @@
     w.document.close();
     w.focus();
     setTimeout(() => w.print(), 500);
+  }
+
+  async function printWorkshopRegistrations(tag, title, btn = null) {
+    if (!tag) return;
+    if (btn) busy(btn, true, '…');
+    try {
+      let page = 1;
+      let pages = 1;
+      const allRows = [];
+      do {
+        const res = await apiTry(
+          `list&entity=registrations&page=${page}&per_page=100&filter_col=WorkshopTag&filter=${encodeURIComponent(tag)}`,
+          {},
+          true
+        );
+        if (!res?.data) break;
+        allRows.push(...(res.data.rows || []));
+        pages = Number(res.data.pages || 1);
+        page++;
+      } while (page <= pages && page <= 20);
+
+      if (!allRows.length) {
+        toast('هیچ ثبت‌نامی برای این کارگاه یافت نشد', false);
+        return;
+      }
+
+      const w = window.open('', '_blank', 'width=960,height=680');
+      if (!w) { toast('پنجره چاپ مسدود شد (Pop-up Blocker)', false); return; }
+
+      const rowsHtml = allRows.map((r, i) => `
+        <tr>
+          <td>${faNum(i + 1)}</td>
+          <td><code>${esc(r.ID || '—')}</code></td>
+          <td>${esc(r.FullName || '—')}</td>
+          <td dir="ltr">${esc(r.Phone || '—')}</td>
+          <td dir="ltr">${esc(r.StudentID || '—')}</td>
+          <td>${esc(r.University || 'علوم و تحقیقات')}</td>
+          <td>${esc(r.Date || '—')}</td>
+        </tr>`).join('');
+
+      w.document.write(`<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8">
+<title>لیست ثبت‌نامی‌های ${esc(title || tag)}</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Vazirmatn, Tahoma, sans-serif; background: #fff; color: #111; padding: 26px; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #b8860b; padding-bottom: 12px; margin-bottom: 18px; }
+  .head h1 { font-size: 1.12rem; color: #9a6f08; }
+  .head .brand { font-size: .78rem; color: #777; margin-top: 4px; }
+  .meta { text-align: left; font-size: .8rem; color: #555; line-height: 1.9; }
+  table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+  th, td { border: 1px solid #ddd; padding: 8px 10px; text-align: right; }
+  th { background: #f6f6f8; font-weight: 700; }
+  tr:nth-child(even) td { background: #fafafa; }
+  @page { size: A4; margin: 12mm; }
+  @media print { body { padding: 0; } }
+</style></head><body>
+  <div class="head">
+    <div>
+      <h1>لیست ثبت‌نامی‌های کارگاه: ${esc(title || tag)}</h1>
+      <div class="brand">انجمن علمی مهندسی برق علوم و تحقیقات · کد کارگاه: <code dir="ltr">${esc(tag)}</code></div>
+    </div>
+    <div class="meta">
+      تاریخ چاپ: ${faToday()}<br>
+      تعداد ثبت‌نامی: ${faNum(allRows.length)} نفر
+    </div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>کد ثبت‌نام</th>
+        <th>نام کامل</th>
+        <th>موبایل</th>
+        <th>شماره دانشجویی</th>
+        <th>دانشگاه</th>
+        <th>تاریخ ثبت‌نام</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+</body></html>`);
+      w.document.close();
+      w.focus();
+      setTimeout(() => w.print(), 450);
+    } finally {
+      if (btn) busy(btn, false);
+    }
   }
 
   /* ---------------- entity add/edit form ---------------- */
@@ -3205,6 +3359,168 @@
 
     $('#dupRescan')?.addEventListener('click', runScan);
     runScan();
+  }
+
+  /* ---------------- bot support tickets manager ---------------- */
+
+  async function renderTicketsSection() {
+    $('#pageTitle').textContent = 'تیکت‌های پشتیبانی ربات';
+    let currentStatus = 'open';
+
+    const content = $('#content');
+    content.innerHTML = `
+      <div class="panel">
+        <div class="toolbar">
+          <div class="tabs-bar" id="ticketStatusTabs" style="margin-bottom:0">
+            <button class="tab-btn active" data-tstatus="open" type="button"><i class="bi bi-envelope-exclamation-fill"></i> باز</button>
+            <button class="tab-btn" data-tstatus="closed" type="button"><i class="bi bi-check-circle-fill"></i> بسته</button>
+            <button class="tab-btn" data-tstatus="all" type="button"><i class="bi bi-list-ul"></i> همه</button>
+          </div>
+          <button class="btn btn-outline btn-sm" id="ticketRefreshBtn" type="button"><i class="bi bi-arrow-clockwise"></i> بروزرسانی</button>
+        </div>
+        <div id="ticketsBox"><div class="loading">در حال بارگذاری…</div></div>
+      </div>`;
+
+    const loadList = async () => {
+      const box = $('#ticketsBox');
+      box.innerHTML = '<div class="loading">در حال بارگذاری…</div>';
+      const res = await apiTry('tickets', { query: { sub: 'list', status: currentStatus } });
+      if (!res) { box.innerHTML = '<div class="empty">خطا در دریافت تیکت‌ها</div>'; return; }
+      const list = res.data?.tickets || [];
+      if (currentStatus === 'open' || currentStatus === 'all') {
+        const openCount = list.filter(t => t.status === 'open').length;
+        syncSidebarAlerts({ tickets: openCount });
+      }
+      if (!list.length) {
+        box.innerHTML = '<div class="empty"><i class="bi bi-chat-dots-fill"></i><p>تیکتی در این وضعیت وجود ندارد.</p></div>';
+        return;
+      }
+      box.innerHTML = `
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>شناسه</th>
+                <th>کاربر</th>
+                <th>آیدی تلگرام</th>
+                <th>آخرین پیام</th>
+                <th>وضعیت</th>
+                <th>تاریخ</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map(t => `
+                <tr>
+                  <td><code>#${esc(String(t.id))}</code></td>
+                  <td><strong>${esc(t.user_name || 'کاربر تلگرام')}</strong></td>
+                  <td dir="ltr"><code>${esc(String(t.user_telegram_id || ''))}</code></td>
+                  <td class="muted">${esc(String(t.last_message || '—').slice(0, 50))}</td>
+                  <td>${t.status === 'open' ? '<span class="badge badge-yellow">باز</span>' : '<span class="badge badge-green">بسته</span>'}</td>
+                  <td dir="ltr" class="muted">${esc(t.created_jalali || t.created_at || '')}</td>
+                  <td>
+                    <button class="btn btn-primary btn-xs ticket-open-btn" data-tid="${esc(String(t.id))}" type="button">
+                      <i class="bi bi-chat-right-text-fill"></i> مشاهده و پاسخ
+                    </button>
+                  </td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+      refreshIcons();
+
+      box.querySelectorAll('.ticket-open-btn').forEach(btn => {
+        btn.addEventListener('click', () => openTicketThread(Number(btn.dataset.tid)));
+      });
+    };
+
+    const openTicketThread = async (tid) => {
+      let modal = $('#ticketThreadModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'ticketThreadModal';
+        modal.className = 'modal-bg';
+        modal.innerHTML = `
+          <div class="modal modal-lg">
+            <div class="modal-head">
+              <h3 id="ttTitle"><i class="bi bi-chat-right-text-fill"></i> تیکت پشتیبانی</h3>
+              <button class="icon-btn" data-close type="button"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div id="ttBody"><div class="loading">در حال بارگذاری…</div></div>
+          </div>`;
+        document.body.appendChild(modal);
+      }
+      modal.classList.add('open');
+      const body = $('#ttBody', modal);
+      body.innerHTML = '<div class="loading">در حال بارگذاری…</div>';
+
+      const res = await apiTry('tickets', { query: { sub: 'thread', id: tid } });
+      const ticket = res?.data?.session || res?.data?.ticket;
+      if (!ticket) {
+        body.innerHTML = '<div class="empty">تیکت یافت نشد</div>';
+        return;
+      }
+      const messages = res.data.messages || [];
+      $('#ttTitle', modal).innerHTML = `<i class="bi bi-chat-right-text-fill"></i> تیکت #${faNum(ticket.id)} — ${esc(ticket.user_name || 'کاربر')} ${ticket.status === 'open' ? '<span class="badge badge-yellow">باز</span>' : '<span class="badge badge-green">بسته</span>'}`;
+
+      body.innerHTML = `
+        <div class="ticket-thread">
+          ${messages.length ? messages.map(m => {
+            const isAdmin = m.direction === 'admin_to_user';
+            return `
+            <div class="ticket-msg ${isAdmin ? 'ticket-msg-admin' : 'ticket-msg-user'}">
+              <div class="ticket-msg-meta">${isAdmin ? 'پشتیبانی' : esc(ticket.user_name || 'کاربر')} · <span dir="ltr">${esc(m.time_jalali || m.created_at || '')}</span></div>
+              <div class="ticket-msg-text">${esc(m.message || '')}</div>
+            </div>`;
+          }).join('') : '<div class="muted" style="text-align:center;padding:16px">پیامی ثبت نشده است.</div>'}
+        </div>
+        <form id="ttReplyForm" class="form-grid" style="margin-top:12px">
+          <div class="form-field full">
+            <label>پاسخ به کاربر (ارسال مستقیم در ربات تلگرام)</label>
+            <textarea id="ttReplyText" rows="3" placeholder="متن پاسخ را بنویسید…" required></textarea>
+          </div>
+          <div class="modal-actions full" style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap">
+            ${ticket.status === 'open' ? `<button class="btn btn-danger btn-sm" id="ttCloseBtn" type="button"><i class="bi bi-x-circle-fill"></i> بستن تیکت</button>` : '<span></span>'}
+            <button class="btn btn-primary" type="submit"><i class="bi bi-send-fill"></i> ارسال پاسخ</button>
+          </div>
+        </form>`;
+      refreshIcons();
+
+      $('#ttReplyForm', modal)?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const msg = $('#ttReplyText', modal).value.trim();
+        if (!msg) return;
+        const btn = e.target.querySelector('button[type="submit"]');
+        const r = await apiTry('tickets', { method: 'POST', body: { sub: 'reply', id: tid, message: msg } }, btn);
+        if (r) {
+          toast(r.message || 'پاسخ ارسال شد');
+          openTicketThread(tid);
+          loadList();
+        }
+      });
+
+      $('#ttCloseBtn', modal)?.addEventListener('click', async function () {
+        const ok = await uiConfirm('آیا از بستن این تیکت مطمئن هستید؟', { okLabel: 'بستن تیکت' });
+        if (!ok) return;
+        const r = await apiTry('tickets', { method: 'POST', body: { sub: 'close', id: tid } }, this);
+        if (r) {
+          toast(r.message || 'تیکت بسته شد');
+          modal.classList.remove('open');
+          loadList();
+        }
+      });
+    };
+
+    $('#ticketStatusTabs')?.querySelectorAll('.tab-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        $('#ticketStatusTabs').querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        currentStatus = b.dataset.tstatus;
+        loadList();
+      });
+    });
+    $('#ticketRefreshBtn')?.addEventListener('click', loadList);
+    loadList();
   }
 
   /* ---------------- modal close handlers ---------------- */

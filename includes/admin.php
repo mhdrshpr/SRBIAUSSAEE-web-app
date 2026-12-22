@@ -20,6 +20,38 @@ const ADMIN_ROLES = [
     'workshops_admin'    => 'مدیر کارگاه‌ها',
 ];
 
+/* Auto-convert uploaded PNG/JPG images to WebP and delete the original file */
+function admin_convert_to_webp(string $filePath, int $quality = 86): string
+{
+    $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+    if (!in_array($ext, ['jpg', 'jpeg', 'png'], true)) {
+        return $filePath;
+    }
+    if (!function_exists('imagewebp') || !is_file($filePath)) {
+        return $filePath;
+    }
+    $img = ($ext === 'png') ? @imagecreatefrompng($filePath) : @imagecreatefromjpeg($filePath);
+    if (!$img) {
+        return $filePath;
+    }
+    if ($ext === 'png') {
+        @imagepalettetotruecolor($img);
+        @imagealphablending($img, true);
+        @imagesavealpha($img, true);
+    }
+    $webpPath = preg_replace('/\.(jpe?g|png)$/i', '.webp', $filePath);
+    if ($webpPath && @imagewebp($img, $webpPath, $quality)) {
+        @imagedestroy($img);
+        @chmod($webpPath, 0644);
+        if ($webpPath !== $filePath) {
+            @unlink($filePath);
+        }
+        return $webpPath;
+    }
+    @imagedestroy($img);
+    return $filePath;
+}
+
 /* Board photo upload — superadmin only, strict validation */
 function admin_handle_image_upload(string $kind): ?string
 {
@@ -54,11 +86,13 @@ function admin_handle_image_upload(string $kind): ?string
     }
 
     $name = $kind . '_' . bin2hex(random_bytes(8)) . '.' . $ext;
-    if (!@move_uploaded_file($f['tmp_name'], $dir . '/' . $name)) {
+    $fullPath = $dir . '/' . $name;
+    if (!@move_uploaded_file($f['tmp_name'], $fullPath)) {
         json_err('ذخیره تصویر ناموفق بود — دسترسی نوشتن پوشه assets/' . $folder . ' را بررسی کنید');
     }
-    @chmod($dir . '/' . $name, 0644);
-    return 'assets/' . $folder . '/' . $name;
+    @chmod($fullPath, 0644);
+    $finalPath = admin_convert_to_webp($fullPath);
+    return 'assets/' . $folder . '/' . basename($finalPath);
 }
 
 function admin_role_tables(): array
@@ -66,17 +100,17 @@ function admin_role_tables(): array
     return [
         'tech_admin' => ['certificates', 'members', 'membersreq', 'workshopreq', 'classreq', 'registrations',
             'banners', 'activities', 'announcements', 'associations', 'companies', 'sponsor',
-            'suggestions', 'teachers', 'users', 'audit', 'settings', 'class_links', 'board'],
+            'suggestions', 'teachers', 'users', 'audit', 'settings', 'class_links', 'board', 'tickets'],
         'superadmin' => [
             'certificates', 'members', 'membersreq', 'workshopreq', 'classreq', 'registrations',
             'banners', 'activities', 'announcements', 'associations', 'companies', 'sponsor',
-            'suggestions', 'teachers', 'users', 'settings', 'class_links', 'board',
+            'suggestions', 'teachers', 'users', 'settings', 'class_links', 'board', 'tickets',
         ],
         'banners_admin'      => ['banners', 'announcements'],
         'classes_admin'      => ['class_links'],
         'cert_admin'         => ['certificates'],
         'members_admin'      => ['members', 'membersreq'],
-        'associations_admin' => ['associations', 'companies', 'sponsor', 'suggestions', 'teachers', 'activities'],
+        'associations_admin' => ['associations', 'companies', 'sponsor', 'suggestions', 'teachers', 'activities', 'tickets'],
         'workshops_admin'    => ['workshopreq', 'classreq', 'registrations', 'banners', 'activities', 'announcements'],
     ];
 }
@@ -190,6 +224,7 @@ function admin_api_handle(): void
             case 'autopoints':    admin_action_autopoints($admin); break;
             case 'helpcontent':   admin_action_help_content($admin); break;
             case 'dup_users':     admin_action_dup_users($admin); break;
+            case 'tickets':       admin_action_tickets($admin); break;
             case 'errorcodes':    admin_error_codes($admin); break;
             case 'errorlogs':     admin_error_logs($admin); break;
             case 'settings_get':  admin_settings_get($admin); break;
@@ -490,7 +525,8 @@ function admin_entities(): array
             'title' => 'ثبت‌نام کارگاه', 'icon' => 'clipboard-list', 'perm' => 'registrations',
             'table' => 'workshop_registrations', 'id' => 'ID',
             'columns' => ['ID' => 'کد', 'Date' => 'تاریخ', 'FullName' => 'نام', 'Phone' => 'موبایل', 'StudentID' => 'دانشجویی', 'University' => 'دانشگاه', 'WorkshopType' => 'کارگاه'],
-            'search' => ['FullName', 'Phone', 'StudentID', 'ID'],
+            'search' => ['FullName', 'Phone', 'StudentID', 'ID', 'WorkshopTag'],
+            'filter_cols' => ['WorkshopTag', 'WorkshopType', 'Status'],
             'order' => 'Date DESC',
             'fields' => [
                 ['FullName', 'نام کامل', 'text', true],
@@ -723,6 +759,7 @@ function admin_sections(array $admin): array
         ['key' => 'board',         'title' => 'هیئت مدیره',        'icon' => 'users-round',      'entities' => ['board_members']],
         ['key' => 'activities',    'title' => 'فعالیت‌ها',         'icon' => 'activity',         'entities' => ['activities']],
         ['key' => 'collab',        'title' => 'روابط عمومی',       'icon' => 'handshake',        'entities' => ['associations', 'teachers', 'companies', 'sponsor', 'suggestions']],
+        ['key' => 'tickets',       'title' => 'تیکت‌های پشتیبانی', 'icon' => 'message-circle',   'type' => 'tickets'],
         ['key' => 'announce',      'title' => 'اطلاع‌رسانی',       'icon' => 'bell',             'entities' => ['announcements'], 'broadcast' => true],
         ['key' => 'bot',           'title' => 'ربات تلگرام',       'icon' => 'bot',              'entities' => ['bot_admins']],
         ['key' => 'settings',      'title' => 'تنظیمات',           'icon' => 'settings',         'type' => 'settings'],
@@ -747,6 +784,8 @@ function admin_sections(array $admin): array
             if (!admin_is_tech($admin)) continue;
         } elseif (($sec['type'] ?? '') === 'helpeditor') {
             if (!admin_is_tech($admin) && !admin_is_super($admin)) continue;
+        } elseif (($sec['type'] ?? '') === 'tickets') {
+            if (!admin_can($admin, 'tickets')) continue;
         } elseif (($sec['type'] ?? '') === 'dup_users') {
             if (!admin_is_tech($admin)) continue;
         } elseif (($sec['type'] ?? '') === 'trash') {
@@ -819,11 +858,47 @@ function admin_meta(array $admin): void
         $sections = [['key' => 'dashboard', 'title' => 'داشبورد', 'icon' => 'layout-dashboard', 'type' => 'dashboard']];
     }
 
+    $alerts = [
+        'members'    => 0,
+        'requests'   => 0,
+        'academy'    => $certUntranslated,
+        'collab'     => 0,
+        'tickets'    => 0,
+        'activities' => 0,
+    ];
+    try {
+        if (admin_can($admin, 'membersreq')) {
+            $alerts['members'] = (int)db_val("SELECT COUNT(*) FROM membersreq WHERE Status = 'NEW'");
+        }
+        if (admin_can($admin, 'workshopreq')) {
+            $alerts['requests'] += (int)db_val("SELECT COUNT(*) FROM workshopreq WHERE Status = 'NEW'");
+        }
+        if (admin_can($admin, 'classreq')) {
+            $alerts['requests'] += (int)db_val("SELECT COUNT(*) FROM classreq WHERE Status = 'NEW'");
+        }
+        if (admin_can($admin, 'associations')) {
+            $alerts['collab'] += (int)db_val("SELECT COUNT(*) FROM associations WHERE Status = 'NEW'");
+        }
+        if (admin_can($admin, 'teachers')) {
+            $alerts['collab'] += (int)db_val("SELECT COUNT(*) FROM teachers WHERE Status = 'NEW'");
+        }
+        if (admin_can($admin, 'companies')) {
+            $alerts['collab'] += (int)db_val("SELECT COUNT(*) FROM companies WHERE Status = 'NEW'");
+        }
+        if (admin_can($admin, 'tickets')) {
+            $alerts['tickets'] = (int)db_val("SELECT COUNT(*) FROM bot_support_sessions WHERE status = 'open'");
+        }
+        if (admin_can($admin, 'activities')) {
+            $alerts['activities'] = (int)db_val("SELECT COUNT(*) FROM activities WHERE needs_review = 1");
+        }
+    } catch (Throwable $ex) {}
+
     json_ok(['data' => [
         'entities'          => $out,
         'sections'          => $sections,
         'board_positions'   => $boardPositions,
         'cert_untranslated' => $certUntranslated,
+        'alerts'            => $alerts,
     ]]);
 }
 
@@ -856,6 +931,7 @@ function admin_action_list(array $admin): void
     $allowedCols = array_unique(array_merge(
         array_keys($cfg['columns'] ?? []),
         $cfg['search'] ?? [],
+        $cfg['filter_cols'] ?? [],
         isset($cfg['id']) ? [(string)$cfg['id']] : []
     ));
     if ($filter !== '' && $filterCol !== '' && in_array($filterCol, $allowedCols, true) && preg_match('/^[A-Za-z_]+$/', $filterCol) && preg_match('/^[\w\x{0600}-\x{06FF} ]+$/u', $filter)) {
@@ -2290,59 +2366,105 @@ function admin_send_auto_survey(array $session): int
 
 function admin_action_cert_template(array $admin): void
 {
-    cert_schema_ready();
-    $action = req_str($_GET, 'sub') ?: req_str(req_input(), 'sub') ?: 'get';
+    $in = req_input();
+    $action = req_str($_GET, 'sub') ?: req_str($in, 'sub') ?: 'get';
+    $lang = cert_lang(req_str($_GET, 'lang') ?: req_str($_POST, 'lang') ?: req_str($in, 'lang') ?: 'en');
 
     // Preview any certificate for admins with 'certificates' permission
     if ($action === 'preview_cert') {
+        cert_schema_ready();
         $id = req_str($_GET, 'id');
         if (!preg_match('/^[A-Za-z0-9\-]{3,50}$/', $id)) json_err('کد نامعتبر');
         if (!admin_can($admin, 'certificates')) json_err('دسترسی غیرمجاز', 403);
-        cert_stream_png($id, false);
+        cert_stream_png($id, false, $lang);
         return;
     }
 
     if (!admin_is_tech($admin)) json_err('فقط ادمین فنی', 403);
+    cert_schema_ready();
 
-    // Upload template image
+    $tplSetting = $lang === 'fa' ? 'cert_template_file_fa' : 'cert_template_file';
+    $sigSetting = $lang === 'fa' ? 'cert_signature_file_fa' : 'cert_signature_file';
+    $tplBase    = $lang === 'fa' ? 'template_fa' : 'template';
+    $sigBase    = $lang === 'fa' ? 'signature_fa' : 'signature';
+
+    // Upload template image (auto-converted to WebP)
     if ($action === 'upload') {
         if (empty($_FILES['template'])) json_err('فایل انتخاب نشده');
         $f = $_FILES['template'];
         if ($f['error'] !== UPLOAD_ERR_OK) json_err('خطا در آپلود');
         if ($f['size'] > 10 * 1024 * 1024) json_err('حجم بیش از ۱۰MB');
         $info = @getimagesize($f['tmp_name']);
-        if ($info === false || !in_array($info['mime'], ['image/png', 'image/jpeg'])) json_err('فقط PNG یا JPG');
-        $ext = $info['mime'] === 'image/png' ? 'png' : 'jpg';
+        if ($info === false || !in_array($info['mime'], ['image/png', 'image/jpeg', 'image/webp'])) json_err('فقط PNG / JPG / WebP');
+        $ext = match ($info['mime']) { 'image/png' => 'png', 'image/webp' => 'webp', default => 'jpg' };
         $dir = BASE_PATH . '/assets/cert-template';
         if (!is_dir($dir)) @mkdir($dir, 0755, true);
-        move_uploaded_file($f['tmp_name'], $dir . '/template.' . $ext);
-        setting_set('cert_template_file', 'assets/cert-template/template.' . $ext);
-        audit_log($admin['id'], 'upload', 'cert_template', null);
-        json_ok(['data' => ['path' => 'assets/cert-template/template.' . $ext, 'width' => $info[0], 'height' => $info[1]]], 'قالب آپلود شد');
+        $dest = $dir . '/' . $tplBase . '.' . $ext;
+        move_uploaded_file($f['tmp_name'], $dest);
+        $dest = admin_convert_to_webp($dest);
+        $rel = 'assets/cert-template/' . basename($dest);
+        setting_set($tplSetting, $rel);
+        audit_log($admin['id'], 'upload', 'cert_template_' . $lang, null);
+        json_ok(['data' => ['path' => $rel, 'width' => $info[0], 'height' => $info[1]]], 'قالب آپلود شد');
     }
 
-    // Upload secretary stamp/signature (transparent PNG recommended)
+    // Upload secretary stamp/signature (auto-converted to WebP)
     if ($action === 'upload_signature') {
         if (empty($_FILES['signature'])) json_err('فایل انتخاب نشده');
         $f = $_FILES['signature'];
         if ($f['error'] !== UPLOAD_ERR_OK) json_err('خطا در آپلود');
         if ($f['size'] > 5 * 1024 * 1024) json_err('حجم بیش از ۵MB');
         $info = @getimagesize($f['tmp_name']);
-        if ($info === false || !in_array($info['mime'], ['image/png', 'image/jpeg'])) json_err('فقط PNG یا JPG');
-        $ext = $info['mime'] === 'image/png' ? 'png' : 'jpg';
+        if ($info === false || !in_array($info['mime'], ['image/png', 'image/jpeg', 'image/webp'])) json_err('فقط PNG / JPG / WebP');
+        $ext = match ($info['mime']) { 'image/png' => 'png', 'image/webp' => 'webp', default => 'jpg' };
         $dir = BASE_PATH . '/assets/cert-template';
         if (!is_dir($dir)) @mkdir($dir, 0755, true);
-        move_uploaded_file($f['tmp_name'], $dir . '/signature.' . $ext);
-        setting_set('cert_signature_file', 'assets/cert-template/signature.' . $ext);
-        audit_log($admin['id'], 'upload', 'cert_signature', null);
-        json_ok(['data' => ['path' => 'assets/cert-template/signature.' . $ext, 'width' => $info[0], 'height' => $info[1]]], 'مهر / امضا آپلود شد');
+        $dest = $dir . '/' . $sigBase . '.' . $ext;
+        move_uploaded_file($f['tmp_name'], $dest);
+        $dest = admin_convert_to_webp($dest);
+        $rel = 'assets/cert-template/' . basename($dest);
+        setting_set($sigSetting, $rel);
+        audit_log($admin['id'], 'upload', 'cert_signature_' . $lang, null);
+        json_ok(['data' => ['path' => $rel, 'width' => $info[0], 'height' => $info[1]]], 'مهر / امضا آپلود شد');
     }
 
-    // Save field positions (x = LEFT edge of the English/LTR text · y = baseline · signature = square center + width)
-
+    // Save field positions
     if ($action === 'save_fields') {
-        $fields = req_input()['fields'] ?? [];
+        $fields = $in['fields'] ?? [];
         if (!is_array($fields)) json_err('داده نامعتبر');
+
+        if ($lang === 'fa') {
+            $existing = cert_fa_all_fields();
+            $byKey = [];
+            foreach ($existing as $ex) {
+                $byKey[$ex['field_key']] = $ex;
+                $byKey[$ex['field_key']]['enabled'] = 0;
+            }
+            $submitted = [];
+            foreach ($fields as $f) {
+                $key = preg_replace('/[^a-z0-9_]/', '', strtolower((string)($f['key'] ?? $f['field_key'] ?? '')));
+                if ($key === '') continue;
+                $label = clean_str((string)($f['label'] ?? ($byKey[$key]['label'] ?? $key)));
+                $color = (string)($f['color'] ?? $f['font_color'] ?? '#000000');
+                if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) $color = '#000000';
+                $byKey[$key] = [
+                    'field_key'  => $key,
+                    'label'      => $label,
+                    'x_pos'      => (int)($f['x'] ?? $f['x_pos'] ?? 0),
+                    'y_pos'      => (int)($f['y'] ?? $f['y_pos'] ?? 0),
+                    'font_size'  => (int)($f['size'] ?? $f['font_size'] ?? 24),
+                    'width'      => max(0, (int)($f['width'] ?? 0)),
+                    'font_color' => $color,
+                    'align'      => in_array(($f['align'] ?? 'right'), ['left', 'center', 'right'], true) ? $f['align'] : 'right',
+                    'enabled'    => 1,
+                ];
+                $submitted[] = $key;
+            }
+            setting_set('cert_template_fields_fa', json_encode(array_values($byKey), JSON_UNESCAPED_UNICODE));
+            audit_log($admin['id'], 'update', 'cert_template_fields_fa', null, ['count' => count($submitted)]);
+            json_ok([], 'موقعیت فیلدهای قالب فارسی ذخیره شد');
+        }
+
         $submitted = [];
         $hasEnabled = in_array('enabled', cert_columns('cert_template_fields'), true);
         foreach ($fields as $f) {
@@ -2367,7 +2489,6 @@ function admin_action_cert_template(array $admin): void
                 $st->execute(array_merge([$key, $label], $pos));
             } catch (Throwable $ex) { error_log('[certtpl.save_field] ' . $ex->getMessage()); }
         }
-        // fields not in the submitted list become hidden (not deleted)
         if ($hasEnabled && $submitted !== []) {
             try {
                 $ph = implode(',', array_fill(0, count($submitted), '?'));
@@ -2380,50 +2501,47 @@ function admin_action_cert_template(array $admin): void
         json_ok([], 'موقعیت فیلدها ذخیره شد');
     }
 
-    // Hide one field from rendering (stays in DB, restorable)
     if ($action === 'hide_field') {
-        $key = (string)req_str(req_input(), 'key');
-        if (!cert_hide_field($key)) json_err('حذف فیلد ناموفق بود', 500);
-        audit_log($admin['id'], 'hide_field', 'cert_template_fields', $key);
-        json_ok(['data' => ['hidden' => cert_hidden_fields()]], 'فیلد از گواهی حذف شد');
+        $key = (string)req_str($in, 'key');
+        if (!cert_hide_field($key, $lang)) json_err('حذف فیلد ناموفق بود', 500);
+        audit_log($admin['id'], 'hide_field', 'cert_template_fields_' . $lang, $key);
+        json_ok(['data' => ['hidden' => cert_hidden_fields($lang)]], 'فیلد از گواهی حذف شد');
     }
 
-    // Restore a single hidden field (faded chip above the template)
     if ($action === 'restore_field') {
-        $key = (string)req_str(req_input(), 'key');
-        if (!cert_show_field($key)) json_err('بازیابی فیلد ناموفق بود', 500);
-        audit_log($admin['id'], 'restore_field', 'cert_template_fields', $key);
-        json_ok(['data' => ['hidden' => cert_hidden_fields()]], 'فیلد به قالب بازگردانده شد');
+        $key = (string)req_str($in, 'key');
+        if (!cert_show_field($key, $lang)) json_err('بازیابی فیلد ناموفق بود', 500);
+        audit_log($admin['id'], 'restore_field', 'cert_template_fields_' . $lang, $key);
+        json_ok(['data' => ['hidden' => cert_hidden_fields($lang)]], 'فیلد به قالب بازگردانده شد');
     }
 
-    // Restore all hidden fields
     if ($action === 'restore_fields') {
-        $n = cert_show_all_fields();
-        audit_log($admin['id'], 'restore_fields', 'cert_template_fields', null, ['restored' => $n]);
+        $n = cert_show_all_fields($lang);
+        audit_log($admin['id'], 'restore_fields', 'cert_template_fields_' . $lang, null, ['restored' => $n]);
         json_ok(['data' => ['restored' => $n]], 'فیلدهای مخفی بازگردانده شدند');
     }
 
-    // Editor state + renderer status (font engine, coverage, template)
     if ($action === 'get') {
-        $templatePath = setting('cert_template_file', '');
-        $fields = cert_template_fields();
+        $templatePath = setting($tplSetting, '');
+        $fields = cert_template_fields(true, $lang);
         $info = null;
         if ($templatePath !== '' && is_file(BASE_PATH . '/' . ltrim($templatePath, '/'))) {
             $gi = @getimagesize(BASE_PATH . '/' . ltrim($templatePath, '/'));
             if ($gi) $info = ['path' => $templatePath, 'width' => $gi[0], 'height' => $gi[1]];
         }
         $sigInfo = null;
-        $sigRel = (string)setting('cert_signature_file', '');
+        $sigRel = (string)setting($sigSetting, '');
         if ($sigRel !== '' && is_file(BASE_PATH . '/' . ltrim($sigRel, '/'))) {
             $gi = @getimagesize(BASE_PATH . '/' . ltrim($sigRel, '/'));
             if ($gi) $sigInfo = ['path' => $sigRel, 'width' => $gi[0], 'height' => $gi[1]];
         }
         json_ok(['data' => [
+            'lang'     => $lang,
             'template' => $info,
             'signature' => $sigInfo,
             'fields'   => $fields,
-            'hidden'   => cert_hidden_fields(),
-            'render'   => cert_render_status(),
+            'hidden'   => cert_hidden_fields($lang),
+            'render'   => cert_render_status($lang),
             'secretary' => (function () {
                 $s = cert_secretary();
                 return $s === null ? null : [
@@ -2435,18 +2553,16 @@ function admin_action_cert_template(array $admin): void
         ]]);
     }
 
-    // Sample certificate (dummy data, real pipeline)
     if ($action === 'sample') {
         try {
             $err = null;
-            $png = cert_sample_png($err);
+            $png = cert_sample_png($err, $lang);
             if ($png === null) {
                 error_log('[certtpl.sample] failed: ' . ($err ?: 'unknown'));
                 json_err($err ?: 'تولید نمونه ناموفق بود', 503);
             }
             json_ok(['data' => ['png_base64' => base64_encode($png)]], 'نمونه تولید شد');
         } catch (Throwable $ex) {
-
             error_log('[certtpl.sample] ' . $ex->getMessage());
             json_err('تولید نمونه ناموفق بود: ' . mb_substr($ex->getMessage(), 0, 140), 503);
         }
@@ -2702,14 +2818,17 @@ function admin_action_card_template(array $admin): void
         if ($f['error'] !== UPLOAD_ERR_OK) json_err('خطا در آپلود');
         if ($f['size'] > 10 * 1024 * 1024) json_err('حجم بیش از ۱۰MB');
         $info = @getimagesize($f['tmp_name']);
-        if ($info === false || !in_array($info['mime'], ['image/png', 'image/jpeg'])) json_err('فقط PNG یا JPG');
-        $ext = $info['mime'] === 'image/png' ? 'png' : 'jpg';
+        if ($info === false || !in_array($info['mime'], ['image/png', 'image/jpeg', 'image/webp'])) json_err('فقط PNG / JPG / WebP');
+        $ext = match ($info['mime']) { 'image/png' => 'png', 'image/webp' => 'webp', default => 'jpg' };
         $dir = BASE_PATH . '/assets/card-template';
         if (!is_dir($dir)) @mkdir($dir, 0755, true);
-        move_uploaded_file($f['tmp_name'], $dir . '/template.' . $ext);
-        setting_set('card_template_file', 'assets/card-template/template.' . $ext);
+        $dest = $dir . '/template.' . $ext;
+        move_uploaded_file($f['tmp_name'], $dest);
+        $dest = admin_convert_to_webp($dest);
+        $rel = 'assets/card-template/' . basename($dest);
+        setting_set('card_template_file', $rel);
         audit_log($admin['id'], 'upload', 'card_template', null);
-        json_ok(['data' => ['path' => 'assets/card-template/template.' . $ext, 'width' => $info[0], 'height' => $info[1]]], 'قالب کارت آپلود شد');
+        json_ok(['data' => ['path' => $rel, 'width' => $info[0], 'height' => $info[1]]], 'قالب کارت آپلود شد');
     }
 
     if ($action === 'save_fields') {
@@ -3644,6 +3763,102 @@ function admin_action_dup_users(array $admin): void
 
         audit_log((int)$admin['id'], 'merge_duplicates', 'user_profiles', (string)$masterId, ['merged_ids' => $dupIds]);
         json_ok(['data' => ['master_id' => $masterId, 'merged' => count($dupIds)]], 'کاربران تکراری با موفقیت یکسان‌سازی و ادغام شدند');
+    }
+
+    json_err('عملیات نامعتبر', 400);
+}
+
+/* ============================================================
+   Bot Support Tickets Management (tech_admin, superadmin, associations_admin)
+   ============================================================ */
+
+function admin_action_tickets(array $admin): void
+{
+    if (!admin_can($admin, 'tickets')) json_err('دسترسی غیرمجاز', 403);
+
+    $in = req_input();
+    $sub = req_str($_GET, 'sub') ?: req_str($in, 'sub') ?: 'list';
+
+    if ($sub === 'list') {
+        $status = req_str($_GET, 'status', 'all');
+        $where = '';
+        $params = [];
+        if ($status === 'open' || $status === 'closed') {
+            $where = 'WHERE s.status = ?';
+            $params[] = $status;
+        }
+        $rows = db_all(
+            "SELECT s.id, s.user_telegram_id, s.user_name, s.status, s.created_at, s.closed_at,
+                    (SELECT m.message FROM bot_messages m WHERE m.session_id = s.id ORDER BY m.id DESC LIMIT 1) AS last_message,
+                    (SELECT COUNT(*) FROM bot_messages m WHERE m.session_id = s.id) AS msg_count
+             FROM bot_support_sessions s
+             {$where}
+             ORDER BY (s.status = 'open') DESC, s.id DESC
+             LIMIT 150",
+            $params
+        );
+        foreach ($rows as &$r) {
+            $r['id'] = (int)$r['id'];
+            $r['msg_count'] = (int)$r['msg_count'];
+            $r['created_jalali'] = !empty($r['created_at']) ? date_jalali(substr((string)$r['created_at'], 0, 10)) . ' ' . substr((string)$r['created_at'], 11, 5) : '—';
+        }
+        unset($r);
+        json_ok(['data' => ['tickets' => $rows]]);
+    }
+
+    if ($sub === 'thread') {
+        $sid = (int)req_str($_GET, 'id');
+        if ($sid <= 0) json_err('شناسه تیکت نامعتبر است');
+        $session = db_one("SELECT * FROM bot_support_sessions WHERE id = ? LIMIT 1", [$sid]);
+        if ($session === null) json_err('تیکت یافت نشد', 404);
+        $msgs = db_all("SELECT id, from_telegram_id, to_telegram_id, message, direction, created_at FROM bot_messages WHERE session_id = ? ORDER BY id ASC", [$sid]);
+        foreach ($msgs as &$m) {
+            $m['time_jalali'] = !empty($m['created_at']) ? date_jalali(substr((string)$m['created_at'], 0, 10)) . ' ' . substr((string)$m['created_at'], 11, 5) : '';
+        }
+        unset($m);
+        json_ok(['data' => ['session' => $session, 'messages' => $msgs]]);
+    }
+
+    if ($sub === 'reply') {
+        $sid = (int)req_str($in, 'id');
+        $text = trim((string)($in['message'] ?? ''));
+        if ($sid <= 0) json_err('شناسه تیکت نامعتبر است');
+        if (mb_strlen($text) < 2 || mb_strlen($text) > 3000) json_err('متن پاسخ باید بین ۲ تا ۳۰۰۰ کاراکتر باشد');
+
+        $session = db_one("SELECT * FROM bot_support_sessions WHERE id = ? LIMIT 1", [$sid]);
+        if ($session === null) json_err('تیکت یافت نشد', 404);
+
+        $userTg = (int)$session['user_telegram_id'];
+        $supporterName = (string)($admin['full_name'] ?: $admin['username']);
+        $time = date('H:i') . ' — ' . date_jalali(date('Y-m-d'));
+
+        $userText = "💬 <b>پاسخ پشتیبانی فنی انجمن علمی مهندسی برق علوم و تحقیقات</b>\n\n"
+            . htmlspecialchars($text, ENT_QUOTES, 'UTF-8') . "\n\n"
+            . "━━━━━━━━━━━━\n"
+            . "👤 پشتیبان: <b>" . htmlspecialchars($supporterName, ENT_QUOTES, 'UTF-8') . "</b>\n"
+            . "🕐 زمان پاسخ: {$time}";
+
+        $sent = tg_send($userTg, $userText);
+        if ($sent === null || !($sent['ok'] ?? false)) {
+            json_err('ارسال پیام به تلگرام کاربر ناموفق بود (احتمالاً کاربر ربات را بلاک کرده است)', 502);
+        }
+
+        db_exec(
+            "INSERT INTO bot_messages (session_id, from_telegram_id, to_telegram_id, message, direction)
+             VALUES (?, ?, ?, ?, 'admin_to_user')",
+            [$sid, (int)($admin['telegram_id'] ?? $admin['id']), $userTg, mb_substr($text, 0, 3000)]
+        );
+        db_exec("UPDATE bot_support_sessions SET status = 'closed', closed_at = NOW() WHERE id = ?", [$sid]);
+        audit_log((int)$admin['id'], 'ticket_reply', 'bot_support_sessions', (string)$sid);
+        json_ok([], 'پاسخ ارسال شد و تیکت بسته شد');
+    }
+
+    if ($sub === 'close') {
+        $sid = (int)req_str($in, 'id');
+        if ($sid <= 0) json_err('شناسه تیکت نامعتبر است');
+        db_exec("UPDATE bot_support_sessions SET status = 'closed', closed_at = NOW() WHERE id = ?", [$sid]);
+        audit_log((int)$admin['id'], 'ticket_close', 'bot_support_sessions', (string)$sid);
+        json_ok([], 'تیکت بسته شد');
     }
 
     json_err('عملیات نامعتبر', 400);

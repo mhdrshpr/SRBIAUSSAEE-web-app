@@ -62,6 +62,8 @@ function site_api_handle(): void
             case 'activities':        site_activities(); break;
             case 'stats':             site_stats(); break;
             case 'announcements':     site_announcements(); break;
+            case 'notifications':     site_notifications(); break;
+            case 'notifications_read': site_notifications_read(req_input()); break;
             case 'classes':           site_classes(); break;
             case 'board_members':     site_board(); break;
 
@@ -1305,10 +1307,11 @@ function site_cert_file(array $in): void
 
     $id = req_str($in, 'id') ?: (string)($_GET['id'] ?? '');
     if (!preg_match('/^[A-Za-z0-9\-]{3,50}$/', $id)) json_err('کد نامعتبر');
+    $lang = cert_lang(req_str($in, 'lang') ?: (string)($_GET['lang'] ?? 'en'));
 
     // Ownership gate: only the holder may render/download the image
     site_cert_owner_check($id);
-    cert_stream_png($id, false);
+    cert_stream_png($id, false, $lang);
 }
 function site_cert_download(array $in): void
 {
@@ -1316,9 +1319,10 @@ function site_cert_download(array $in): void
 
     $id = req_str($in, 'id') ?: (string)($_GET['id'] ?? '');
     if (!preg_match('/^[A-Za-z0-9\-]{3,50}$/', $id)) json_err('کد گواهینامه معتبر نیست');
+    $lang = cert_lang(req_str($in, 'lang') ?: (string)($_GET['lang'] ?? 'en'));
 
     site_cert_owner_check($id);
-    cert_stream_png($id, true);
+    cert_stream_png($id, true, $lang);
 }
 
 /**
@@ -1357,7 +1361,7 @@ function site_my_certificates(): void
     if ($nationalId === '') json_ok(['data' => ['certificates' => []]]);
 
     $rows = db_all(
-        "SELECT ID, NameFa, Course, CertType, IssueDate, ExpDate FROM certificates
+        "SELECT ID, NameFa, Course, CourseEn, CertType, IssueDate, ExpDate FROM certificates
          WHERE NationalID = ? ORDER BY IssueDate DESC",
         [$nationalId]
     );
@@ -1365,7 +1369,9 @@ function site_my_certificates(): void
         'id'           => $c['ID'],
         'name_fa'      => $c['NameFa'],
         'course'       => $c['Course'],
+        'course_en'    => $c['CourseEn'] ?? null,
         'cert_type'    => $c['CertType'] ?? null,
+        'issue_date'   => $c['IssueDate'] ?? null,
         'issue_jalali' => date_jalali($c['IssueDate']),
         'exp_jalali'   => $c['ExpDate'] ? date_jalali($c['ExpDate']) : 'دائمی',
         'is_valid'     => $c['ExpDate'] === null || strtotime($c['ExpDate']) >= time(),
@@ -1691,6 +1697,64 @@ function site_announcements(): void
          ORDER BY created_at DESC LIMIT 5"
     );
     json_ok(['data' => ['announcements' => $rows]]);
+}
+
+function site_notifications(): void
+{
+    $profile = site_current_user();
+    if ($profile === null) {
+        json_ok(['data' => ['notifications' => [], 'unread' => 0]]);
+    }
+    $tgId = (int)($profile['TelegramID'] ?? 0);
+    $nid  = (string)($profile['NationalID'] ?? '');
+    $rows = [];
+    try {
+        if ($tgId > 0 || $nid !== '') {
+            $rows = db_all(
+                "SELECT id, title, message, type, is_read, created_at
+                 FROM notifications
+                 WHERE (telegram_id IS NOT NULL AND telegram_id = ?)
+                    OR (national_id IS NOT NULL AND national_id != '' AND national_id = ?)
+                 ORDER BY id DESC LIMIT 30",
+                [$tgId, $nid]
+            );
+        }
+    } catch (Throwable $ex) {
+        $rows = [];
+    }
+    $unread = 0;
+    foreach ($rows as &$r) {
+        $r['id'] = (int)$r['id'];
+        $r['is_read'] = (int)($r['is_read'] ?? 0) === 1;
+        if (!$r['is_read']) $unread++;
+        $r['date_jalali'] = !empty($r['created_at']) ? date_jalali(substr((string)$r['created_at'], 0, 10)) : '';
+    }
+    unset($r);
+    json_ok(['data' => ['notifications' => $rows, 'unread' => $unread]]);
+}
+
+function site_notifications_read(array $in): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_err('متد مجاز نیست', 405);
+    $profile = site_current_user();
+    if ($profile === null) json_err('احراز هویت لازم است', 401);
+    $tgId = (int)($profile['TelegramID'] ?? 0);
+    $nid  = (string)($profile['NationalID'] ?? '');
+    $id   = (int)req_str($in, 'id');
+    try {
+        if ($id > 0) {
+            db_exec(
+                "UPDATE notifications SET is_read = 1 WHERE id = ? AND ((telegram_id IS NOT NULL AND telegram_id = ?) OR (national_id IS NOT NULL AND national_id != '' AND national_id = ?))",
+                [$id, $tgId, $nid]
+            );
+        } else {
+            db_exec(
+                "UPDATE notifications SET is_read = 1 WHERE (telegram_id IS NOT NULL AND telegram_id = ?) OR (national_id IS NOT NULL AND national_id != '' AND national_id = ?)",
+                [$tgId, $nid]
+            );
+        }
+    } catch (Throwable $ex) {}
+    json_ok([], 'اعلانات به عنوان خوانده‌شده علامت‌گذاری شدند');
 }
 
 function site_activities(): void

@@ -1,5 +1,5 @@
 /* ============================================================
-   پنل هوشمند انجمن علمی مهندسی برق علوم و تحقیقات — App logic (v2.4.120)
+   پنل هوشمند انجمن علمی مهندسی برق علوم و تحقیقات — App logic (v2.5.121)
    ============================================================ */
 'use strict';
 
@@ -8,7 +8,7 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-  const APP_VERSION = '2.4.120';
+  const APP_VERSION = '2.5.121';
   const INITIAL_URL_HASH = location.hash || '';
   const INITIAL_URL_SEARCH = location.search || '';
   let me = null;          // current profile payload
@@ -355,6 +355,7 @@
     if (id === 'modalActivities') loadActivities();
     if (id === 'modalMemberStats') loadMemberStats();
     if (id === 'modalBoard') loadBoard();
+    if (id === 'modalNotifications') loadNotifications();
     refreshIcons();
   }
 
@@ -378,14 +379,19 @@
   function updateHeaderAuth() {
     const authBtn = $('#authBtn');
     const logoutBtn = $('#logoutBtn');
+    const notifBtn = $('#notifBtn');
     if (me) {
       authBtn.innerHTML = '<i class="bi bi-person-fill"></i>';
       authBtn.title = 'پروفایل من';
       logoutBtn.classList.remove('hidden');
+      notifBtn?.classList.remove('hidden');
+      loadNotifications(true);
     } else {
       authBtn.innerHTML = '<i class="bi bi-box-arrow-in-left"></i>';
       authBtn.title = 'ورود / ثبت‌نام';
       logoutBtn.classList.add('hidden');
+      notifBtn?.classList.add('hidden');
+      $('#notifDot')?.classList.add('hidden');
     }
     // compact home chip (name on its own line, statuses under it)
     const badge = $('#userBadge');
@@ -1384,20 +1390,21 @@
      canvas blob (no second server render). cert_download stays as the
      no-canvas fallback. */
 
-  function downloadCertImg(img, certId) {
+  function downloadCertImg(img, certId, lang = 'en') {
     /* fallback = fetch با هدر Bearer (سایت با JWT احراز هویت می‌کند و
        ناوبری مستقیم href هدر نمی‌فرستد → 401) */
+    const safeLang = lang === 'fa' ? 'fa' : 'en';
     const fallback = async () => {
       try {
         const headers = { Accept: 'image/png,application/json' };
         if (API.token()) headers['Authorization'] = 'Bearer ' + API.token();
-        const res = await fetch(endpoint('cert_download', 'id=' + encodeURIComponent(certId)), { credentials: 'same-origin', headers });
+        const res = await fetch(endpoint('cert_download', 'id=' + encodeURIComponent(certId) + '&lang=' + safeLang), { credentials: 'same-origin', headers });
         const ctype = (res.headers.get('content-type') || '').toLowerCase();
         if (!res.ok || !ctype.includes('image/')) { toast('دریافت فایل گواهی ناموفق بود', false); return; }
         const blob = await res.blob();
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'certificate-' + String(certId).replace(/[^A-Za-z0-9\-]/g, '') + '.png';
+        a.download = 'certificate-' + String(certId).replace(/[^A-Za-z0-9\-]/g, '') + '-' + safeLang + '.png';
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -1415,7 +1422,7 @@
         if (!b) { fallback(); return; }
         const a = document.createElement('a');
         a.href = URL.createObjectURL(b);
-        a.download = 'certificate-' + String(certId).replace(/[^A-Za-z0-9\-]/g, '') + '.png';
+        a.download = 'certificate-' + String(certId).replace(/[^A-Za-z0-9\-]/g, '') + '-' + safeLang + '.png';
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -1424,7 +1431,24 @@
     } catch (err) { fallback(); }
   }
 
-  function certGenerateInto(wrap, certId) {
+  function linkedInCertUrl(c) {
+    const p = new URLSearchParams();
+    p.set('startTask', 'CERTIFICATION_NAME');
+    p.set('name', c.course_en || c.course || 'Certificate');
+    p.set('organizationName', 'انجمن علمی مهندسی برق علوم و تحقیقات');
+    if (c.issue_date && /^\d{4}-\d{2}/.test(c.issue_date)) {
+      p.set('issueYear', c.issue_date.slice(0, 4));
+      p.set('issueMonth', String(parseInt(c.issue_date.slice(5, 7), 10)));
+    }
+    if (c.id) {
+      p.set('certId', c.id);
+      p.set('certUrl', location.origin + '/?cert=' + encodeURIComponent(c.id));
+    }
+    return 'https://www.linkedin.com/profile/add?' + p.toString();
+  }
+
+  function certGenerateInto(wrap, certId, lang = 'en') {
+    const safeLang = lang === 'fa' ? 'fa' : 'en';
     return new Promise(resolve => {
       const fail = msg => {
         const box = document.createElement('div');
@@ -1439,7 +1463,7 @@
         refreshIcons();
         resolve(false);
       };
-      const url = endpoint('cert_file', 'id=' + encodeURIComponent(certId) + '&t=' + Date.now());
+      const url = endpoint('cert_file', 'id=' + encodeURIComponent(certId) + '&lang=' + safeLang + '&t=' + Date.now());
       const headers = { Accept: 'image/png,application/json' };
       if (API.token()) headers['Authorization'] = 'Bearer ' + API.token();
       fetch(url, { credentials: 'same-origin', headers })
@@ -1454,8 +1478,8 @@
               const dl = document.createElement('button');
               dl.type = 'button';
               dl.className = 'btn certv2-dl';
-              dl.innerHTML = '<i class="bi bi-cloud-arrow-down-fill"></i> دانلود گواهینامه';
-              dl.addEventListener('click', () => downloadCertImg(img, certId));
+              dl.innerHTML = `<i class="bi bi-cloud-arrow-down-fill"></i> دانلود نسخه ${safeLang === 'fa' ? 'فارسی' : 'انگلیسی'}`;
+              dl.addEventListener('click', () => downloadCertImg(img, certId, safeLang));
               wrap.classList.remove('hidden');
               wrap.innerHTML = '';
               wrap.appendChild(img);
@@ -1480,14 +1504,15 @@
     btn.addEventListener('click', async function() {
       if (this.dataset.busy) return;
       const id = this.dataset.id;
-      const wrap = this.parentElement.querySelector('.cert-gen-box');
+      const lang = this.dataset.lang || 'en';
+      const card = this.closest('.certv2');
+      const wrap = card?.querySelector('.cert-gen-box');
       if (!wrap) return;
       this.dataset.busy = '1';
       busy(this, true, 'در حال تولید…');
-      const ok = await certGenerateInto(wrap, id);
+      await certGenerateInto(wrap, id, lang);
       busy(this, false);
       delete this.dataset.busy;
-      if (ok) this.classList.add('hidden');
     });
   }
 
@@ -1509,6 +1534,7 @@
             <span><i class="bi bi-calendar-event-fill"></i> انقضا: ${esc(c.exp_jalali)}</span>
           </div>
         </div>
+        ${res.data.is_valid ? `<div class="cert-actions-row"><a class="btn btn-linkedin" href="${esc(linkedInCertUrl(c))}" target="_blank" rel="noopener"><i class="bi bi-linkedin"></i> افزودن به لینکدین</a></div>` : ''}
       </div>`;
     refreshIcons();
   }
@@ -1572,7 +1598,7 @@
         const stText = c.is_valid ? 'معتبر' : 'منقضی شده';
         return `
           <div class="certv2 ${stClass}">
-            <div class="certv2-stamp"><i data-lucide="${stIcon}"></i> ${stText}</div>
+            <div class="certv2-stamp"><i class="bi bi-${stIcon === 'check-circle' ? 'check-circle-fill' : 'clock-fill'}"></i> ${stText}</div>
             <div class="certv2-body">
               <b class="certv2-course">${esc(c.course)}</b>
               ${c.cert_type ? `<div class="certv2-meta"><span><i class="bi bi-award-fill"></i> ${esc(c.cert_type)}</span></div>` : ''}
@@ -1582,7 +1608,11 @@
                 <span><i class="bi bi-calendar-event-fill"></i> انقضا: ${esc(c.exp_jalali)}</span>
               </div>
             </div>
-            <button class="btn certv2-dl cert-gen" data-id="${esc(c.id)}" type="button"><i class="bi bi-file-earmark-image-fill"></i> مشاهده و دانلود گواهینامه</button>
+            <div class="cert-actions-row">
+              <button class="btn certv2-dl cert-gen" data-id="${esc(c.id)}" data-lang="fa" type="button"><i class="bi bi-file-earmark-image-fill"></i> گواهی فارسی</button>
+              <button class="btn certv2-dl cert-gen" data-id="${esc(c.id)}" data-lang="en" type="button"><i class="bi bi-file-earmark-image-fill"></i> گواهی انگلیسی</button>
+              <a class="btn btn-linkedin" href="${esc(linkedInCertUrl(c))}" target="_blank" rel="noopener"><i class="bi bi-linkedin"></i> افزودن به لینکدین</a>
+            </div>
             <div class="cert-gen-box hidden" style="margin-top:12px;width:100%"></div>
           </div>`;
       }).join('');
@@ -1844,6 +1874,55 @@
     await loadAnnouncements();
 
     splashDone();
+  }
+
+  async function loadNotifications(silent = false) {
+    if (!me) return;
+    const listEl = $('#notifList');
+    const dot = $('#notifDot');
+    if (!silent && listEl) listEl.innerHTML = '<div class="loading">در حال بارگذاری…</div>';
+    try {
+      const res = await API.call(endpoint('notifications'));
+      const items = res?.data?.notifications || [];
+      const unread = Number(res?.data?.unread || 0);
+      dot?.classList.toggle('hidden', unread <= 0);
+      if (silent || !listEl) return;
+      if (!items.length) {
+        listEl.innerHTML = '<div class="empty"><i class="bi bi-bell-slash"></i><p>اعلانی برای نمایش وجود ندارد.</p></div>';
+        return;
+      }
+      listEl.innerHTML = items.map(n => `
+        <div class="notif-item ${n.is_read ? '' : 'unread'}" data-nid="${Number(n.id)}">
+          <div class="notif-item-head">
+            <strong>${esc(n.title || 'اعلان')}</strong>
+            <span class="muted" style="font-size:.72rem">${esc(n.date_jalali || '')}</span>
+          </div>
+          <p class="notif-item-body">${esc(n.message || '')}</p>
+        </div>
+      `).join('');
+      listEl.querySelectorAll('.notif-item.unread').forEach(el => {
+        el.addEventListener('click', async () => {
+          const nid = Number(el.dataset.nid || 0);
+          if (!nid) return;
+          el.classList.remove('unread');
+          await API.try(endpoint('notifications_read'), { method: 'POST', body: { id: nid } });
+          loadNotifications(true);
+        });
+      });
+    } catch (err) {
+      if (!silent && listEl) listEl.innerHTML = '<div class="empty">خطا در دریافت اعلانات</div>';
+    }
+  }
+
+  $('#notifReadAllBtn')?.addEventListener('click', async () => {
+    if (!me) return;
+    await API.try(endpoint('notifications_read'), { method: 'POST', body: {} });
+    $$('#notifList .notif-item.unread').forEach(el => el.classList.remove('unread'));
+    $('#notifDot')?.classList.add('hidden');
+  });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 
   $('#splashRetry')?.addEventListener('click', () => {

@@ -917,3 +917,80 @@ body.side-collapsed .side-link i.bi { font-size: 1.25rem; }
   font-size: .68rem;
 }
 .side-credit { opacity: .75 !important; }
+
+/* ---------- Squircle Redesign (matching main site v2.5) ---------- */
+:root {
+  --radius: 20px;
+}
+.login-card,
+.panel,
+.stat,
+.chart-panel,
+.modal,
+.table-wrap,
+.alert,
+.dup-group-card,
+.ticket-msg {
+  corner-shape: squircle;
+  border-radius: 22px;
+}
+.btn,
+.nav-group-head,
+.side-link,
+.side-logout,
+.icon-btn,
+.badge,
+.tab-btn,
+.input-wrap input,
+.form-field input,
+.form-field select,
+.form-field textarea,
+.toolbar input,
+.toolbar select {
+  corner-shape: squircle;
+  border-radius: 14px;
+}
+.sidebar {
+  border-top-left-radius: 24px;
+  border-bottom-left-radius: 24px;
+  corner-shape: squircle;
+}
+.admin-tabbar {
+  corner-shape: squircle;
+  border-radius: 22px;
+}
+
+/* ---------- Bot Support Ticket Thread ---------- */
+.ticket-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 46vh;
+  overflow-y: auto;
+  padding: 6px 2px;
+}
+.ticket-msg {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-3);
+  max-width: 88%;
+}
+.ticket-msg-user {
+  align-self: flex-start;
+  border-right: 3px solid var(--accent);
+}
+.ticket-msg-admin {
+  align-self: flex-end;
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-2));
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+.ticket-msg-meta {
+  font-size: .72rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.ticket-msg-text {
+  font-size: .86rem;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}

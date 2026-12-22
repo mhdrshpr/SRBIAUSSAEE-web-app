@@ -12,36 +12,45 @@
 <title>پنل هوشمند انجمن علمی مهندسی برق علوم و تحقیقات</title>
 <link rel='icon' type='image/svg+xml' href='assets/favicon.svg'>
     <link rel='shortcut icon' href='assets/favicon.ico'>
+<link rel='manifest' href='manifest.json'>
 <link rel='stylesheet' href='assets/vendor/bootstrap-icons/bootstrap-icons.min.css?v=1132'>
-<link rel='stylesheet' href='assets/app.css?v=24122'>
+<link rel='stylesheet' href='assets/app.css?v=25121'>
 <script src="https://telegram.org/js/telegram-web-app.js" async onerror="window.__TG_LIB_OK=false"></script>
 
 <style id="splashCriticalCss">
-.splash{position:fixed;inset:0;z-index:300;background:#0a0a0a;color:#f5f5f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;transition:opacity .5s,visibility .5s}
+.splash{position:fixed;inset:0;z-index:300;background:#0a0a0a;color:#f5f5f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;overflow:hidden;transition:opacity .45s ease,visibility .45s ease}
 body.light .splash{background:#f4f5f7;color:#17181a}
 .splash.done{opacity:0;visibility:hidden;pointer-events:none}
+.splash-ambient{position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(255,204,0,.16),transparent 68%);pointer-events:none;filter:blur(18px)}
+body.light .splash-ambient{background:radial-gradient(circle,rgba(12,53,105,.14),transparent 68%)}
+.splash-card{position:relative;z-index:1;width:100%;max-width:320px;background:#121212;border:1px solid #232323;border-radius:26px;padding:32px 24px 24px;display:flex;flex-direction:column;align-items:center;gap:20px;box-shadow:0 20px 48px rgba(0,0,0,.42)}
+body.light .splash-card{background:#fff;border-color:#e2e4e8;box-shadow:0 16px 36px rgba(0,0,0,.08)}
 .splash-brand{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
-.splash-org{font-size:.94rem;font-weight:700;line-height:1.7}
-.splash-loader{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:240px}
-.splash-progress{position:relative;width:100%;height:7px;background:#181818;border:1px solid #232323;border-radius:999px;overflow:hidden}
+.splash-org{font-size:.92rem;font-weight:800;line-height:1.75}
+.splash-loader{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.splash-progress{position:relative;width:100%;height:8px;background:#181818;border:1px solid #232323;border-radius:999px;overflow:hidden}
 body.light .splash-progress{background:#eef0f3;border-color:#e2e4e8}
-.splash-progress-bar{width:22%;height:100%;background:linear-gradient(90deg,#e6b800,#ffcc00);border-radius:999px;transition:width .35s cubic-bezier(.22,1,.36,1)}
+.splash-progress-bar{position:relative;width:24%;height:100%;background:linear-gradient(90deg,#e6b800,#ffcc00);border-radius:999px;transition:width .35s cubic-bezier(.22,1,.36,1);overflow:hidden}
 body.light .splash-progress-bar{background:linear-gradient(90deg,#092a52,#0c3569)}
-.splash-loading-text{font-size:.82rem;color:#8a8a8a;font-weight:500}
-.splash-version{font-size:.74rem;color:#8a8a8a;opacity:.75;font-weight:600}
+.splash-loading-text{font-size:.8rem;color:#8a8a8a;font-weight:600}
+.splash-version{font-size:.72rem;color:#8a8a8a;background:#181818;border:1px solid #232323;border-radius:999px;padding:2px 12px;font-weight:600}
+body.light .splash-version{background:#eef0f3;border-color:#e2e4e8}
 </style>
 </head>
 <body>
 
 <div id="splash" class="splash">
-  <div class="splash-brand">
-    <img class="splash-logo-img" width="105" height="46" style="width: 105px; max-width: 110px; height: auto; max-height: 48px; object-fit: contain; display: block; margin: 0 auto;" data-logo-dark="assets/logo.png" data-logo-light="assets/logo-black.png" src="assets/logo.png" alt="انجمن علمی مهندسی برق علوم و تحقیقات">
-    <div class="splash-org">انجمن علمی مهندسی برق علوم و تحقیقات</div>
-  </div>
-  <div class="splash-loader" id="splashLoader">
-    <div class="splash-progress"><div class="splash-progress-bar" id="splashProgressBar"></div></div>
-    <div class="splash-loading-text">در حال بارگذاری...</div>
-    <div class="splash-version" dir="ltr">v2.4.120</div>
+  <div class="splash-ambient" aria-hidden="true"></div>
+  <div class="splash-card">
+    <div class="splash-brand">
+      <img class="splash-logo-img" width="112" height="50" style="width:112px;max-width:118px;height:auto;max-height:52px;object-fit:contain;display:block;margin:0 auto" data-logo-dark="assets/logo.png" data-logo-light="assets/logo-black.png" src="assets/logo.png" alt="انجمن علمی مهندسی برق علوم و تحقیقات">
+      <div class="splash-org">انجمن علمی مهندسی برق علوم و تحقیقات</div>
+    </div>
+    <div class="splash-loader" id="splashLoader">
+      <div class="splash-progress"><div class="splash-progress-bar" id="splashProgressBar"></div></div>
+      <div class="splash-loading-text">در حال بارگذاری...</div>
+      <div class="splash-version" dir="ltr">v2.5.121</div>
+    </div>
   </div>
   <div id="splashError" class="splash-error hidden">
     <i class="bi bi-exclamation-triangle-fill"></i>
@@ -112,6 +121,7 @@ body.light .splash-progress-bar{background:linear-gradient(90deg,#092a52,#0c3569
     </button>
     <div class="header-actions">
       <button id="themeToggle" class="icon-btn" type="button" aria-label="تغییر تم"><i class="bi bi-moon-stars-fill"></i></button>
+      <button id="notifBtn" class="icon-btn notif-btn hidden" data-modal="modalNotifications" type="button" aria-label="اعلانات"><i class="bi bi-bell-fill"></i><span id="notifDot" class="notif-dot hidden"></span></button>
       <button class="icon-btn" data-modal="modalAbout" type="button" aria-label="درباره انجمن"><i class="bi bi-info-circle-fill"></i></button>
       <button class="icon-btn" data-modal="modalHelp" type="button" aria-label="راهنما"><i class="bi bi-question-circle-fill"></i></button>
       <a id="supportBtn" class="icon-btn" href="https://t.me/saee_admin" target="_blank" rel="noopener" aria-label="پشتیبانی"><i class="bi bi-life-preserver"></i></a>
@@ -145,7 +155,7 @@ body.light .splash-progress-bar{background:linear-gradient(90deg,#092a52,#0c3569
         <button class="qcard" data-goto="profile" type="button"><span class="qi-3d-wrap"><img src="assets/icons/3d/boy.png" alt="" class="qi-3d" loading="lazy" onerror="this.parentElement.classList.add('is-fallback')"><i class="bi bi-person-fill qi-fallback"></i></span><img src="assets/icons/3d/boy.png" alt="" class="qi-3d-bg" aria-hidden="true" loading="lazy" onerror="this.remove()"><span>پروفایل من</span></button>
         <button class="qcard qcard-gold" data-goto="sponsor" type="button"><span class="qi-3d-wrap"><img src="assets/icons/3d/trophy.png" alt="" class="qi-3d" loading="lazy" onerror="this.parentElement.classList.add('is-fallback')"><i class="bi bi-gem qi-fallback"></i></span><img src="assets/icons/3d/trophy.png" alt="" class="qi-3d-bg" aria-hidden="true" loading="lazy" onerror="this.remove()"><span>اسپانسرشیپ</span></button>
       </div>
-      <div class="site-version-footer">انجمن علمی مهندسی برق علوم و تحقیقات · <span dir="ltr">v2.4.120</span></div>
+      <div class="site-version-footer">انجمن علمی مهندسی برق علوم و تحقیقات · <span dir="ltr">v2.5.121</span></div>
     </section>
 
     <section class="view" id="view-members">
@@ -288,7 +298,7 @@ body.light .splash-progress-bar{background:linear-gradient(90deg,#092a52,#0c3569
           <i class="bi bi-trash3-fill"></i> درخواست حذف حساب کاربری سایت
         </button>
       </div>
-      <div class="site-version-footer">نسخه سامانه: <span dir="ltr">v2.4.120</span></div>
+      <div class="site-version-footer">نسخه سامانه: <span dir="ltr">v2.5.121</span></div>
     </section>
 
     <section class="view" id="view-contact">
@@ -605,7 +615,7 @@ body.light .splash-progress-bar{background:linear-gradient(90deg,#092a52,#0c3569
 
     <h4 class="about-sub"><i class="bi bi-people-fill"></i> اعضای هیئت مدیره</h4>
     <button class="btn btn-outline" style="width:100%" type="button" data-modal="modalBoard"><i class="bi bi-easel2-fill"></i> مشاهده اعضای هیئت مدیره</button>
-    <div class="dev-credit">Developed By <b>MAHDYAR SHAHPARI</b> · <span class="app-ver-pill" dir="ltr">v2.4.120</span></div>
+    <div class="dev-credit">Developed By <b>MAHDYAR SHAHPARI</b> · <span class="app-ver-pill" dir="ltr">v2.5.121</span></div>
   </div>
 </div>
 
@@ -721,7 +731,23 @@ body.light .splash-progress-bar{background:linear-gradient(90deg,#092a52,#0c3569
   </div>
 </div>
 
-<script src="assets/app.js?v=24123"></script>
+<!-- ===== Notifications modal ===== -->
+<div class="modal-bg" id="modalNotifications">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <h3><i class="bi bi-bell-fill"></i> اعلانات</h3>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-outline btn-xs" id="notifReadAllBtn" type="button"><i class="bi bi-check2-all"></i> خواندن همه</button>
+        <button class="icon-btn" data-close type="button"><i class="bi bi-x-lg"></i></button>
+      </div>
+    </div>
+    <div id="notifList" class="notif-list">
+      <div class="loading">در حال بارگذاری…</div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/app.js?v=25121"></script>
 
 </body>
 </html>
